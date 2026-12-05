@@ -7,6 +7,8 @@ parts, nine cheap 12 V solenoids run at 24 V, and one ESP32. It is finished and 
 I·S·U rollover lanes, C·Y standup targets, a spinning "cyclone" disc and the fight song for multiball. Change the
 filament colours, paint, insert letters (`stl/inserts/`), decals and sound files and it can be anything.
 
+![The machine](img/hero.jpg)
+
 [![Watch a full game (YouTube Short)](https://img.youtube.com/vi/Dp2Dv_tyVps/hqdefault.jpg)](https://youtube.com/shorts/Dp2Dv_tyVps)
 
 **[Watch a full game on YouTube](https://youtube.com/shorts/Dp2Dv_tyVps)**
