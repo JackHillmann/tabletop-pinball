@@ -51,7 +51,7 @@ Expect a cabinet, ~250 wires and a lot of evenings. Everything you need is docum
 
 **Full build docs, firmware and CAD scripts:** {REPO}
 
-Each mechanism is also posted on its own if you only want the flipper, slingshot, plunger, saucer, spinner or disc.
+Each mechanism is also posted on its own (coming over the next few days) if you only want the flipper, slingshot, plunger, saucer, spinner or disc.
 
 ### Print notes
 - Default: 0.2 mm layers, 4 walls and 40% infill for mechanism parts; 3 walls and 15% infill for jigs and walls.

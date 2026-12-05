@@ -11,7 +11,7 @@ filament colours, paint, insert letters (`stl/inserts/`), decals and sound files
 
 [![Watch a full game (YouTube Short)](https://img.youtube.com/vi/Dp2Dv_tyVps/hqdefault.jpg)](https://youtube.com/shorts/Dp2Dv_tyVps)
 
-**[Watch a full game on YouTube](https://youtube.com/shorts/Dp2Dv_tyVps)**
+**[Watch a full game on YouTube](https://youtube.com/shorts/Dp2Dv_tyVps)** · **[Print files on MakerWorld](https://makerworld.com/en/models/3752769-tabletop-pinball-playable-3d-printed-machine)**
 
 - **Playfield:** 15-15/16 × 29-15/16" (about 16 × 30"), tilted 6.5°. It uses a ¾" steel ball and 2" flippers, about
   0.7 scale.

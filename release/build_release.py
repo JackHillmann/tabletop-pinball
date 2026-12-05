@@ -93,7 +93,7 @@ for key, mod in PD.MODULES.items():
         "TPU and multicolour parts are STL only." + \
         ("\nMulticolour parts: import their two STLs together as one object with 2 parts." if multi else "") + \
         "\n\n### Hardware\n" + hw_list(mod["hw"]) + \
-        "\n\n### Full instructions\nStep-by-step: %s\nin the build repo: %s\n\nPart of **Tabletop Pinball**, a fully playable 3D-printed tabletop pinball machine (see the full machine on my profile)." % (lst["doc"], REPO_URL)
+        "\n\n### Full instructions\nStep-by-step: %s\nin the build repo: %s\n\nPart of **Tabletop Pinball**, a fully playable 3D-printed tabletop pinball machine: https://makerworld.com/en/models/3752769-tabletop-pinball-playable-3d-printed-machine" % (lst["doc"], REPO_URL)
     txt = "# %s\n\n**Summary (one line):** %s\n\n**Tags:** %s\n\n**Category:** Toys & Games > Other (or Hobby & DIY > Electronics)\n\n---\n\n%s\n" % (
         lst["title"], lst["summary"], ", ".join(lst["tags"]), body)
     open(os.path.join(d, "listing.md"), "w", encoding="utf-8").write(txt)
