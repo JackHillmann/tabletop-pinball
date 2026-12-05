@@ -26,6 +26,8 @@ About **254 wires, ~390 ft** in all. Every wire, with its length and where the l
 
 ## Floor layout
 
+![The cabinet floor: brain plate (left), driver rack (middle), supply (right), power hub and the 4 plugs (front)](../img/floor_electronics.jpg)
+
 Seen from above with the playfield out, back panel at the top:
 - **Back-left:** the brain plate (ESP32 on its screw-terminal breakout, MCP23017, 2 DFPlayers, AMS1117 3.3 V
   regulator, the 74HCT245 in its cradle).
@@ -175,6 +177,8 @@ Pin 1 = nearest the left side wall. The cabinet side (back blocks) is listed; th
 pin 1 (+3.3 V) to ground.**
 
 ## Under the playfield
+
+![The playfield underside, fully wired](../img/underside_wiring.jpg)
 
 The feeds from the plugs go to printed Wago trays (`hub_tray_*`, two Wago 221-415s each) screwed to the underside, and
 each device picks up its power and ground from the nearest tray.

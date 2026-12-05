@@ -54,6 +54,12 @@ filament colours, paint, insert letters (`stl/inserts/`), decals and sound files
 - **Known quirk:** the ball return rail has only a ~1.5% grade. The queued balls only roll into the release pocket when
   the cabinet leans very slightly to the right (under 1°). The levelling feet set it.
 
+## Under the hood
+
+[![The playfield underside, fully wired](img/underside_wiring.jpg)](docs/wiring.md)
+
+About 250 wires: every one is listed in [docs/wiring.md](docs/wiring.md), with a photo of the cabinet floor.
+
 ## Where to start
 
 | You want to… | Read |
