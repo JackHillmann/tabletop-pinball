@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.pdf binary
+*.stl binary
+*.3mf binary
+*.png binary
+*.jpg binary
+*.pkl binary
+*.wav binary
+*.mp3 binary
+*.zip binary

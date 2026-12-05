@@ -1,0 +1,280 @@
+<title>Tabletop Pinball Cabinet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: 3D cabinet first (assembled / exploded), then the cut list with letters that match the model, then the sheet layout.
+   Same shop-sheet family as the other Cyclones pages. */
+:root{
+  --bg:#eceff1; --panel:#ffffff; --fg:#1a1f24; --muted:#59636d; --line:#d2d8dd; --accent:#a3192e; --gold:#b98a0c;
+  --scene:#e3e7ea; --chip:#ffffffee; --ply:#e8d0a3; --pine:#d9b26f; --sheet:#f3e6c8;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c; --accent:#ef5468; --gold:#f0c23a;
+  --scene:#1a1f24; --chip:#1b2026ee; --sheet:#3a3226; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c; --accent:#ef5468; --gold:#f0c23a;
+  --scene:#1a1f24; --chip:#1b2026ee; --sheet:#3a3226; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:16px;padding-block:20px 48px;display:grid;gap:16px}
+header h1{font-family:var(--display);font-weight:700;font-size:2.1rem;margin:0;line-height:1.05}
+header p{margin:.3rem 0 0;color:var(--muted);max-width:68ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px}
+.seg button{font:600 .9rem var(--body);border:0;border-radius:5px;padding:.45rem .7rem;cursor:pointer;background:transparent;color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.viewer{position:relative;height:min(62vh,560px);min-height:340px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--scene)}
+.viewer canvas{display:block;width:100%;height:100%;touch-action:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-50%);font:700 .8rem var(--mono);background:var(--accent);color:#fff;border-radius:50%;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.hint{position:absolute;left:10px;bottom:8px;font:500 .72rem var(--mono);color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.card h2{font-family:var(--display);font-weight:600;font-size:1.3rem;margin:0 0 .5rem;letter-spacing:.02em;text-transform:uppercase}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.95rem;min-width:560px}
+th{text-align:left;font:600 .78rem var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:.3rem .5rem .3rem 0;border-bottom:1px solid var(--line)}
+td{padding:.4rem .5rem .4rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-family:var(--mono);font-size:.86rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--accent);color:#fff;font:700 .78rem var(--mono)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+ol,ul{margin:0;padding-left:1.3rem;display:grid;gap:.4rem}
+.note{color:var(--muted);font-size:.9rem;margin:.6rem 0 0}
+figure{margin:0} figcaption{color:var(--muted);font-size:.9rem;margin-top:.5rem}
+.sheet svg{display:block;width:100%;max-width:520px;height:auto}
+.sheet .bd{fill:var(--sheet);stroke:currentColor;stroke-width:.06}
+.sheet .pc{fill:var(--ply);stroke:currentColor;stroke-width:.06}
+.sheet .tx{fill:#1a1f24;font:600 1.35px var(--body)}
+.sheet .tl{fill:#1a1f24;font:700 1.8px var(--mono)}
+.sheet .dm{fill:currentColor;font:500 1.2px var(--mono)}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Tabletop Pinball Cabinet</h1>
+    <p>A tabletop cabinet for the 16 × 30" playfield. The sides are taller at the back, which builds in the 6.5° tilt, so it sits flat on any table. All the birch comes out of one 4 × 4 half sheet. Letters on the model match the cut list.</p>
+  </header>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="View">
+      <button data-v="assembled" aria-pressed="true">Assembled</button>
+      <button data-v="exploded" aria-pressed="false">Exploded</button>
+      <button data-v="side" aria-pressed="false">Side profile</button>
+    </div>
+  </div>
+
+  <div class="viewer" id="viewer">
+    <div class="labels" id="labels"></div>
+    <div class="hint">drag to orbit · scroll / pinch to zoom</div>
+  </div>
+
+  <section class="card">
+    <h2>Cut list</h2>
+    <p class="note"><b>Updated Oct 11:</b> the bottom (B) and sides (C) are now <b>31½"</b>, ¼" longer. At 31¼" the slanted 30" playfield was about ⅛" too long to drop in or lift out. Added the backbox (J–M). <b>Later Oct 11:</b> pocket-screw joinery, printed gold trim, and the front (D) is now <b>7¼"</b> tall so the clear top slides in over it under the new side rails.</p>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>Part</th><th>Qty</th><th>Size (inches)</th><th>mm</th><th>From</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag">A</span></td><td>Playfield</td><td>1</td><td class="n">16 × 30</td><td class="n">406 × 762</td><td>¾" birch</td></tr>
+        <tr><td><span class="tag">B</span></td><td>Bottom</td><td>1</td><td class="n">17½ × 31½</td><td class="n">444 × 800</td><td>¾" birch</td></tr>
+        <tr><td><span class="tag">C</span></td><td>Sides: 31½ long, 7½ tall at the front, 11 at the back</td><td>2</td><td class="n">31½ × 7½→11</td><td class="n">800 × 190→279</td><td>¾" birch. Cut one 31½ × 18½ strip, then saw it corner to corner and you get both</td></tr>
+        <tr><td><span class="tag">D</span></td><td>Front</td><td>1</td><td class="n">16 × 7¼</td><td class="n">406 × 184</td><td>¾" birch</td></tr>
+        <tr><td><span class="tag">E</span></td><td>Back</td><td>1</td><td class="n">16 × 11</td><td class="n">406 × 279</td><td>¾" birch</td></tr>
+        <tr><td><span class="tag">F</span></td><td>Playfield rails (playfield rests on these)</td><td>2</td><td class="n">¾ × ¾ × 29⅝</td><td class="n">19 × 19 × 752</td><td>pine square stock</td></tr>
+        <tr><td><span class="tag">G</span></td><td>Glass rails (clear top rests on these; set parallel to the top of the sides)</td><td>2</td><td class="n">¾ × ¾ × 29⅝</td><td class="n">19 × 19 × 752</td><td>pine square stock</td></tr>
+        <tr><td><span class="tag">H</span></td><td>Front lockdown bar</td><td>1</td><td class="n">1×2 × 17½</td><td class="n">444 long</td><td>poplar or oak 1×2 (paints/finishes nicer than pine), edges rounded over</td></tr>
+        <tr><td><span class="tag">I</span></td><td>Clear top</td><td>1</td><td class="n">15⅞ × 30¾</td><td class="n">404 × 781</td><td>⅛" acrylic, cut from an 18 × 36 sheet</td></tr>
+        <tr class="bb"><td><span class="tag">J</span></td><td>Backbox back</td><td>1</td><td class="n">15½ × 5¼</td><td class="n">394 × 133</td><td>¾" birch (leftover corner)</td></tr>
+        <tr class="bb"><td><span class="tag">K</span></td><td>Backbox top + bottom</td><td>2</td><td class="n">15½ × 2¾</td><td class="n">394 × 70</td><td>¾" birch (leftover corner)</td></tr>
+        <tr class="bb"><td><span class="tag">L</span></td><td>Backbox sides</td><td>2</td><td class="n">2¾ × 3 5/16</td><td class="n">70 × 84</td><td>¾" birch (leftover corner)</td></tr>
+        <tr class="bb"><td><span class="tag">M</span></td><td>Backbox front (art goes behind it)</td><td>1</td><td class="n">15½ × 5¼</td><td class="n">394 × 133</td><td>⅛" acrylic: the 5¼ × 18 offcut left from the clear top</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Buy: one 4 × 4 half sheet of ¾" birch (if you don't already have enough), 10 ft of ¾" square pine (four 29⅝" rails; one 8 ft stick is not enough), a 2 ft piece of 1×2, an 18 × 36" sheet of ⅛" acrylic, two 3" flat mending plates (backbox), a 25 ft roll of ¾" iron-on birch edge banding, 1¼" coarse-thread pocket screws, wood filler, primer + satin cardinal paint, and 1¼" wood screws + wood glue.</p>
+  </section>
+
+  <div class="cols">
+    <section class="card">
+      <h2>Holes</h2>
+      <ul>
+        <li><b>Flipper buttons</b> (C, one per side): match your button kit's size, usually 1⅛". Center <b>2½" from the front</b> and <b>2½" up from the side's bottom edge</b>. That keeps them below the playfield.</li>
+        <li><b>Start button</b> (D): same size, center 2" in from the left end and 2½" up from the bottom edge.</li>
+        <li><b>Plunger</b> (D): <b>½" hole</b>, center <b>15½" from the left end</b> and <b>4-11/16" up</b> from the bottom edge. That lines up with the ball in the plunger lane. Glue the printed sleeve into it. Then hold the printed housing over it, mark its two screw holes (one above, one below), and drill 3/32" pilots.</li>
+        <li><b>Backbox</b>: a 1⅝" window in the art for the score display (no hole in the acrylic). A ring of ¼" holes in the top (K) over the speaker. A ½" hole near the bottom of J and a ½" hole in E 2" up from the bottom. The display and speaker wires run down the outside of the back between them.</li>
+        <li><b>Playfield</b> (A): flipper holes and the rest come from the drill template, next on the list.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Build order</h2>
+      <ol>
+        <li><b>Pocket holes first</b> (¾" setting on your jig). Drill them on the <b>inside faces</b> only:
+          <ul>
+            <li>Sides (C): 4 along the bottom edge. They screw down into the bottom (B).</li>
+            <li>Front (D) and back (E): 2 at each end, into the sides, plus 3 along the bottom edge, into the bottom.</li>
+            <li>Backbox back (J): 2 at each end into the sides (L), 3 along the top and bottom edges into K.</li>
+          </ul>
+          Nothing shows on the outside.</li>
+        <li><b>Edge banding</b> before assembly: iron birch banding onto every plywood edge that will show. That means the bottom panel's 4 edges, the backbox front edges and the top edge of E. The tops of the sides get covered by the printed side rails, and the corners by the corner protectors. Trim it flush with a utility knife and sand lightly.</li>
+        <li>Glue and pocket-screw the sides (C) onto the bottom (B), flush at the outside edges. Then fit the front (D) and back (E) between the sides, also sitting on the bottom. Check that it's square by measuring both diagonals.</li>
+        <li>Screw the playfield rails (F) inside each side. Top edge: 3½" above the bottom panel at the front, 7" at the back.</li>
+        <li>Screw the glass rails (G) inside each side, <b>parallel to the top edge of the side</b>, with their top edge <b>3⁄16" below</b> it. The ⅛" acrylic then sits 1⁄16" below the side tops, which is what the printed side rails' lips need.</li>
+        <li><b>Finish:</b> fill any gaps and the pocket-screw-free outside faces with wood filler, sand to 220, ease every edge slightly, prime, then 2 coats of satin cardinal. Paint the inside black or leave it bare.</li>
+        <li><b>Gold trim</b> (printed, gold PETG, <code>cad/cabinet_trim.py</code>): corner protectors on the 4 outside corners (one piece at each front corner, two stacked at each back corner), and 4 side-rail pieces along the top edge of each side. #4 × ½" flat-head screws through the countersunk holes.</li>
+        <li>Drop the playfield (A) onto the rails. It lifts straight out for wiring.</li>
+        <li>Slide the clear top (I) in from the front, over D and under the side rails' lips. Then screw the lockdown bar (H) across the front, resting on the tops of the sides, to trap it.</li>
+        <li>Backbox: glue and pocket-screw J, K and L into an open-front box. The bottom K sits ½" up from J's lower edge, so the clear top can slide in underneath. Stand J on top of the back (E), flush at the back, and join them with two flat mending plates (on the back, painted to match). Print the art on the Epson, put it behind the acrylic front (M), and hold M on with 4 small screws.</li>
+      </ol>
+      <p class="note">Legs later: glue a 3" block of 2×2 into each inside corner now. Each one can take a ⅜" T-nut for a bolt-on leg.</p>
+    </section>
+  </div>
+
+  <section class="card sheet">
+    <h2>Sheet layout: one 4 × 4 half sheet</h2>
+    <figure>
+      <svg id="sheetsvg" viewBox="-1 -1 50 52" role="img" aria-label="Cutting layout on a 48 by 48 inch sheet: bottom and the side strip along the left, playfield along the right, back and front panels in the bottom left corner, backbox pieces in the bottom right corner."></svg>
+      <figcaption>To scale. Leave about ⅛" between pieces for the saw blade. The two sides come from one strip cut on the diagonal (dashed line).</figcaption>
+    </figure>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+// ---------- dimensions (mm) ----------
+const T=19.05, W=444, L=800.1, PFW=406, PFL=762, TILT=Math.atan2(88.9, L-2*T); // 3½" rise over the inside length
+const H_FRONT=190.5, H_BACK=279.4;          // side heights above the bottom panel
+const PF_TOP_FRONT=T+90+T;                  // table to playfield top at the front
+const GLASS_GAP=80;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- 3D ----------
+const view=document.getElementById('viewer'), labelBox=document.getElementById('labels');
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); view.prepend(renderer.domElement);
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(35,1,5,8000);
+const controls=new THREE.OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.dampingFactor=.12;
+scene.add(new THREE.HemisphereLight(0xffffff,0x80868d,.75));
+const sun=new THREE.DirectionalLight(0xffffff,.65); sun.position.set(500,900,700); scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+const mat={ply:M(0x8c1d2f,{roughness:.55}),gold:M(0xd4a017,{roughness:.35,metalness:.5}),edge:M(0xd9bf8f),pine:M(0xd9b26f),pf:M(0x7c1022,{roughness:.6}),glass:new THREE.MeshStandardMaterial({color:0xcfe8ff,transparent:true,opacity:.22,roughness:.1,metalness:.1}),
+  btn:M(0xe0a91c,{roughness:.4}),start:M(0xa3192e,{roughness:.4}),steel:M(0xb9c0c7,{metalness:.7,roughness:.3})};
+const root=new THREE.Group(); root.position.set(-W/2,0,L/2); scene.add(root);   // x across, y up, -z toward the back
+const parts=[];   // {obj, home:Vector3, ex:Vector3, tag, tagPos:Vector3(local)}
+function part(obj,ex,tag,tagLocal){root.add(obj);parts.push({obj,home:obj.position.clone(),ex:new THREE.Vector3(...ex),tag,tagLocal:tagLocal||new THREE.Vector3()});return obj;}
+function boxAt(x0,x1,y0,y1,z0,z1,m){const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);o.position.set((x0+x1)/2,(y0+y1)/2,-(z0+z1)/2);return o;}
+// B bottom
+part(boxAt(0,W,0,T,0,L,mat.ply),[0,-90,0],'B',new THREE.Vector3(0,T/2+2,0));
+// C sides (trapezoid, extruded)
+function side(x0){const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(L,0);s.lineTo(L,H_BACK);s.lineTo(0,H_FRONT);s.closePath();
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:T,bevelEnabled:false}),mat.ply);
+  const g=new THREE.Group();g.add(m);m.rotation.y=Math.PI/2;m.position.set(x0,T,0);   // local x (length) -> -z, extrude -> +x
+  return g;}
+part(side(0),[-140,0,0],'C',new THREE.Vector3(T/2,T+150,-L/2));
+part(side(W-T),[140,0,0],'C',new THREE.Vector3(W-T/2,T+150,-L/2));
+// D front, E back
+const FRONT_H=184.15;   // 7-1/4": the clear top slides in over it
+const front=part(boxAt(T,W-T,T,T+FRONT_H,0,T,mat.ply),[0,0,150],'D',new THREE.Vector3(0,0,T/2+2));
+part(boxAt(T,W-T,T,T+H_BACK,L-T,L,mat.ply),[0,0,-150],'E',new THREE.Vector3(0,40,-T/2-2));
+// tilted pieces live in a group pivoted on the front edge of the playfield top
+function tilted(y0){const g=new THREE.Group();g.position.set(0,y0,-T);g.rotation.x=TILT;return g;}
+const pfG=tilted(PF_TOP_FRONT);
+{const pf=boxAt(T,W-T,-T,0,0,PFL,mat.pf);pfG.add(pf);}
+part(pfG,[0,170,0],'A',new THREE.Vector3(W/2,8,-PFL/2));
+const railG=tilted(PF_TOP_FRONT-T);
+railG.add(boxAt(T,2*T,-T,0,2,752,mat.pine)); railG.add(boxAt(W-2*T,W-T,-T,0,2,752,mat.pine));
+part(railG,[0,90,0],'F',new THREE.Vector3(W-1.5*T,-T/2,-300));
+const glassY=PF_TOP_FRONT+GLASS_GAP;
+// glass rails + clear top run parallel to the top of the sides; the acrylic's top sits 1/16" under the side top
+const SIDE_TILT=Math.atan2(H_BACK-H_FRONT, L), ACR=3.2, GLASS_TOP_FRONT=T+H_FRONT-1.6;
+function sideTilted(y0){const g=new THREE.Group();g.position.set(0,y0,0);g.rotation.x=SIDE_TILT;return g;}
+const gRailG=sideTilted(GLASS_TOP_FRONT-ACR);
+gRailG.add(boxAt(T,2*T,-T,0,T,L-T,mat.pine)); gRailG.add(boxAt(W-2*T,W-T,-T,0,T,L-T,mat.pine));
+part(gRailG,[0,260,0],'G',new THREE.Vector3(T*1.5,-T/2,-300));
+const glassG=sideTilted(GLASS_TOP_FRONT-ACR);
+glassG.add(boxAt(T+1,W-T-1,0,ACR,0,781,mat.glass));
+part(glassG,[0,340,0],'I',new THREE.Vector3(W/2,6,-420));
+// lockdown bar rests on the side tops across the front
+part(boxAt(0,W,T+H_FRONT,T+H_FRONT+T,0,38.1,mat.pine),[0,380,90],'H',new THREE.Vector3(0,T/2+3,0));
+// printed gold trim: side rails (cap + lip over the glass) and corner protectors
+{const g=sideTilted(T+H_FRONT);
+ for(const sx of [0,1]){const xo=sx?W:0, d=sx?-1:1;
+   g.add(boxAt(Math.min(xo-d*2.6,xo+d*(T+9)),Math.max(xo-d*2.6,xo+d*(T+9)),0,2.6,38.1,L,mat.gold));        // cap + lip
+   g.add(boxAt(Math.min(xo,xo-d*2.6),Math.max(xo,xo-d*2.6),-22,0,38.1,L,mat.gold));}                       // outer leg
+ root.add(g);}
+{const g=new THREE.Group();
+ [[0,0,T+H_FRONT-23],[W,0,T+H_FRONT-23],[0,L,T+H_BACK-23],[W,L,T+H_BACK-23]].forEach(([x,z,h])=>{
+   const sx=x?-1:1, sz=z?-1:1;
+   g.add(boxAt(Math.min(x,x-sx*2.6),Math.max(x,x-sx*2.6),0,h,Math.min(z,z+sz*24),Math.max(z,z+sz*24),mat.gold));
+   g.add(boxAt(Math.min(x,x+sx*24),Math.max(x,x+sx*24),0,h,Math.min(z,z-sz*2.6),Math.max(z,z-sz*2.6),mat.gold));});
+ root.add(g);}
+// buttons + plunger (ride along with their panels)
+function knob(m,r,len){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,24),m);return c;}
+const BTN_Y=T+63.5, BTN_Z=63.5;
+[[-1,parts[1]],[1,parts[2]]].forEach(([s,p])=>{const k=knob(mat.btn,14,14);k.rotation.z=Math.PI/2;k.position.set(s<0?-6:W+6,BTN_Y,-BTN_Z);
+  p.obj.add(k); k.position.x=s<0?-6:W+6;});
+{const st=knob(mat.start,14,10);st.rotation.x=Math.PI/2;st.position.set(19+50.8,BTN_Y,6);front.add(st);st.position.sub(front.position);}
+{const pl=knob(mat.steel,4,70);pl.rotation.x=Math.PI/2;pl.position.set(T+393,PF_TOP_FRONT+9.5,20);front.add(pl);pl.position.sub(front.position);
+ const kb=knob(mat.steel,11,22);kb.rotation.x=Math.PI/2;kb.position.set(T+393,PF_TOP_FRONT+9.5,56);front.add(kb);kb.position.sub(front.position);}
+
+// backbox: J back on top of E, K top/bottom, L sides, M acrylic front with the score display behind it
+{const BW=393.7,x0=(W-BW)/2,x1=x0+BW,y0=T+H_BACK,yH=133.35,D=69.85,zb=L-T,zf=zb-D,yb=y0+12.7;
+ const g=new THREE.Group();
+ g.add(boxAt(x0,x1,y0,y0+yH,L-T,L,mat.ply));                         // J
+ g.add(boxAt(x0,x1,yb,yb+T,zf,zb,mat.ply)); g.add(boxAt(x0,x1,y0+yH-T,y0+yH,zf,zb,mat.ply));   // K
+ g.add(boxAt(x0,x0+T,yb+T,y0+yH-T,zf,zb,mat.ply)); g.add(boxAt(x1-T,x1,yb+T,y0+yH-T,zf,zb,mat.ply)); // L
+ g.add(boxAt(x0+T,x1-T,yb+T,y0+yH-T,zf+2,zf+3,M(0x7c1022,{roughness:.6})));   // art print
+ g.add(boxAt(W/2-45,W/2+45,y0+70,y0+92,zf+1,zf+1.8,M(0x1a0505,{emissive:0xff2a1a,emissiveIntensity:.35})));  // score display window
+ g.add(boxAt(x0,x1,y0,y0+yH,zf-3.2,zf,mat.glass));                   // M
+ part(g,[0,160,-160],'J',new THREE.Vector3(W/2,y0+yH+8,-(L-T/2)));}
+
+// ---------- labels ----------
+const labels=parts.map(p=>{const el=document.createElement('div');el.className='lbl';el.textContent=p.tag;labelBox.appendChild(el);return el;});
+
+// ---------- views ----------
+let mode='assembled', ex=0, tween=null;
+const VIEWS={assembled:{p:[620,520,760],t:[0,120,0]},exploded:{p:[900,800,1050],t:[0,220,0]},side:{p:[1300,180,0],t:[0,150,0]}};
+function go(n,instant){mode=n;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===n));
+  const v=VIEWS[n],k=camera.aspect<1?1.5:1,p=new THREE.Vector3(...v.p).multiplyScalar(k),t=new THREE.Vector3(...v.t);
+  if(instant||reduce){camera.position.copy(p);controls.target.copy(t);tween=null;}else tween={t0:performance.now(),p0:camera.position.clone(),q0:controls.target.clone(),p1:p,q1:t};}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+function applyTheme(){scene.background=new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene').trim());}
+applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(view); resize(); go('assembled',true);
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function frame(now){
+  if(tween){const k=Math.min(1,(now-tween.t0)/700),e=ease(k);camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.q0,tween.q1,e);if(k>=1)tween=null;}
+  ex+=((mode==='exploded'?1:0)-ex)*(reduce?1:.1);
+  parts.forEach(p=>p.obj.position.copy(p.home).addScaledVector(p.ex,ex));
+  controls.update(); renderer.render(scene,camera);
+  const w=view.clientWidth,h=view.clientHeight;
+  parts.forEach((p,i)=>{const v=p.tagLocal.clone();p.obj.localToWorld(v);
+    const q=v.project(camera);const el=labels[i];if(q.z>1){el.hidden=true;return;}el.hidden=false;el.style.left=((q.x+1)/2*w)+'px';el.style.top=((1-q.y)/2*h)+'px';});
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+
+// ---------- sheet layout (inches, 48 x 48) ----------
+const NS='http://www.w3.org/2000/svg', sv=document.getElementById('sheetsvg');
+const E=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);sv.appendChild(e);return e;};
+E('rect',{x:0,y:0,width:48,height:48,class:'bd'});
+const K=.125;
+const pcs=[['B','Bottom',0,0,31.5,17.5],['A','Playfield',31.5+K,0,16,30],['E','Back',0,36+2*K,16,11],['D','Front',16+K,36+2*K,16,7.25]];
+pcs.forEach(([t,n,x,y,w,h])=>{E('rect',{x,y,width:w,height:h,class:'pc'});const a=E('text',{x:x+1,y:y+2.3,class:'tl'});a.textContent=t;
+  const b=E('text',{x:x+w/2,y:y+h/2+.5,'text-anchor':'middle',class:'tx'});b.textContent=n+' '+(w===31.5?'31½':w)+' × '+(h===17.5?'17½':h===7.25?'7¼':h);});
+// backbox pieces in the leftover corner under the playfield
+{const X=32.375;[['J','Back 15½ × 5¼',X,30.25,15.5,5.25],['K','Top 15½ × 2¾',X,35.625,15.5,2.75],['K','Bottom 15½ × 2¾',X,38.5,15.5,2.75],['L','Side',X,41.375,2.75,3.75],['L','Side',X+2.875,41.375,2.75,3.75]].forEach(([t,n,x,y,w,h])=>{
+  E('rect',{x,y,width:w,height:h,class:'pc'});const a=E('text',{x:x+.6,y:y+1.8,class:'tl'});a.textContent=t;if(w>5){const b=E('text',{x:x+w/2,y:y+h/2+.6,'text-anchor':'middle',class:'tx'});b.textContent=n;}});}
+// side strip split on the diagonal
+{const x=0,y=17.5+K,w=31.5,h=18.5;E('rect',{x,y,width:w,height:h,class:'pc'});
+ E('line',{x1:x,y1:y+7.5,x2:x+w,y2:y+h-7.5,stroke:'currentColor','stroke-width':.12,'stroke-dasharray':'.6 .4'});
+ // the cut goes from 7½ down the left edge to 11 down... keep both trapezoids 7½ / 11 tall
+ const a=E('text',{x:x+1,y:y+2.3,class:'tl'});a.textContent='C';
+ const b=E('text',{x:x+w/2,y:y+3.4,'text-anchor':'middle',class:'tx'});b.textContent='Side 1';
+ const c=E('text',{x:x+w/2,y:y+h-2,'text-anchor':'middle',class:'tx'});c.textContent='Side 2';
+}
+const lab=E('text',{x:24,y:50.6,'text-anchor':'middle',class:'dm'});lab.textContent='48" × 48" sheet of ¾" birch';
+})();
+</script>

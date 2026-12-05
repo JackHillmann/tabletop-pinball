@@ -1,0 +1,181 @@
+<div class="wrap">
+  <h1>Saucer kicker <span>build + bench test</span></h1>
+  <p class="sub">The real printed parts from the CAD, put together. Drag to turn, pinch or scroll to zoom.</p>
+  <div class="views" role="group" aria-label="Steps" id="steps"></div>
+  <div class="stage" id="stage"><div class="load" id="load">loading the parts…</div><button class="fire" id="fire" aria-pressed="false">Show it fired</button><div class="hint">drag · zoom</div></div>
+  <div class="notes" id="notes"></div>
+  <div class="nav"><button id="prev">← Back</button><button id="next">Next →</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>const STLS={/*STLS*/};</script>
+<script>
+(function(){
+const stage=document.getElementById('stage');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(36,1,1,4000);
+const controls=THREE.OrbitControls?new THREE.OrbitControls(camera,renderer.domElement):{target:new THREE.Vector3(),update(){}};
+if(controls.enableDamping!==undefined)controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x887766,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(120,220,160);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.45);fill.position.set(-150,-200,-80);scene.add(fill);
+
+// CAD frame (cad/saucer.py): x right, y up the table, z up, playfield top z = 0.  three: (x, z, -y)
+const V=(x,y,z)=>new THREE.Vector3(x,z,-y);
+function mat(c,o){const m=new THREE.MeshStandardMaterial({color:c,roughness:.6});if(o!==undefined){m.transparent=true;m.opacity=o;m.depthWrite=false}return m}
+const steel=()=>new THREE.MeshStandardMaterial({color:0xb9bec5,metalness:.8,roughness:.3});
+
+// numbers from cad/saucer.py (printed by the export script)
+const UNDER=-18.26, KD=[0,-0.4226,0.9063];
+const HOLES=[[18.1,45.5,-80.9],[18.1,23.5,-66.2]];
+const SCREWS=[[32.1,33.5],[32.1,47.6],[24.1,40.6]];
+
+function stl(b64){
+  const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const dv=new DataView(u8.buffer),n=dv.getUint32(80,true),pos=new Float32Array(n*9);
+  for(let i=0;i<n;i++){const o=84+i*50+12;for(let k=0;k<3;k++){const x=dv.getFloat32(o+k*12,true),y=dv.getFloat32(o+k*12+4,true),z=dv.getFloat32(o+k*12+8,true);pos.set([x,z,-y],i*9+k*3)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();return g}
+const M={};
+const COL={cup:0x2a2a2a,fork:0xa3192e,fork_f:0xa3192e,bracket:0x55504f,sol:0x7b8088,sol_f:0x7b8088,board:0x1f4fa8,acorn:0xd9dde3,acorn_f:0xd9dde3};
+try{for(const k in STLS){const metal=k.startsWith('sol')||k.startsWith('acorn');
+  const m=new THREE.Mesh(stl(STLS[k]),new THREE.MeshStandardMaterial({color:COL[k],roughness:metal?.35:.6,metalness:metal?.6:0,transparent:true,opacity:1}));scene.add(m);M[k]=m}
+  document.getElementById('load').hidden=true}
+catch(e){document.getElementById('load').textContent='Could not load the parts.'}
+
+// scrap board with the 1-3/8" hole
+const sh=new THREE.Shape();sh.moveTo(-90,-70);sh.lineTo(90,-70);sh.lineTo(90,130);sh.lineTo(-90,130);sh.lineTo(-90,-70);
+const hp=new THREE.Path();hp.absarc(0,0,34.925/2,0,Math.PI*2,true);sh.holes.push(hp);
+const wg=new THREE.ExtrudeGeometry(sh,{depth:18.26,bevelEnabled:false,curveSegments:48});wg.rotateX(-Math.PI/2);
+const woodMat=mat(0xd2a76a,.25);const wood=new THREE.Mesh(wg,woodMat);wood.position.y=UNDER;scene.add(wood);
+const we=new THREE.LineSegments(new THREE.EdgesGeometry(wg,30),new THREE.LineBasicMaterial({color:0x8a6a3a}));we.position.y=UNDER;scene.add(we);
+// blocks: 4-1/2" tall under both ends, plus a 1" shim under the back (bracket) end
+const blocks=new THREE.Group();scene.add(blocks);
+function box(x0,x1,y0,y1,z0,z1,m){const b=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,z1-z0,y1-y0),m);b.position.copy(V((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));return b}
+for(const [x0,x1] of [[-90,-60],[60,90]]){
+  blocks.add(box(x0,x1,-70,-45,UNDER-114.3,UNDER,mat(0xb08a5a)));                 // front blocks
+  blocks.add(box(x0,x1,105,130,UNDER-114.3,UNDER,mat(0xb08a5a)));                 // back blocks
+  blocks.add(box(x0,x1,105,130,UNDER-114.3-25.4,UNDER-114.3,mat(0x8f6b40)));}     // +1" under the back
+
+// screw heads: 2 x M4 on the outside of the bracket wall, 3 x #6 under the flange
+const m4=new THREE.Group();scene.add(m4);
+for(const h of HOLES){const c=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,3,20),mat(0x2b2b2b));c.rotation.z=Math.PI/2;c.position.copy(V(h[0]+1.5,h[1],h[2]));m4.add(c)}
+const sixes=new THREE.Group();scene.add(sixes);
+for(const [x,y] of SCREWS){const h=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.6,2,20),steel());h.position.copy(V(x,y,UNDER-4-1));sixes.add(h)}
+// ball
+const ball=new THREE.Mesh(new THREE.SphereGeometry(9.525,48,32),new THREE.MeshStandardMaterial({color:0xd8dce2,metalness:.55,roughness:.22}));
+scene.add(ball);
+const arr=new THREE.ArrowHelper(new THREE.Vector3(0,0,1),V(60,-10,0.5),30,0xa3192e,8,5);scene.add(arr);   // down the table
+
+let fired=false;
+function place(){
+  for(const k of ['fork','sol','acorn'])if(M[k]){M[k].visible=M[k].userData.on&&!fired;if(M[k+'_f'])M[k+'_f'].visible=M[k].userData.on&&fired}
+  const s=fired?(ball.userData.kick?22:10.5):0;      // hand check: lifted with the fingers; fire: thrown out
+  ball.position.copy(V(0,-2.8+KD[1]*s,1.53+KD[2]*s));
+}
+
+const L=[
+ {t:'Cup (stays in its hole)',p:[-24,8,UNDER],v:[0]},
+ {t:'Fork',p:[-10,10,-30],v:[0],key:1},
+ {t:'Bracket',p:[18,52,-30],v:[0,1]},
+ {t:'Solenoid',p:[-13,40,-80],v:[0,1]},
+ {t:'Flat side of the coil against the wall',p:[13,36,-92],v:[1],key:1},
+ {t:'2 × M4×8 from the outside',p:[20,34,-74],v:[1],key:1},
+ {t:'Rod end toward the notched end',p:[0,22,-52],v:[1]},
+ {t:'Notched end',p:[16,17,-30],v:[1]},
+ {t:'Acorn nut is inside the fork',p:[0,19.8,-47],v:[2],key:1},
+ {t:'Fingers in line, straight out from the wall',p:[-8.2,10,-24],v:[2],key:1},
+ {t:'Small gap to the coil frame',p:[0,23.2,-54.2],v:[2]},
+ {t:'4½" blocks',p:[-75,-58,-60],v:[3],key:1},
+ {t:'+1" under the bracket end',p:[-75,118,-145],v:[3],key:1},
+ {t:'2 fingers up into the 2 slots',p:[6.7,2,-12],v:[4],key:1},
+ {t:'Notched end ~1/16" from the cup flange',p:[15.6,18,-32],v:[4],key:1},
+ {t:'Push the bottom end of the plunger in',p:[0,50.5,-112.9],v:[5],key:1},
+ {t:'Ball rests on the cup, not on the fingers',p:[0,-2.8,12],v:[5],key:1},
+ {t:'Kick: up and out, down the table',p:[0,-30,22],v:[7],key:1},
+];
+for(const l of L){l.el=document.createElement('div');l.el.className='lbl'+(l.key?' key':'');l.el.textContent=l.t;stage.appendChild(l.el);l.v3=V(...l.p)}
+
+const WIRE='https://claude.ai/artifact/YQu8Z4ug6e2m4hgFKE6Ndn';
+const ALL=['cup','fork','bracket','sol','acorn','board'];
+const STEPS=[
+ {b:'0 · What it is',pos:[170,-150,30],tgt:[0,25,-45],wood:.25,on:ALL,sixes:1,m4:1,ball:1,parts:[],
+  h:'The solenoid is the kicker',
+  n:['The coil hangs tilted under the back of the cup. When it fires, the rod end pushes out 12 mm.','The red fork is screwed onto that rod end. Its 2 fingers come up through the cup’s 2 slots and punch the ball up and out.','Press <b>Show it fired</b> to see it move.']},
+ {b:'1 · Coil → bracket',pos:[-90,-110,-150],tgt:[8,35,-65],wood:0,on:['bracket','sol'],m4:1,parts:['bracket','solenoid','2 × M4×8'],
+  h:'Bolt the solenoid to the bracket',
+  n:['Flat mounting side of the solenoid against the bracket’s big wall.','The rod end (where the acorn nut was) goes toward the wall’s notched end.','2 × M4×8 through the wall from the outside. The holes only line up one way.']},
+ {b:'2 · Fork',pos:[-50,-170,-10],tgt:[5,15,-42],wood:0,on:['bracket','sol','fork','acorn'],m4:1,parts:['fork (nut inside)'],
+  h:'Screw the fork onto the rod',
+  n:['Thread the fork onto the rod end by the nut inside it. Turn until it stops.','Back it off (up to half a turn) until the 2 fingers are in line, straight out from the bracket wall: one near the wall, one away from it.','The fork must not touch the coil frame. Look for a small gap.']},
+ {b:'3 · Blocks',pos:[-330,-120,-30],tgt:[0,30,-75],wood:.3,on:['cup','bracket','sol','fork','acorn'],m4:1,blocks:1,parts:['scrap board with the cup','blocks'],
+  h:'Raise the board',
+  n:['Blocks at least 4½" tall. The coil hangs about 4" under the board.','Put 1" more under the bracket end, so the ball rolls to the front of the cup like on the playfield.']},
+ {b:'4 · Mount',pos:[150,-110,-150],tgt:[8,25,-40],wood:.3,on:['cup','bracket','sol','fork','acorn','board'],m4:1,sixes:1,parts:['3 × #6 × ½" pan','3/32" bit'],
+  h:'Mount it under the cup',
+  n:['From underneath, feed the 2 fingers up into the cup’s 2 slots.','Slide the bracket until its notched end is about 1/16" from the back edge of the cup flange. Fingers centred in their slots.','Mark the 3 flange holes. 3/32" pilots, about 3/8" deep. 3 × #6 × ½" pan heads.']},
+ {b:'5 · Check',pos:[-150,-150,-50],tgt:[0,10,-40],wood:.3,on:['cup','bracket','sol','fork','acorn','board'],m4:1,sixes:1,ball:1,parts:[],
+  h:'Check it by hand (power off)',
+  n:['Ball in the cup. It sits on the cup, not on the fingertips.','Push the bottom end of the plunger up into the coil: the fingers rise through the slots and lift the ball. <b>Show it fired</b> shows it.','Let go: everything drops back by itself. If anything rubs or sticks, stop and find where it rubs.']},
+ {b:'6 · Wire',pos:[170,-150,30],tgt:[0,25,-45],wood:.3,on:ALL,m4:1,sixes:1,parts:[],
+  h:'Wire it',
+  n:['Same as this morning: <a href="'+WIRE+'" target="_blank" rel="noopener">kicker wiring page</a>.','24V unplugged while you wire. Diode stripe on the tab wired to OUT+.']},
+ {b:'7 · Fire',pos:[130,-150,70],tgt:[0,-10,0],wood:.3,on:ALL,m4:1,sixes:1,ball:2,parts:[],
+  h:'Fire it',
+  n:['ESP32 on USB first, then the 24V. Ball in the cup.','<b>Tap</b> the left button. Don’t hold it.','10 taps, putting the ball back each time. Count how many came out and how high it hopped.']},
+];
+const stepsEl=document.getElementById('steps'),notes=document.getElementById('notes'),fireBtn=document.getElementById('fire');
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.b;b.setAttribute('aria-pressed','false');b.onclick=()=>go(i);stepsEl.appendChild(b)});
+let cur=0,anim=null;
+function apply(){const S=STEPS[cur];
+  for(const k of ALL)if(M[k])M[k].userData.on=S.on.includes(k);
+  for(const k of ['cup','bracket','board'])if(M[k])M[k].visible=M[k].userData.on;
+  m4.visible=!!S.m4;sixes.visible=!!S.sixes;blocks.visible=!!S.blocks;
+  ball.visible=!!S.ball;ball.userData.kick=S.ball===2||cur===0;
+  woodMat.opacity=S.wood;wood.visible=we.visible=S.wood>0;arr.visible=S.wood>0;
+  if(M.fork&&M.fork_f)M.fork.material.opacity=M.fork_f.material.opacity=(cur===2?0.55:1);
+  place()}
+function setFired(f){fired=f;fireBtn.setAttribute('aria-pressed',f);fireBtn.textContent=f?'Show it at rest':'Show it fired';place()}
+fireBtn.onclick=()=>setFired(!fired);
+function go(i,instant){cur=i;const S=STEPS[i];
+  document.querySelectorAll('#steps button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  notes.innerHTML=(S.parts.length?'<div class="parts">'+S.parts.map(p=>'<span>'+p+'</span>').join('')+'</div>':'')+'<h2>'+S.h+'</h2><ul>'+S.n.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===STEPS.length-1;
+  setFired(false);apply();
+  const p1=V(...S.pos),t1=V(...S.tgt);
+  if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){camera.position.copy(p1);controls.target.copy(t1);anim=null}
+  else anim={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,s:performance.now()};
+  try{localStorage.setItem('kicker-direct-step',i)}catch(e){}}
+document.getElementById('prev').onclick=()=>go(Math.max(0,cur-1));
+document.getElementById('next').onclick=()=>go(Math.min(STEPS.length-1,cur+1));
+
+function bg(){scene.background=new THREE.Color(css('--scene')||'#e9e5e2')}
+bg();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);
+new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+const tmp=new THREE.Vector3();
+function loop(t){
+  if(anim){let k=Math.min(1,(t-anim.s)/700);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    camera.position.lerpVectors(anim.p0,anim.p1,k);controls.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1)anim=null}
+  camera.lookAt(controls.target);controls.update();renderer.render(scene,camera);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  for(const l of L){
+    if(!l.v.includes(cur)){l.el.hidden=true;continue}
+    tmp.copy(l.v3).project(camera);
+    if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){l.el.hidden=true;continue}
+    l.el.hidden=false;l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px';
+  }
+  requestAnimationFrame(loop);
+}
+let start=0;
+const q=new URLSearchParams(location.search);
+try{const s=+localStorage.getItem('kicker-direct-step');if(s>=0&&s<STEPS.length)start=s}catch(e){}
+if(q.has('step'))start=+q.get('step');
+go(start,true);if(q.has('fired'))setFired(true);requestAnimationFrame(loop);
+})();
+</script>

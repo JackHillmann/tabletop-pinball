@@ -1,0 +1,535 @@
+{
+ "_about": "LOCKED playfield layout, 2026-10-11. Units mm. Origin = bottom-left corner of the playfield top; x across (right), y up the table. Source of truth for the cabinet, drill template, art template and firmware. Interactive demo: https://claude.ai/artifact/2PXwiRZhPW4WCFHiRf3p2V (artifacts/layout_draft/layout.html).",
+ "playfield": {
+  "w": 406,
+  "h": 762,
+  "thickness": 19.05,
+  "tilt_deg": 6.5
+ },
+ "plunger_lane": {
+  "wall_x": 378,
+  "wall_y": [
+   40,
+   580
+  ],
+  "ball_rest_x": 393,
+  "floor_y": 12,
+  "floor_slope": "lane bottom slopes from y12 at the wall to y8 at the outer edge so the ball rests against the outer wall, square on a cupped plunger tip",
+  "ball_rest_y": 22.5,
+  "_rest_note": "2026-10-23: a ball on the plunger rests at y 22.5 (rod tip 13 mm inside the front panel + the ball's 9.5 radius). The old shooter switch at y 70 never saw it (audit SH1)."
+ },
+ "lane_gate": {
+  "line": [
+   [
+    381,
+    586
+   ],
+   [
+    406,
+    604
+   ]
+  ],
+  "axle_z": 26,
+  "note": "one-way flap, slanted so a ball landing on it rolls onto the playfield (added 2026-10-11)"
+ },
+ "ball_trough": {
+  "pocket": [
+   350.6,
+   28.2
+  ],
+  "queue": [
+   [
+    350.6,
+    28.2
+   ],
+   [
+    331.8,
+    30.7
+   ],
+   [
+    313.0,
+    33.2
+   ]
+  ],
+  "balls": 3,
+  "note": "front ball sits in a 16 mm pocket; an upright solenoid under it (tail up, printed cap) pops it into the plunger lane (added 2026-10-11 for multiball)"
+ },
+ "ball_return": {
+  "rail": [
+   [
+    0,
+    62
+   ],
+   [
+    378,
+    12
+   ]
+  ],
+  "lane_wall_gap_y": [
+   0,
+   40
+  ],
+  "apron": "printed cover between the rail and the front edge",
+  "_added": "2026-10-11, approved by the user; no locked part moved",
+  "outlane_deflector_right": [
+   [
+    371,
+    100
+   ],
+   [
+    285,
+    72
+   ]
+  ],
+  "deflector_screws": [
+   [
+    362.4,
+    97.2
+   ],
+   [
+    334.0,
+    87.9
+   ]
+  ],
+  "_changed_2026_10_16": "Drain rollover moved 269 -> 241: at 269 its holder hit the right flipper coil under the playfield. The right outlane came down past the trough pocket straight into the plunger lane, so it now has its own rollover (wired in PARALLEL with the drain switch: same firmware input) and a printed deflector wall (6 mm, 22 tall) from the lane wall down-left to (285,72), which drops the ball onto the rail upstream of the queue. Deflector screws only at its right end: the right flipper bracket is under its left half.",
+  "_sensing_2026_10_23": "Decision Q1: no drain or right-outlane switch any more. 3 IR heads in the rail face (cad/geom_rules.trough_sensors) see the pocket, 2nd and 3rd ball spots; the firmware reads how many balls are home."
+ },
+ "top_arcs": {
+  "left": {
+   "c": [
+    100,
+    662
+   ],
+   "r": 100
+  },
+  "right": {
+   "c": [
+    236,
+    592
+   ],
+   "r": 170
+  }
+ },
+ "flippers": {
+  "left": {
+   "pivot": [
+    123,
+    105
+   ],
+   "rest_deg": -30,
+   "swing_deg": 40,
+   "hole_dia": 19.05
+  },
+  "right": {
+   "pivot": [
+    255,
+    105
+   ],
+   "rest_deg": 210,
+   "swing_deg": -40,
+   "hole_dia": 19.05
+  },
+  "bat_len": 52
+ },
+ "inlane_outlane_guides": {
+  "left": [
+   [
+    [
+     112,
+     123
+    ],
+    [
+     29,
+     170
+    ]
+   ],
+   [
+    [
+     29,
+     170
+    ],
+    [
+     29,
+     290
+    ]
+   ]
+  ],
+  "right": [
+   [
+    [
+     266,
+     123
+    ],
+    [
+     348,
+     170
+    ]
+   ],
+   [
+    [
+     348,
+     170
+    ],
+    [
+     348,
+     290
+    ]
+   ]
+  ],
+  "_changed_2026_10_21": "Guides moved out (left x32->29, right x346->348) because the sling rubber now wraps all 3 posts: inlanes 23.8 / 22.8 mm with rubber, outlanes 26 / 23 mm (ball 19.05). Backup: layout_locked_before_sling3post.json"
+ },
+ "slingshots": {
+  "left": {
+   "top": [
+    62,
+    300
+   ],
+   "bottom": [
+    62,
+    195
+   ],
+   "corner": [
+    100,
+    173
+   ],
+   "kick_face": "top->corner"
+  },
+  "right": {
+   "top": [
+    316,
+    300
+   ],
+   "bottom": [
+    316,
+    195
+   ],
+   "corner": [
+    278,
+    173
+   ],
+   "kick_face": "top->corner"
+  }
+ },
+ "posts_r5": [
+  [
+   29,
+   290
+  ],
+  [
+   348,
+   290
+  ],
+  [
+   62,
+   300
+  ],
+  [
+   100,
+   173
+  ],
+  [
+   316,
+   300
+  ],
+  [
+   278,
+   173
+  ],
+  [
+   250,
+   550
+  ],
+  [
+   297,
+   550
+  ],
+  [
+   110,
+   650
+  ],
+  [
+   150,
+   650
+  ],
+  [
+   190,
+   650
+  ],
+  [
+   230,
+   650
+  ],
+  [
+   203,
+   455
+  ]
+ ],
+ "posts_bare": [
+  [
+   29,
+   290
+  ],
+  [
+   348,
+   290
+  ]
+ ],
+ "_posts_bare_note": "2026-10-23 (decision Q3): the two inlane-guide top posts get NO rubber ring. With rings the inlane mouths were 21.8 (left) / 20.8 (right) mm for a 19.05 ball; bare they are 24.6 / 23.6. All other free posts keep their AS568-202 ring.",
+ "pop_bumpers": {
+  "r": 26,
+  "centers": [
+   [
+    79,
+    582
+   ],
+   [
+    164,
+    592
+   ],
+   [
+    122,
+    512
+   ]
+  ],
+  "_moved_2026_10_23": "all 3 moved (-16, +17): pop B overlapped ramp piece 1 (cap 2.5 mm into its wall, ring under its low end). Now >= 6.5 mm from the ramp, a ball fits between the skirts and the ramp entrance, spacing unchanged. Backup: layout_locked_before_popmove.json"
+ },
+ "spinner": {
+  "lane_walls_x": [
+   250,
+   297
+  ],
+  "lane_y": [
+   430,
+   550
+  ],
+  "axle_y": 490
+ },
+ "top_lanes": {
+  "guides_x": [
+   110,
+   150,
+   190,
+   230
+  ],
+  "guides_y": [
+   650,
+   700
+  ],
+  "letters": "ISU",
+  "inserts_y": 632
+ },
+ "targets": {
+  "_changed_2026_10_31": "x_face 11 -> 16, width 28 -> 27 (leaf-switch redesign, cad/targets.py): the leaf switch lies on the playfield behind the faces (nothing can hang under the board here: the left F rail is under x < 17.5), and the face needs 3 mm of its own plus 2 mm of travel in front of the switch blades. Backup: layout_locked_before_targets.json",
+  "x_face": 16,
+  "C": {
+   "y": 425
+  },
+  "Y": {
+   "y": 370
+  },
+  "width": 27
+ },
+ "cyclone_disc": {
+  "c": [
+   190,
+   378
+  ],
+  "r": 31.25
+ },
+ "saucer": {
+  "c": [
+   338,
+   470
+  ],
+  "r": 13,
+  "kick_dir": [
+   -24,
+   -850
+  ],
+  "_kick_2026_10_27": "SA2: aim at the right inlane mouth centre (333.2, 300) (guide face 345, mouth 23.6 mm). (-40,-850) hit the sling's top post and the CAD kicked straight down (-y) anyway. build_machine rotates the saucer group by atan2 of this (-1.62 deg). Set at assembly: the cup turns in its round hole, so point the arm slot at the mouth with a straightedge before drilling the flange/bracket pilots.",
+  "_kick_2026_12_03": "Real kick went down the right outlane (4.8 deg right of kick_dir). cad/saucer.py now turns the kick group KICK_TURN -21 deg INSIDE the parts (aim: upper right flipper, real ~18 deg left of straight down), same holes. kick_dir is unchanged on purpose: build_machine uses it to place the saucer group (= where the holes are)."
+ },
+ "ramp": {
+  "entrance_x": [
+   206,
+   247
+  ],
+  "entrance_y": 470,
+  "inner_width": 36,
+  "wall_h": 14,
+  "path_xyz": [
+   [
+    226,
+    470,
+    0
+   ],
+   [
+    226,
+    520,
+    14
+   ],
+   [
+    224,
+    570,
+    28
+   ],
+   [
+    212,
+    615,
+    38
+   ],
+   [
+    190,
+    648,
+    43
+   ],
+   [
+    160,
+    668,
+    44
+   ],
+   [
+    125,
+    672,
+    44
+   ],
+   [
+    90,
+    662,
+    44
+   ],
+   [
+    64,
+    640,
+    43
+   ],
+   [
+    48,
+    605,
+    42
+   ],
+   [
+    38,
+    560,
+    40
+   ],
+   [
+    38,
+    490,
+    38
+   ],
+   [
+    40,
+    425,
+    36
+   ],
+   [
+    45,
+    370,
+    37
+   ],
+   [
+    47,
+    350,
+    38
+   ],
+   [
+    47,
+    333,
+    38
+   ]
+  ],
+  "exit": "U-turn (user request 2026-10-11) ending in a closed ROUND cup with no corners: semicircular end wall r21 around the hole, the cup floor is a funnel sloping 8 mm down from the channel floor (32 mm up) to a 24 mm hole at (47,312), centred on the left inlane. The cup rests on standoffs on the two inlane-top posts (32,290)/(62,300); balls rolling into the inlane pass underneath",
+  "legs_on_guides": [
+   [
+    150,
+    682.0
+   ],
+   [
+    110,
+    682.0
+   ]
+  ],
+  "leg_fracs": [
+   0.364,
+   0.43
+  ],
+  "wall_arms_at": [
+   [
+    38.1,
+    482.5
+   ],
+   [
+    47,
+    333
+   ]
+  ],
+  "arm_fracs": [
+   0.768,
+   1.0
+  ],
+  "supports": "2 legs standing on the I/S and S/U top-lane guide walls (screwed into their tops); the down run hangs on brackets off the left side wall (nothing stands in the left lanes)",
+  "_legs_changed_2026_10_23": "Legs moved y 670 -> 682: at 670 the leg's screw met the guide wall's own screw from below (pilot at 670.4). Each leg now takes an M3 insert; one M3 x 50 runs up through the playfield and the guide wall into it."
+ },
+ "inserts": {
+  "shoot_again": [
+   189,
+   52
+  ],
+  "ramp": [
+   226,
+   440
+  ],
+  "saucer": [
+   338,
+   438
+  ],
+  "spinner": [
+   273.5,
+   390
+  ],
+  "C": [
+   80,
+   425
+  ],
+  "Y": [
+   80,
+   370
+  ],
+  "lanes": [
+   [
+    155,
+    190
+   ],
+   [
+    189,
+    190
+   ],
+   [
+    223,
+    190
+   ]
+  ]
+ },
+ "drain": "between the flipper tips and both outlanes, onto the return rail, which rolls the ball through the lane-wall gap to the plunger",
+ "ir_spots": {
+  "lane I": [
+   130,
+   675
+  ],
+  "lane S": [
+   170,
+   675
+  ],
+  "lane U": [
+   210,
+   675
+  ],
+  "shooter": [
+   393,
+   22.5
+  ]
+ },
+ "_ir_spots_note": "2026-10-23: IR ball sensors (TCRT5000 head on a 4-wire lead) in a printed ir_cup flush in a 5/8\" hole. The cup's 1.2 mm top skin has a 3.5 x 10 slot (a ball sags 0.16 mm into it). The shooter cup sits over the front right corner block / F rail, so its leads run in a groove routed in the underside (cad/holes.py underside_grooves). Saucer and ramp sensors are part of those parts; the trough heads are in the rail.",
+ "_inserts_changed_2026_11_08": "C/Y inserts moved x 30 -> 80 (playfield audit): at x 30 they sat under ramp_4 and were invisible from the player (sight-line check, 0/20). Backup: layout_locked_before_audit1108.json | Lane I/S/U lights moved from (130/170/210, 632) to a centre row (155/189/223, 190): at the lanes they were hidden by the pop rings + ramp entrance, and lane S sat on pop B's contact plates (user chose the centre row). The lane IR cups stay in the lanes."
+}

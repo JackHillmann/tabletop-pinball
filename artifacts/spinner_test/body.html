@@ -1,0 +1,219 @@
+<div class="wrap">
+  <h1>Spinner <span>build + bench test</span></h1>
+  <p class="sub">The real printed parts from the CAD, put together. Drag to turn, pinch or scroll to zoom.</p>
+  <div class="views" role="group" aria-label="Steps" id="steps"></div>
+  <div class="stage" id="stage"><div class="load" id="load">loading the parts…</div><button class="fire" id="fire" aria-pressed="false">Spin it</button><div class="led" id="led" hidden><i></i>signal LED</div><div class="hint">drag · zoom</div></div>
+  <div class="notes" id="notes"></div>
+  <div class="nav"><button id="prev">← Back</button><button id="next">Next →</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>const STLS={/*STLS*/};</script>
+<script>
+(function(){
+const stage=document.getElementById('stage');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(36,1,1,4000);
+const controls=THREE.OrbitControls?new THREE.OrbitControls(camera,renderer.domElement):{target:new THREE.Vector3(),update(){}};
+if(controls.enableDamping!==undefined)controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x887766,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(160,220,120);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.45);fill.position.set(-150,-120,-200);scene.add(fill);
+
+// Playfield frame (cad/small_parts.py, artifacts/spinner_test/export_parts.py): x across the table, y up the table,
+// z up from the board top. Centred on the spinner axle (273.5, 490). three: (x-273.5, z, -(y-490))
+const X0=273.5,Y0=490,AZ=28,MAG_R=8.5;
+const V=(x,y,z)=>new THREE.Vector3(x-X0,z,-(y-Y0));
+function mat(c,o){const m=new THREE.MeshStandardMaterial({color:c,roughness:.6});if(o!==undefined){m.transparent=true;m.opacity=o;m.depthWrite=false}return m}
+const steel=()=>new THREE.MeshStandardMaterial({color:0xb9bec5,metalness:.8,roughness:.3});
+const FAST=[[251,445],[251,527.5],[296,445],[296,527.5]], HALL=[253.2,490];
+
+function stl(b64){
+  const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const dv=new DataView(u8.buffer),n=dv.getUint32(80,true),pos=new Float32Array(n*9);
+  for(let i=0;i<n;i++){const o=84+i*50+12;for(let k=0;k<3;k++){const x=dv.getFloat32(o+k*12,true),y=dv.getFloat32(o+k*12+4,true),z=dv.getFloat32(o+k*12+8,true);pos.set([x-X0,z,-(y-Y0)],i*9+k*3)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();return g}
+
+// the flag + everything that turns with it hangs on a pivot at the axle
+const pivot=new THREE.Group();pivot.position.set(0,AZ,0);scene.add(pivot);
+const M={};
+const COL={wall_l:0x55504f,wall_r:0x55504f,flag:0xc99a1c,jig:0x3b6ea8};
+try{for(const k in STLS){
+  const m=new THREE.Mesh(stl(STLS[k]),new THREE.MeshStandardMaterial({color:COL[k],roughness:.6,transparent:true,opacity:1}));
+  if(k==='flag'){m.position.y=-AZ;pivot.add(m)}else scene.add(m);M[k]=m}
+  document.getElementById('load').hidden=true}
+catch(e){document.getElementById('load').textContent='Could not load the parts.'}
+
+function box(x0,x1,y0,y1,z0,z1,m){const b=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,z1-z0,y1-y0),m);b.position.copy(V((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));return b}
+function xcyl(x0,x1,y,z,r,m){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,x1-x0,28),m);c.rotation.z=Math.PI/2;c.position.copy(V((x0+x1)/2,y,z));return c}
+function zcyl(x,y,z0,z1,r,m){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,z1-z0,24),m);c.position.copy(V(x,y,(z0+z1)/2));return c}
+
+// bench board on 2 blocks
+const bench=new THREE.Group();scene.add(bench);
+bench.add(box(205,342,420,560,-18.26,0,mat(0xd2a76a,.6)));
+bench.add(box(205,225,420,560,-58,-18.26,mat(0xb08a5a,.85)),box(322,342,420,560,-58,-18.26,mat(0xb08a5a,.85)));
+// drilled holes (dark dots on the board top)
+const holes=new THREE.Group();scene.add(holes);
+for(const [x,y] of FAST)holes.add(zcyl(x,y,-0.2,0.15,1.75,mat(0x2a1d12)));
+holes.add(zcyl(HALL[0],HALL[1],-0.2,0.15,2,mat(0x2a1d12)));
+// bearings (in pivot frame: built in world then offset)
+const turn=new THREE.Group();pivot.add(turn);turn.position.y=-AZ;
+const bearings=new THREE.Group();turn.add(bearings);
+for(const [a,b] of [[256.5,260.5],[286.5,290.5]]){bearings.add(xcyl(a-0.05,b,Y0,AZ,4,steel()));bearings.add(xcyl(a-0.1,b+0.05,Y0,AZ,1.6,mat(0x222222)))}
+// magnet, sealed in the bump (shown when the flag is see-through)
+const magnet=xcyl(257.3,260.3,Y0,AZ+MAG_R,3,new THREE.MeshStandardMaterial({color:0x9aa0a8,metalness:.7,roughness:.3}));turn.add(magnet);
+const south=xcyl(257.2,257.35,Y0,AZ+MAG_R,3.01,mat(0xa3192e));turn.add(south);
+// hall sensor in the left wall's pocket + its wires down the groove and the hole
+const sensor=new THREE.Group();scene.add(sensor);
+sensor.add(box(253.4,254.9,487.95,492.05,AZ-MAG_R-1.5,AZ-MAG_R+1.5,mat(0x111111)));
+const wpts=[V(254.2,490,AZ-MAG_R-1.5),V(254.1,490,1),V(253.2,490,-2),V(253.2,490,-30),V(240,490,-50)];
+sensor.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wpts),40,0.8,6,false),mat(0x2f6fd0)));
+// inserts + M3x25 from below
+const inserts=new THREE.Group();scene.add(inserts);
+for(const [x,y] of FAST)inserts.add(zcyl(x,y,0,5.6,2.6,mat(0xc99a1c)));
+const screws=new THREE.Group();scene.add(screws);
+for(const [x,y] of FAST){screws.add(zcyl(x,y,-18.26,6.5,1.5,steel()));screws.add(zcyl(x,y,-21.3,-18.26,2.75,mat(0x2b2b2b)))}
+// axle: M3x60 countersunk from the left + nylon lock nut on the right
+const axle=new THREE.Group();scene.add(axle);
+axle.add(xcyl(247,307,Y0,AZ,1.5,steel()));
+const hd=new THREE.Mesh(new THREE.CylinderGeometry(1.5,3.45,1.8,24),mat(0x2b2b2b));hd.rotation.z=Math.PI/2;hd.position.copy(V(247.9,Y0,AZ));axle.add(hd);
+const nut=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,4,6),mat(0x2b2b2b));nut.rotation.z=Math.PI/2;nut.position.copy(V(302,Y0,AZ));axle.add(nut);
+axle.add(xcyl(304,305.2,Y0,AZ,2.9,mat(0x3a62c4)));
+// ball + roll arrow (up the table, through the lane under the axle)
+const BALL=9.525;
+const ball=new THREE.Mesh(new THREE.SphereGeometry(BALL,48,32),new THREE.MeshStandardMaterial({color:0xd8dce2,metalness:.55,roughness:.22}));scene.add(ball);
+ball.position.copy(V(273.5,445,BALL));
+const arr=new THREE.ArrowHelper(new THREE.Vector3(0,0,-1),V(273.5,425,BALL),60,0xa3192e,8,5);scene.add(arr);
+
+const L=[
+ {t:'Flag (spins)',p:[290,490,8],v:[0,9],key:1},
+ {t:'Magnet bump: LEFT side, on top',p:[258,490,AZ+14],v:[0,6],key:1},
+ {t:'Sensor in the left wall',p:[253,490,AZ-MAG_R],v:[0,4],key:1},
+ {t:'Left wall',p:[247,520,30],v:[1,5]},
+ {t:'Right wall',p:[300,520,30],v:[1,5]},
+ {t:'Flag',p:[290,490,6],v:[1]},
+ {t:'Jig',p:[305,440,4],v:[1,2]},
+ {t:'4 × 9/64" (screws)',p:[296,527.5,13],v:[2],key:1},
+ {t:'1 × 5/32" (sensor wires)',p:[253.2,490,13],v:[2],key:1},
+ {t:'693ZZ bearing',p:[258.5,490,AZ+4],v:[3],key:1},
+ {t:'693ZZ bearing',p:[288.5,490,AZ+4],v:[3]},
+ {t:'Magnet (sealed in)',p:[258.8,490,AZ+MAG_R+3],v:[3]},
+ {t:'Printed face toward the lane',p:[255,490,AZ-MAG_R+1.5],v:[4],key:1},
+ {t:'Wires down the groove + hole',p:[254,490,6],v:[4]},
+ {t:'M3 insert',p:[251,445,6],v:[5],key:1},
+ {t:'M3×25 from below',p:[296,527.5,-20],v:[5]},
+ {t:'M3×60 countersunk, from the LEFT',p:[245,490,AZ+3],v:[6],key:1},
+ {t:'Lock nut: snug, not tight',p:[303,490,AZ+3],v:[6],key:1},
+ {t:'Ball rolls up through the lane',p:[273.5,430,BALL+4],v:[9],key:1},
+];
+for(const l of L){l.el=document.createElement('div');l.el.className='lbl'+(l.key?' key':'');l.el.textContent=l.t;stage.appendChild(l.el);l.v3=V(...l.p)}
+
+const WIRE='<table class="wire"><tr><th>From</th><th>To</th></tr>'+
+ '<tr><td>IR board <b>VCC</b></td><td>ESP32 <b>3V3</b></td></tr>'+
+ '<tr><td>IR board <b>GND</b></td><td>ESP32 <b>GND</b></td></tr>'+
+ '<tr><td>Magnet sensor <b>left</b> leg</td><td>ESP32 <b>5V</b> (or VIN)</td></tr>'+
+ '<tr><td>Magnet sensor <b>middle</b> leg</td><td>ESP32 <b>GND</b> (any GND pin)</td></tr>'+
+ '<tr><td>Magnet sensor <b>right</b> leg</td><td>IR board <b>DO</b></td></tr>'+
+ '<tr><td>IR board <b>AO</b></td><td>nothing</td></tr></table>';
+const ASSY={walls:1,flag:1,bench:1,inserts:1,screws:1,axle:1,sensor:1,bearings:1};
+const STEPS=[
+ {b:'0 · What it is',pos:[40, 60, 120],tgt:[273.5,490,18],...ASSY,led:1,spin:1,parts:[],
+  h:'A spinning flag with a magnet, and a sensor that sees it',
+  n:['The ball rolls up through the lane and spins the flag. It turns on 2 small bearings on a screw axle.','A magnet is sealed inside the bump on the flag. Each full turn, it passes a tiny magnet sensor set into the left wall, and the sensor clicks once.','At rest the magnet is on top, far from the sensor, so a half swing that falls back never counts. Press <b>Spin it</b>.']},
+ {b:'1 · Parts',pos:[100, 90, 150],tgt:[273.5,490,10],walls:1,flag:1,jig:1,apart:1,parts:['spinner_flag (magnet in)','spinner_wall_left','spinner_wall_right','jig_spinner'],
+  h:'The 4 printed parts',
+  n:['You have all four: the flag (magnet sealed in, marked side up), both walls (printed last night) and the drill jig.','Hardware: 2 × 693ZZ bearings, 1 magnet sensor (3 legs), 4 M3 heat-set inserts, 4 × M3×25, 1 × M3×60 countersunk, 1 nylon lock nut.','A scrap of 3/4" ply at least 4" × 6", on 2 blocks so the wires can come out underneath.']},
+ {b:'2 · Drill',pos:[60, 110, 110],tgt:[273.5,490,0],bench:1,jig:1,parts:['9/64" bit','5/32" bit'],
+  h:'Jig on the scrap, 5 holes straight through',
+  n:['Jig on the middle of the scrap board, tubes up. Hold it or tape it so it can’t move.','The 4 corner tubes: <b>9/64"</b> straight through (wall screws).','The tube on the left side, halfway along: <b>5/32"</b> straight through (sensor wires).']},
+ {b:'3 · Bearings',pos:[45, 25, 55],tgt:[273.5,490,AZ],flag:1,bearings:1,ghost:1,parts:['2 × 693ZZ','flat scrap of wood'],
+  h:'Tap a bearing into each end of the hub',
+  n:['Bearing on the hole, a flat piece of wood on top, light taps until it is flush with the end. Push on the <b>outer ring</b> only.','<b>Won’t start with light taps? Don’t force it</b> (the hub wall is thin). Roll fine sandpaper into a tube, a few turns in the hole, try again.','Too loose and falls out: a drop of CA glue on the outside ring.']},
+ {b:'4 · Sensor',pos:[45, 12, 28],tgt:[253,490,14],walls:1,sensor:1,onlyL:1,parts:['magnet sensor','3 wires (Cat6), ~12"','heat shrink','hot glue'],
+  h:'Solder 3 wires, set it in the left wall',
+  n:['Solder a wire to each of the 3 legs, heat shrink on each joint. Remember which wire is left / middle / right (3 colours).','The left wall has a small pocket on its inside face (the side toward the flag), with a groove running down from it.','Sensor in the pocket, <b>printed face toward the lane</b>, legs and wires down the groove. A dab of hot glue holds it.']},
+ {b:'5 · Walls',pos:[40, 35, 120],tgt:[273.5,490,0],walls:1,bench:1,inserts:1,screws:1,sensor:1,parts:['4 × M3 insert','4 × M3×25'],
+  h:'Inserts, then the walls on the board',
+  n:['Each wall has 2 holes in its bottom. Press an M3 insert into each with the iron, flush.','Feed the sensor wires down the 5/32" hole as you lower the left wall onto its 2 holes.','From under the board: M3×25 up into each insert. Snug.']},
+ {b:'6 · Axle',pos:[30, 35, 80],tgt:[273.5,490,AZ],...ASSY,parts:['M3×60 countersunk','nylon lock nut'],
+  h:'Screw axle from the left',
+  n:['Flag between the walls, <b>magnet bump toward the LEFT wall</b> (the one with the sensor), bump on top.','Push the M3×60 in from the <b>left</b> through the left wall, both bearings and the right wall. Its head sits flush in the countersink.','Lock nut on the right: <b>snug, not tight</b>. The small cones on the walls press only the bearings’ inner rings, so the flag still spins free.']},
+ {b:'7 · Wire up',pos:[40, 60, 120],tgt:[273.5,490,18],...ASSY,led:1,parts:['the ramp-test setup'],
+  h:'Same as the magnet check',
+  n:['Use the ramp-test setup, with the magnet sensor in place of the loose one:'+WIRE,'Plug the ESP32 into USB. Nothing in front of the sensor: the signal LED is <b>off</b>.']},
+ {b:'8 · Hand test',pos:[35, 40, 90],tgt:[273.5,490,20],...ASSY,led:1,spin:1,parts:[],
+  h:'Turn it, swing it, flick it',
+  n:['<b>a.</b> Let it hang: straight down, LED off.','<b>b.</b> Turn it slowly one full turn: the LED blinks <b>once</b>, as the bump passes the left wall’s sensor.','<b>c.</b> Swing it about halfway up and let it fall back: the LED <b>never</b> lights.','<b>d.</b> Flick it hard: it spins several turns, the LED blinks every turn, and it stops hanging straight.']},
+ {b:'9 · Ball test',pos:[60, 70, 150],tgt:[273.5,470,5],...ASSY,led:1,ball:1,arrow:1,parts:['the ball'],
+  h:'Roll balls through it',
+  n:['Prop the board so it slopes like the playfield (6–7°), the lane running uphill.','Roll the ball up through the lane, slow to hard, 10 times. The flag spins every time and the ball goes through without bouncing back.','Check: spins every time? LED blinks each turn? Any rubbing or wobble?']},
+];
+const stepsEl=document.getElementById('steps'),notes=document.getElementById('notes'),fireBtn=document.getElementById('fire'),led=document.getElementById('led');
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.b;b.setAttribute('aria-pressed','false');b.onclick=()=>go(i);stepsEl.appendChild(b)});
+let cur=0,anim=null,ang=0,vel=0;
+function apply(){const S=STEPS[cur];
+  if(M.wall_l)M.wall_l.visible=!!S.walls;if(M.wall_r)M.wall_r.visible=!!S.walls&&!S.onlyL;
+  if(M.flag){M.flag.visible=!!S.flag;M.flag.material.opacity=S.ghost?0.3:1;M.flag.material.depthWrite=!S.ghost}
+  if(M.jig)M.jig.visible=!!S.jig;
+  bench.visible=!!S.bench;holes.visible=cur===2;inserts.visible=!!S.inserts;screws.visible=!!S.screws;axle.visible=!!S.axle;
+  sensor.visible=!!S.sensor;bearings.visible=!!S.bearings;magnet.visible=south.visible=!!S.ghost;
+  ball.visible=!!S.ball;arr.visible=!!S.arrow;
+  fireBtn.hidden=!S.spin;led.hidden=!S.led;
+  // parts laid apart (step 1): walls out sideways, flag lifted, jig in front
+  const a=S.apart?1:0;
+  if(M.wall_l)M.wall_l.position.x=-22*a;if(M.wall_r)M.wall_r.position.x=22*a;
+  if(M.jig)M.jig.position.z=a?60:0;
+  pivot.position.y=AZ+(a?20:0);
+  ang=0;vel=0;pivot.rotation.x=0}
+fireBtn.onclick=()=>{vel=0.55};
+function go(i,instant){cur=i;const S=STEPS[i];
+  document.querySelectorAll('#steps button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  notes.innerHTML=(S.parts.length?'<div class="parts">'+S.parts.map(p=>'<span>'+p+'</span>').join('')+'</div>':'')+'<h2>'+S.h+'</h2><ul>'+S.n.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===STEPS.length-1;
+  apply();
+  const t1=V(...S.tgt),p1=t1.clone().add(new THREE.Vector3(...S.pos));
+  if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){camera.position.copy(p1);controls.target.copy(t1);anim=null}
+  else anim={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,s:performance.now()};
+  try{localStorage.setItem('spinner-test-step',i)}catch(e){}}
+document.getElementById('prev').onclick=()=>go(Math.max(0,cur-1));
+document.getElementById('next').onclick=()=>go(Math.min(STEPS.length-1,cur+1));
+
+function bg(){scene.background=new THREE.Color(css('--scene')||'#e9e5e2')}
+bg();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);
+new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+const tmp=new THREE.Vector3();
+let last=performance.now();
+function loop(t){
+  const dt=Math.min(0.05,(t-last)/1000);last=t;
+  if(anim){let k=Math.min(1,(t-anim.s)/700);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    camera.position.lerpVectors(anim.p0,anim.p1,k);controls.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1)anim=null}
+  // flag physics: hangs blade-down (ang 0 = bump on top), bearings = light friction
+  if(vel!==0||ang!==0){vel+=(-9*Math.sin(ang))*dt-0.35*vel*dt*4;ang+=vel*dt*30;
+    if(Math.abs(vel)<0.002&&Math.abs(Math.sin(ang))<0.01){vel=0;ang=Math.round(ang/(2*Math.PI))*2*Math.PI}
+    pivot.rotation.x=ang}
+  const near=Math.cos(ang-Math.PI)>0.93;  // bump at the bottom = magnet at the sensor
+  led.classList.toggle('on',!led.hidden&&near&&(vel!==0||ang!==0));
+  camera.lookAt(controls.target);controls.update();renderer.render(scene,camera);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  for(const l of L){
+    if(!l.v.includes(cur)){l.el.hidden=true;continue}
+    tmp.copy(l.v3).project(camera);
+    if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){l.el.hidden=true;continue}
+    l.el.hidden=false;l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px';
+  }
+  requestAnimationFrame(loop);
+}
+let start=0;
+const q=new URLSearchParams(location.search);
+try{const s=+localStorage.getItem('spinner-test-step');if(s>=0&&s<STEPS.length)start=s}catch(e){}
+if(q.has('step'))start=+q.get('step');
+go(start,true);if(q.has('spin')){ang=Math.PI;pivot.rotation.x=ang}requestAnimationFrame(loop);
+})();
+</script>

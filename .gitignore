@@ -1,0 +1,33 @@
+# ---- private: never publish ----
+# Wi-Fi password
+firmware/pinball/secrets.h
+# copyrighted sounds + the SD card build that contains them
+sounds/private/
+sounds/sd_card/
+# trademarked logo artwork (Iowa State) and the pages/prints that embed it
+decals/
+artifacts/decals/
+artifacts/machine/Machine Color Planner.html
+# personal build log, photos and tool settings
+NOTES.md
+shopping-list.md
+photos/
+.claude/
+
+# ---- generated / bulky ----
+firmware/*/build/
+**/__pycache__/
+*.pyc
+release/makerworld/
+artifacts/**/*_backup*
+artifacts/**/*_before_*
+artifacts/**/*_v[0-9]*_*.html
+cad/*_before_*.py
+artifacts/harness/*.pkl
+!artifacts/harness/harness.pkl
+# Pixabay clips: their licence doesn't allow redistributing the files on their own (sources listed in sounds/SOURCES.md)
+sounds/found/
+sounds/sd_card_public/
+
+# private copy-paste page (has my links)
+release/posting_kit.html

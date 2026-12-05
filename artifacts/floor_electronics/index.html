@@ -1,0 +1,328 @@
+<title>Cabinet Floor Electronics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column of job cards in build order (mount -> power -> drivers -> plugs -> first power-up). Shop-drawing feel, cardinal/gold, wire colours as real swatches. */
+:root{
+  --bg:#f4f5f6; --card:#ffffff; --fg:#1c1e21; --muted:#5d636b; --line:#c9cdd2;
+  --cardinal:#a6192e; --gold:#c9961a; --goldfill:#f6e3b0; --wood:#ead9bd; --woodline:#b89b6e; --hole:#ffffff; --plate:#2a2d31;
+  --w-red:#d32f2f; --w-black:#222; --w-yellow:#e6b800; --w-blue:#1e66d0; --w-orange:#ef7d17; --w-pink:#c2449a; --w-green:#2e9b46; --w-teal:#119c9c;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141619; --card:#1d2024; --fg:#e8eaed; --muted:#a2a9b2; --line:#3a3f46;
+  --cardinal:#e2495e; --gold:#e8b93f; --goldfill:#4a3b14; --wood:#3b3226; --woodline:#8a7350; --hole:#141619; --plate:#0c0d0f; --w-black:#9aa0a8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141619; --card:#1d2024; --fg:#e8eaed; --muted:#a2a9b2; --line:#3a3f46;
+  --cardinal:#e2495e; --gold:#e8b93f; --goldfill:#4a3b14; --wood:#3b3226; --woodline:#8a7350; --hole:#141619; --plate:#0c0d0f; --w-black:#9aa0a8; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+header h1{font-family:var(--display);font-weight:700;font-size:2.3rem;line-height:1.05;margin:0;text-wrap:balance}
+header p{margin:.4rem 0 0;color:var(--muted);max-width:66ch}
+.order{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.order span{font-family:var(--mono);font-size:.78rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
+.order span b{color:var(--cardinal)}
+section.job{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.jobhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.num{font-family:var(--display);font-weight:700;font-size:2rem;color:var(--cardinal);line-height:1}
+.jobhead h2{font-family:var(--display);font-weight:700;font-size:1.55rem;margin:0}
+.when{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:4px;background:var(--goldfill)}
+.fig{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.fig svg{display:block;width:100%;height:auto;min-width:360px}
+svg text{font-family:var(--mono);fill:var(--fg)}
+svg .lbl{font-family:var(--body);font-weight:600}
+svg .muted{fill:var(--muted)}
+svg .red{fill:var(--cardinal)}
+svg .wood{fill:var(--wood);stroke:var(--woodline);stroke-width:1.5}
+svg .dim{stroke:var(--cardinal);stroke-width:1.2;fill:none}
+svg .new{fill:var(--goldfill);stroke:var(--gold);stroke-width:2}
+svg .old{fill:var(--line);stroke:var(--muted);stroke-width:1}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+@media (max-width:660px){.cols{grid-template-columns:1fr}}
+.cols>*{min-width:0}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:9px}
+ol.steps li{counter-increment:s;position:relative;padding-left:34px;min-height:24px;cursor:pointer}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:1px;box-sizing:border-box;font-family:var(--mono);font-size:.8rem;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--cardinal);color:var(--cardinal);display:grid;place-items:center}
+ol.steps li.done{opacity:.45}
+ol.steps li.done::before{content:"✓";background:var(--cardinal);color:var(--card)}
+.m{font-family:var(--mono);font-size:.95em;font-weight:500;color:var(--cardinal);white-space:nowrap}
+.kit h3{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+.kit ul{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.kit li{display:flex;gap:8px}
+.kit li .q{font-family:var(--mono);min-width:2.4em;color:var(--muted)}
+.note{font-size:.88rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:10px;margin:0}
+.note.flag{border-left-color:var(--cardinal);color:var(--fg)}
+.w{display:inline-block;width:.85em;height:.85em;border-radius:2px;vertical-align:-1px;margin-right:4px;border:1px solid rgba(0,0,0,.25)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.pin{font-family:var(--mono);color:var(--cardinal);width:2.5em}
+td.to{font-family:var(--mono);font-size:.85rem}
+.plugs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:660px){.plugs{grid-template-columns:1fr}}
+.plug h3{font-family:var(--display);font-size:1.25rem;margin:0 0 4px}
+.plug p{margin:0 0 6px;font-size:.85rem;color:var(--muted)}
+.rack{display:grid;grid-template-columns:1fr 34px 1fr;gap:6px;max-width:520px;font-size:.86rem}
+.rack .b{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--bg);display:flex;justify-content:space-between;gap:6px}
+.rack .b span:last-child{font-family:var(--mono);color:var(--cardinal)}
+.rack .ch{grid-row:1 / span 6;grid-column:2;border-left:1px dashed var(--muted);border-right:1px dashed var(--muted);display:grid;place-items:center}
+.rack .ch span{writing-mode:vertical-rl;font-size:.7rem;color:var(--muted);letter-spacing:.08em}
+.rack .cap{grid-column:1 / span 3;text-align:center;font-size:.8rem;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:4px}
+.rack .hd{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Cabinet floor: mount and wire the electronics</h1>
+  <p>Everything on this page sits on the cabinet floor, so it can all be done while the playfield cures. The playfield side of each plug gets wired later. Tap a step to tick it off.</p>
+  <div class="order"><span><b>1</b> mount 3 parts</span><span><b>2</b> power hub + 24 V</span><span><b>3</b> coil drivers</span><span><b>4</b> plug pin map</span><span><b>5</b> first power-up</span></div>
+</header>
+
+<!-- JOB 1 -->
+<section class="job">
+  <div class="jobhead"><span class="num">1</span><h2>Mount the brain plate, driver rack and 5 V converter</h2><span class="when">now</span></div>
+  <div class="fig">
+  <svg viewBox="-46 -58 500 560" role="img" aria-label="Top view of the cabinet floor showing where the brain plate, driver rack and 5 V converter go">
+    <text x="204" y="-38" text-anchor="middle" class="lbl">CABINET FLOOR, looking down. Back panel at the top.</text>
+    <rect x="-18" y="-18" width="444" height="18" class="wood"/>
+    <rect x="-18" y="0" width="18" height="480" class="wood"/><rect x="408" y="0" width="18" height="480" class="wood"/>
+    <rect x="0" y="0" width="408" height="480" fill="var(--card)"/>
+    <text x="204" y="472" text-anchor="middle" class="muted" font-size="12">▼ toward the front</text>
+    <!-- corner blocks -->
+    <rect x="0" y="0" width="38.1" height="38.1" class="wood"/><rect x="369.9" y="0" width="38.1" height="38.1" class="wood"/>
+    <!-- existing: PSU, brackets, intake -->
+    <rect x="277.7" y="54.7" width="125" height="215" class="old"/>
+    <text x="340" y="165" text-anchor="middle" font-size="12" class="muted">power</text><text x="340" y="180" text-anchor="middle" font-size="12" class="muted">supply</text>
+    <rect x="43" y="310" width="160" height="30" class="old"/><rect x="205" y="310" width="160" height="30" class="old"/>
+    <text x="85" y="330" text-anchor="middle" font-size="12" class="lbl">S1</text><text x="161" y="330" text-anchor="middle" font-size="12" class="lbl">S2</text>
+    <text x="247" y="330" text-anchor="middle" font-size="12" class="lbl">C</text><text x="323" y="330" text-anchor="middle" font-size="12" class="lbl">L</text>
+    <circle cx="337.4" cy="445" r="31.75" class="old"/><text x="337" y="449" text-anchor="middle" font-size="11" class="muted">intake</text>
+    <!-- new parts -->
+    <rect x="8" y="45" width="130" height="150" class="new"/>
+    <text x="73" y="115" text-anchor="middle" class="lbl" font-size="14">BRAIN</text><text x="73" y="132" text-anchor="middle" font-size="11" class="muted">130 × 150</text>
+    <rect x="167" y="12" width="94" height="152" class="new"/>
+    <text x="214" y="80" text-anchor="middle" class="lbl" font-size="14">DRIVER</text><text x="214" y="96" text-anchor="middle" class="lbl" font-size="14">RACK</text>
+    <text x="214" y="150" text-anchor="middle" font-size="10" class="muted">cap end</text>
+    <rect x="182" y="175" width="63.6" height="52.8" class="new"/>
+    <text x="214" y="200" text-anchor="middle" class="lbl" font-size="12">5 V</text><text x="214" y="214" text-anchor="middle" font-size="10" class="muted">converter</text>
+    <!-- dims brain -->
+    <line x1="0" y1="240" x2="8" y2="240" class="dim"/><line x1="8" y1="195" x2="8" y2="248" stroke="var(--muted)" stroke-dasharray="3 3"/>
+    <text x="12" y="252" class="red" font-size="12">5/16"</text>
+    <line x1="150" y1="0" x2="150" y2="45" class="dim"/><line x1="138" y1="45" x2="156" y2="45" stroke="var(--muted)" stroke-dasharray="3 3"/>
+    <text x="102" y="30" class="red" font-size="12">1-3/4"</text>
+    <!-- dims rack -->
+    <line x1="0" y1="290" x2="167" y2="290" class="dim"/><line x1="167" y1="164" x2="167" y2="298" stroke="var(--muted)" stroke-dasharray="3 3"/>
+    <text x="84" y="284" text-anchor="middle" class="red" font-size="12">6-9/16" to rack</text>
+    <text x="266" y="10" class="red" font-size="12">1/2" gap</text>
+    <!-- dims buck -->
+    <line x1="0" y1="262" x2="182" y2="262" class="dim"/><line x1="182" y1="228" x2="182" y2="270" stroke="var(--muted)" stroke-dasharray="3 3"/>
+    <text x="84" y="257" text-anchor="middle" class="red" font-size="12">7-3/16" to converter</text>
+    <line x1="252" y1="0" x2="252" y2="175" class="dim" stroke-dasharray="2 2"/>
+    <text x="256" y="236" class="red" font-size="12">6-7/8" from back</text>
+    <text x="256" y="250" class="muted" font-size="11">(to its back edge)</text>
+  </svg>
+  </div>
+  <div class="cols">
+    <ol class="steps" data-job="1">
+      <li><b>Brain plate</b> (long side front-to-back): its left edge <span class="m">5/16"</span> from the left side wall, its back edge <span class="m">1-3/4"</span> from the back panel. Turn it so the ESP32's USB port is easy to reach. 4 × #6 × 1/2" pan heads through its corner holes.</li>
+      <li><b>Driver rack</b> (long side front-to-back, <b>capacitor end toward the front</b>): its left edge <span class="m">6-9/16"</span> from the left side wall, back edge <span class="m">1/2"</span> from the back panel. 4 × #6 × 1/2" through its corner holes (they sit clear of the boards).</li>
+      <li><b>5 V converter</b> (TOBSUN box), <b>terminal strip toward the front</b>: its left ear <span class="m">7-3/16"</span> from the left side wall, its back edge <span class="m">6-7/8"</span> from the back panel (just in front of the rack). 2 × #6 × 1/2" through its ears.</li>
+      <li>Label the 4 plugs with tape, left to right as you face the front: <b>S1, S2, C, L</b>.</li>
+    </ol>
+    <div class="kit">
+      <h3>Parts</h3>
+      <ul><li><span class="q">1×</span>brain plate (built)</li><li><span class="q">1×</span>driver rack (built)</li><li><span class="q">1×</span>TOBSUN 5 V converter</li><li><span class="q">10×</span>#6 × 1/2" pan head</li></ul>
+      <h3>Tools</h3>
+      <ul><li><span class="q"></span>tape measure</li><li><span class="q"></span>#6 Vix bit or 3/32"</li></ul>
+    </div>
+  </div>
+  <p class="note">Aim within about 1/4". These spots come from the whole-machine model, so they clear the power supply, the plug brackets and everything hanging under the playfield.</p>
+</section>
+
+<!-- JOB 2 -->
+<section class="job" id="job2">
+  <style>
+    #job2 [data-w]{cursor:pointer;transition:opacity .15s}
+    #job2.hl [data-w]{opacity:.12}
+    #job2.hl [data-w].on{opacity:1}
+    #job2.hl tr.on td{background:var(--goldfill)}
+    #job2 .fig.big svg{min-width:560px}
+  </style>
+  <div class="jobhead"><span class="num">2</span><h2>Power hub and the 24 V wiring</h2><span class="when">supply unplugged</span></div>
+  <p class="note">Every power joint lives on one printed hub screwed to the floor: <b>GND B · GND A · +24 V · fuse</b>, left to right. Each Wago snaps into a pocket between two springy hooks (spread them with a fingernail to lift it out), and the fuse holder straps into its cradle with one zip tie. The supply's +V joins the fuse through your inline Wago, which lies in the gap between the rack and the supply. <b>Tap any wire, number or table row to highlight just that wire</b>; tap it again to clear.</p>
+  <div class="fig big"><svg viewBox="0 0 790 375" role="img" aria-label="Close-up of the power hub: the three Wagos and the fuse, each port numbered with where its wire goes"><text x="10" y="22" font-size="13" class="lbl">THE HUB, looking down. Wires leave toward the back of the cabinet (up the page).</text><rect x="30" y="250" width="190" height="70" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/><rect x="34" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><g data-w="8"><path d="M49,262 V200" stroke="var(--w-black)" stroke-width="6" fill="none"/><circle cx="49" cy="200" r="13" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="49" y="205" text-anchor="middle" font-size="13" font-weight="600">8</text><text transform="translate(53,180) rotate(-55)" font-size="13" class="lbl">capacitor −</text></g><rect x="72" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><g data-w="9"><path d="M87,262 V200" stroke="var(--w-black)" stroke-width="6" fill="none"/><circle cx="87" cy="200" r="13" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="87" y="205" text-anchor="middle" font-size="13" font-weight="600">9</text><text transform="translate(91,180) rotate(-55)" font-size="13" class="lbl">rack, left column</text></g><rect x="110" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><g data-w="10"><path d="M125,262 V200" stroke="var(--w-black)" stroke-width="6" fill="none"/><circle cx="125" cy="200" r="13" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="125" y="205" text-anchor="middle" font-size="13" font-weight="600">10</text><text transform="translate(129,180) rotate(-55)" font-size="13" class="lbl">rack, right column</text></g><rect x="148" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><text x="163" y="242" text-anchor="middle" font-size="11" class="muted">spare</text><rect x="186" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><text x="125" y="348" text-anchor="middle" font-size="17" class="lbl">GND B</text><rect x="242" y="250" width="190" height="70" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/><rect x="246" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><rect x="284" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><g data-w="13"><path d="M299,262 V200" stroke="var(--w-black)" stroke-width="6" fill="none"/><circle cx="299" cy="200" r="13" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="299" y="205" text-anchor="middle" font-size="13" font-weight="600">13</text><text transform="translate(303,180) rotate(-55)" font-size="13" class="lbl">ESP32 GND</text></g><rect x="322" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><g data-w="2"><path d="M337,262 V200" stroke="var(--w-black)" stroke-width="6" fill="none"/><circle cx="337" cy="200" r="13" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="337" y="205" text-anchor="middle" font-size="13" font-weight="600">2</text><text transform="translate(341,180) rotate(-55)" font-size="13" class="lbl">supply −V</text></g><rect x="360" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><g data-w="6"><path d="M375,262 V200" stroke="var(--w-black)" stroke-width="6" fill="none"/><circle cx="375" cy="200" r="13" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="375" y="205" text-anchor="middle" font-size="13" font-weight="600">6</text><text transform="translate(379,180) rotate(-55)" font-size="13" class="lbl">converter IN−</text></g><rect x="398" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><g data-w="16"><path d="M413,262 V200" stroke="var(--w-black)" stroke-width="6" fill="none"/><circle cx="413" cy="200" r="13" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="413" y="205" text-anchor="middle" font-size="13" font-weight="600">16</text><text transform="translate(417,180) rotate(-55)" font-size="13" class="lbl">plug L pin 3</text></g><text x="337" y="348" text-anchor="middle" font-size="17" class="lbl">GND A</text><rect x="454" y="250" width="190" height="70" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/><rect x="458" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><g data-w="7"><path d="M473,262 V200" stroke="var(--w-red)" stroke-width="6" fill="none"/><circle cx="473" cy="200" r="13" fill="var(--card)" stroke="var(--w-red)" stroke-width="2.5"/><text x="473" y="205" text-anchor="middle" font-size="13" font-weight="600">7</text><text transform="translate(477,180) rotate(-55)" font-size="13" class="lbl">capacitor +</text></g><rect x="496" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><g data-w="14"><path d="M511,262 V200" stroke="var(--w-red)" stroke-width="6" fill="none"/><circle cx="511" cy="200" r="13" fill="var(--card)" stroke="var(--w-red)" stroke-width="2.5"/><text x="511" y="205" text-anchor="middle" font-size="13" font-weight="600">14</text><text transform="translate(515,180) rotate(-55)" font-size="13" class="lbl">plug C pin 1</text></g><rect x="534" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><g data-w="15"><path d="M549,262 V200" stroke="var(--w-red)" stroke-width="6" fill="none"/><circle cx="549" cy="200" r="13" fill="var(--card)" stroke="var(--w-red)" stroke-width="2.5"/><text x="549" y="205" text-anchor="middle" font-size="13" font-weight="600">15</text><text transform="translate(553,180) rotate(-55)" font-size="13" class="lbl">plug L pin 5</text></g><rect x="572" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><g data-w="5"><path d="M587,262 V200" stroke="var(--w-red)" stroke-width="6" fill="none"/><circle cx="587" cy="200" r="13" fill="var(--card)" stroke="var(--w-red)" stroke-width="2.5"/><text x="587" y="205" text-anchor="middle" font-size="13" font-weight="600">5</text><text transform="translate(591,180) rotate(-55)" font-size="13" class="lbl">converter IN+</text></g><rect x="610" y="262" width="30" height="44" rx="4" fill="var(--w-orange)" stroke="var(--fg)" stroke-width="1"/><text x="549" y="348" text-anchor="middle" font-size="17" class="lbl">+24 V</text><g data-w="12"><path d="M201,262 V228 H261 V262" stroke="var(--w-black)" stroke-width="6" fill="none" stroke-linejoin="round"/><circle cx="231" cy="228" r="13" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="231" y="233" text-anchor="middle" font-size="13" font-weight="600">12</text></g><rect x="662" y="250" width="78" height="70" rx="16" fill="#2a2d31" stroke="var(--fg)"/><text x="701" y="282" text-anchor="middle" font-size="14" style="fill:#fff">fuse</text><text x="701" y="298" text-anchor="middle" font-size="11" style="fill:#fff">7.5 A</text><g data-w="3"><path d="M682,250 V228 H625 V262" stroke="var(--w-red)" stroke-width="6" fill="none" stroke-linejoin="round"/><circle cx="653" cy="228" r="13" fill="var(--card)" stroke="var(--w-red)" stroke-width="2.5"/><text x="653" y="233" text-anchor="middle" font-size="13" font-weight="600">3</text></g><g data-w="4"><path d="M720,250 V200" stroke="var(--w-red)" stroke-width="6" fill="none"/><circle cx="720" cy="200" r="13" fill="var(--card)" stroke="var(--w-red)" stroke-width="2.5"/><text x="720" y="205" text-anchor="middle" font-size="13" font-weight="600">4</text><text transform="translate(724,180) rotate(-55)" font-size="13" class="lbl">to the inline splice</text></g></svg></div>
+  <div class="fig big"><svg viewBox="30 -30 395 380" role="img" aria-label="Floor map with the power hub and the route of every power wire, numbered"><text x="40" y="-14" class="lbl" font-size="10">FLOOR MAP, looking down. Back panel at the top.</text><rect x="30" y="-6" width="392" height="6" class="wood"/><rect x="408" y="0" width="14" height="350" class="wood"/><rect x="30" y="0" width="378" height="350" fill="var(--card)"/><rect x="370" y="0" width="38" height="38" class="wood"/><rect x="278" y="55" width="125" height="215" class="old"/><text x="340" y="170" text-anchor="middle" font-size="11" class="muted">power supply</text><g font-size="7.5" font-weight="600"><text x="382" y="70" text-anchor="middle">+V</text><text x="330" y="70" text-anchor="middle">−V</text></g><rect x="30" y="45" width="108" height="150" class="old"/><text x="85" y="110" text-anchor="middle" font-size="11" class="muted">brain plate</text><text x="64" y="166" font-size="7" class="muted">ESP32 GND</text><rect x="167" y="12" width="94" height="152" class="old"/><text x="214" y="9" text-anchor="middle" font-size="8" class="muted">driver rack</text><g fill="none" stroke="var(--muted)" stroke-width=".8"><rect x="169" y="20" width="40" height="18"/><rect x="169" y="42" width="40" height="18"/><rect x="169" y="64" width="40" height="18"/><rect x="169" y="86" width="40" height="18"/><rect x="169" y="108" width="40" height="18"/><rect x="219" y="20" width="40" height="18"/><rect x="219" y="42" width="40" height="18"/><rect x="219" y="64" width="40" height="18"/><rect x="219" y="86" width="40" height="18"/><rect x="219" y="108" width="40" height="18"/></g><circle cx="214" cy="146" r="9" fill="var(--line)" stroke="var(--fg)" stroke-width=".8"/><text x="214" y="149" text-anchor="middle" font-size="6.5">cap</text><rect x="182" y="197" width="64" height="53" class="old"/><text x="214" y="222" text-anchor="middle" font-size="8.5" class="muted">5 V converter</text><rect x="80" y="262" width="141" height="46" rx="3" class="new"/><rect x="82.8" y="272.4" width="29.5" height="18" rx="2" fill="var(--card)" stroke="var(--fg)" stroke-width=".8"/><text x="97.6" y="301" text-anchor="middle" font-size="6.5" font-weight="600">GND B</text><rect x="116.7" y="272.4" width="29.5" height="18" rx="2" fill="var(--card)" stroke="var(--fg)" stroke-width=".8"/><text x="131.5" y="301" text-anchor="middle" font-size="6.5" font-weight="600">GND A</text><rect x="150.6" y="272.4" width="29.5" height="18" rx="2" fill="var(--card)" stroke="var(--fg)" stroke-width=".8"/><text x="165.4" y="301" text-anchor="middle" font-size="6.5" font-weight="600">+24 V</text><rect x="184" y="268" width="34" height="32" rx="6" fill="#2a2d31"/><text x="201" y="287" text-anchor="middle" font-size="7" style="fill:#fff">fuse</text><rect x="261" y="228" width="10" height="44" rx="2" fill="var(--card)" stroke="var(--fg)" stroke-width="1"/><text x="276" y="283" font-size="7" font-weight="600">inline splice</text><rect x="43" y="310" width="160" height="30" class="old"/><rect x="205" y="310" width="160" height="30" class="old"/><g font-size="9" font-weight="600"><text x="85" y="338" text-anchor="middle">S1</text><text x="161" y="338" text-anchor="middle">S2</text><text x="247" y="338" text-anchor="middle">C</text><text x="323" y="338" text-anchor="middle">L</text></g><g data-w="1"><path d="M382,58 L382,32 L266,32 L266,228" stroke="var(--w-red)" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="322" cy="32" r="7.5" fill="var(--card)" stroke="var(--w-red)" stroke-width="1.6"/><text x="322" y="35.2" text-anchor="middle" font-size="9" font-weight="600">1</text></g><g data-w="2"><path d="M330,58 L330,44 L274,44 L274,244 L131,244 L131,272" stroke="var(--w-black)" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="274" cy="150" r="7.5" fill="var(--card)" stroke="var(--w-black)" stroke-width="1.6"/><text x="274" y="153.2" text-anchor="middle" font-size="9" font-weight="600">2</text></g><g data-w="4"><path d="M218,290 L270,290 L270,272" stroke="var(--w-red)" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="258" cy="290" r="7.5" fill="var(--card)" stroke="var(--w-red)" stroke-width="1.6"/><text x="258" y="293.2" text-anchor="middle" font-size="9" font-weight="600">4</text></g><g data-w="5"><path d="M196,250 L196,258 L171,258 L171,272" stroke="var(--w-red)" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g><g data-w="6"><path d="M208,250 L208,253 L137,253 L137,272" stroke="var(--w-black)" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g><g data-w="7"><path d="M208,156 L177,156 L177,262 L154,262 L154,272" stroke="var(--w-red)" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="177" cy="210" r="7.5" fill="var(--card)" stroke="var(--w-red)" stroke-width="1.6"/><text x="177" y="213.2" text-anchor="middle" font-size="9" font-weight="600">7</text></g><g data-w="8"><path d="M220,160 L220,186 L86,186 L86,272" stroke="var(--w-black)" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="140" cy="186" r="7.5" fill="var(--card)" stroke="var(--w-black)" stroke-width="1.6"/><text x="140" y="189.2" text-anchor="middle" font-size="9" font-weight="600">8</text></g><g data-w="9"><path d="M92,272 L92,200 L158,200 L158,118 L167,118" stroke="var(--w-black)" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="92" cy="236" r="7.5" fill="var(--card)" stroke="var(--w-black)" stroke-width="1.6"/><text x="92" y="239.2" text-anchor="middle" font-size="9" font-weight="600">9</text></g><g data-w="10"><path d="M104,272 L104,180 L266,180 L266,118 L261,118" stroke="var(--w-black)" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="214" cy="180" r="7.5" fill="var(--card)" stroke="var(--w-black)" stroke-width="1.6"/><text x="214" y="183.2" text-anchor="middle" font-size="9" font-weight="600">10</text></g><g data-w="12"><path d="M109,272 L109,266 L120,266 L120,272" stroke="var(--w-black)" stroke-width="2.6" fill="none" stroke-linejoin="round"/></g><g data-w="13"><path d="M60,172 L60,256 L126,256 L126,272" stroke="var(--w-black)" stroke-width="1.6" fill="none" stroke-linejoin="round"/><circle cx="60" cy="218" r="7.5" fill="var(--card)" stroke="var(--w-black)" stroke-width="1.6"/><text x="60" y="221.2" text-anchor="middle" font-size="9" font-weight="600">13</text></g><g data-w="14"><path d="M159,272 L159,266 L228,266 L228,327" stroke="var(--w-red)" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="228" cy="284" r="7.5" fill="var(--card)" stroke="var(--w-red)" stroke-width="1.6"/><text x="228" y="287.2" text-anchor="middle" font-size="9" font-weight="600">14</text></g><g data-w="15"><path d="M165,272 L165,263 L235,263 L235,314 L320,314 L320,327" stroke="var(--w-red)" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="288" cy="314" r="7.5" fill="var(--card)" stroke="var(--w-red)" stroke-width="1.6"/><text x="288" y="317.2" text-anchor="middle" font-size="9" font-weight="600">15</text></g><g data-w="16"><path d="M143,272 L143,260 L242,260 L242,322 L310,322 L310,327" stroke="var(--w-black)" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="242" cy="306" r="7.5" fill="var(--card)" stroke="var(--w-black)" stroke-width="1.6"/><text x="242" y="309.2" text-anchor="middle" font-size="9" font-weight="600">16</text></g></svg></div>
+  <h3 id="chain">Wires 9, 10 and 11: the ground chain on the rack</h3>
+  <div class="fig big"><svg viewBox="0 0 700 721" role="img" aria-label="Driver rack seen from above: wire 9 from GND B to the front left board, wire 10 across to the front right board, and short jumpers 11 linking every VIN minus screw up each column"><text x="10" y="18" font-size="13" class="lbl">THE GROUND CHAIN, looking down at the rack. Black = 16 marine; blue = one Cat6 wire.</text><rect x="150" y="70" width="150" height="66" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="1.2"/><rect x="154" y="74" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="190" y="84" font-size="10" text-anchor="start" class="muted">OUT+</text><text x="190" y="98" font-size="10" text-anchor="start" class="muted">OUT−</text><circle cx="169" cy="81" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="169" cy="94" r="5" fill="#fff" stroke="#123" stroke-width="1"/><rect x="154" y="105" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="190" y="115" font-size="10" text-anchor="start" class="muted">VIN+</text><text x="190" y="129" font-size="10" text-anchor="start" font-weight="700">VIN−</text><circle cx="169" cy="112" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="169" cy="125" r="5" fill="#fff" stroke="#123" stroke-width="1"/><text x="245" y="107" text-anchor="middle" font-size="12" class="muted">L1</text><rect x="150" y="156" width="150" height="66" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="1.2"/><rect x="154" y="160" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="190" y="170" font-size="10" text-anchor="start" class="muted">OUT+</text><text x="190" y="184" font-size="10" text-anchor="start" class="muted">OUT−</text><circle cx="169" cy="167" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="169" cy="180" r="5" fill="#fff" stroke="#123" stroke-width="1"/><rect x="154" y="191" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="190" y="201" font-size="10" text-anchor="start" class="muted">VIN+</text><text x="190" y="215" font-size="10" text-anchor="start" font-weight="700">VIN−</text><circle cx="169" cy="198" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="169" cy="211" r="5" fill="#fff" stroke="#123" stroke-width="1"/><text x="245" y="193" text-anchor="middle" font-size="12" class="muted">L2</text><rect x="150" y="242" width="150" height="66" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="1.2"/><rect x="154" y="246" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="190" y="256" font-size="10" text-anchor="start" class="muted">OUT+</text><text x="190" y="270" font-size="10" text-anchor="start" class="muted">OUT−</text><circle cx="169" cy="253" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="169" cy="266" r="5" fill="#fff" stroke="#123" stroke-width="1"/><rect x="154" y="277" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="190" y="287" font-size="10" text-anchor="start" class="muted">VIN+</text><text x="190" y="301" font-size="10" text-anchor="start" font-weight="700">VIN−</text><circle cx="169" cy="284" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="169" cy="297" r="5" fill="#fff" stroke="#123" stroke-width="1"/><text x="245" y="279" text-anchor="middle" font-size="12" class="muted">L3</text><rect x="150" y="328" width="150" height="66" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="1.2"/><rect x="154" y="332" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="190" y="342" font-size="10" text-anchor="start" class="muted">OUT+</text><text x="190" y="356" font-size="10" text-anchor="start" class="muted">OUT−</text><circle cx="169" cy="339" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="169" cy="352" r="5" fill="#fff" stroke="#123" stroke-width="1"/><rect x="154" y="363" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="190" y="373" font-size="10" text-anchor="start" class="muted">VIN+</text><text x="190" y="387" font-size="10" text-anchor="start" font-weight="700">VIN−</text><circle cx="169" cy="370" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="169" cy="383" r="5" fill="#fff" stroke="#123" stroke-width="1"/><text x="245" y="365" text-anchor="middle" font-size="12" class="muted">L4</text><rect x="150" y="414" width="150" height="66" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="1.2"/><rect x="154" y="418" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="190" y="428" font-size="10" text-anchor="start" class="muted">OUT+</text><text x="190" y="442" font-size="10" text-anchor="start" class="muted">OUT−</text><circle cx="169" cy="425" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="169" cy="438" r="5" fill="#fff" stroke="#123" stroke-width="1"/><rect x="154" y="449" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="190" y="459" font-size="10" text-anchor="start" class="muted">VIN+</text><text x="190" y="473" font-size="10" text-anchor="start" font-weight="700">VIN−</text><circle cx="169" cy="456" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="169" cy="469" r="5" fill="#fff" stroke="#123" stroke-width="1"/><text x="245" y="451" text-anchor="middle" font-size="12" class="muted">L5</text><rect x="400" y="70" width="150" height="66" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="1.2"/><rect x="516" y="74" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="510" y="84" font-size="10" text-anchor="end" class="muted">OUT+</text><text x="510" y="98" font-size="10" text-anchor="end" class="muted">OUT−</text><circle cx="531" cy="81" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="531" cy="94" r="5" fill="#fff" stroke="#123" stroke-width="1"/><rect x="516" y="105" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="510" y="115" font-size="10" text-anchor="end" class="muted">VIN+</text><text x="510" y="129" font-size="10" text-anchor="end" font-weight="700">VIN−</text><circle cx="531" cy="112" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="531" cy="125" r="5" fill="#fff" stroke="#123" stroke-width="1"/><text x="455" y="107" text-anchor="middle" font-size="12" class="muted">R1</text><rect x="400" y="156" width="150" height="66" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="1.2"/><rect x="516" y="160" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="510" y="170" font-size="10" text-anchor="end" class="muted">OUT+</text><text x="510" y="184" font-size="10" text-anchor="end" class="muted">OUT−</text><circle cx="531" cy="167" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="531" cy="180" r="5" fill="#fff" stroke="#123" stroke-width="1"/><rect x="516" y="191" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="510" y="201" font-size="10" text-anchor="end" class="muted">VIN+</text><text x="510" y="215" font-size="10" text-anchor="end" font-weight="700">VIN−</text><circle cx="531" cy="198" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="531" cy="211" r="5" fill="#fff" stroke="#123" stroke-width="1"/><text x="455" y="193" text-anchor="middle" font-size="12" class="muted">R2</text><rect x="400" y="242" width="150" height="66" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="1.2"/><rect x="516" y="246" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="510" y="256" font-size="10" text-anchor="end" class="muted">OUT+</text><text x="510" y="270" font-size="10" text-anchor="end" class="muted">OUT−</text><circle cx="531" cy="253" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="531" cy="266" r="5" fill="#fff" stroke="#123" stroke-width="1"/><rect x="516" y="277" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="510" y="287" font-size="10" text-anchor="end" class="muted">VIN+</text><text x="510" y="301" font-size="10" text-anchor="end" font-weight="700">VIN−</text><circle cx="531" cy="284" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="531" cy="297" r="5" fill="#fff" stroke="#123" stroke-width="1"/><text x="455" y="279" text-anchor="middle" font-size="12" class="muted">R3</text><rect x="400" y="328" width="150" height="66" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="1.2"/><rect x="516" y="332" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="510" y="342" font-size="10" text-anchor="end" class="muted">OUT+</text><text x="510" y="356" font-size="10" text-anchor="end" class="muted">OUT−</text><circle cx="531" cy="339" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="531" cy="352" r="5" fill="#fff" stroke="#123" stroke-width="1"/><rect x="516" y="363" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="510" y="373" font-size="10" text-anchor="end" class="muted">VIN+</text><text x="510" y="387" font-size="10" text-anchor="end" font-weight="700">VIN−</text><circle cx="531" cy="370" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="531" cy="383" r="5" fill="#fff" stroke="#123" stroke-width="1"/><text x="455" y="365" text-anchor="middle" font-size="12" class="muted">R4</text><rect x="400" y="414" width="150" height="66" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="1.2"/><rect x="516" y="418" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="510" y="428" font-size="10" text-anchor="end" class="muted">OUT+</text><text x="510" y="442" font-size="10" text-anchor="end" class="muted">OUT−</text><circle cx="531" cy="425" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="531" cy="438" r="5" fill="#fff" stroke="#123" stroke-width="1"/><rect x="516" y="449" width="30" height="27" rx="3" fill="var(--w-blue)" opacity=".85"/><text x="510" y="459" font-size="10" text-anchor="end" class="muted">VIN+</text><text x="510" y="473" font-size="10" text-anchor="end" font-weight="700">VIN−</text><circle cx="531" cy="456" r="5" fill="#fff" stroke="#123" stroke-width="1"/><circle cx="531" cy="469" r="5" fill="#fff" stroke="#123" stroke-width="1"/><text x="455" y="451" text-anchor="middle" font-size="12" class="muted">R5</text><rect x="300" y="64" width="100" height="422" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><text x="350" y="58" text-anchor="middle" font-size="10" class="muted">centre channel</text><circle cx="350" cy="514" r="20" fill="var(--plate)"/><text x="350" y="518" text-anchor="middle" font-size="10" style="fill:#fff">cap</text><g data-w="11"><path d="M169,211 H129 V125 H169" stroke="var(--w-blue)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="129" cy="168" r="12" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="129" y="172" text-anchor="middle" font-size="12" font-weight="700">11</text></g><g data-w="11"><path d="M169,297 H129 V211 H169" stroke="var(--w-blue)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="129" cy="254" r="12" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="129" y="258" text-anchor="middle" font-size="12" font-weight="700">11</text></g><g data-w="11"><path d="M169,383 H129 V297 H169" stroke="var(--w-blue)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="129" cy="340" r="12" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="129" y="344" text-anchor="middle" font-size="12" font-weight="700">11</text></g><g data-w="11"><path d="M169,469 H129 V383 H169" stroke="var(--w-blue)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="129" cy="426" r="12" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="129" y="430" text-anchor="middle" font-size="12" font-weight="700">11</text></g><g data-w="11"><path d="M531,211 H571 V125 H531" stroke="var(--w-blue)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="571" cy="168" r="12" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="571" y="172" text-anchor="middle" font-size="12" font-weight="700">11</text></g><g data-w="11"><path d="M531,297 H571 V211 H531" stroke="var(--w-blue)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="571" cy="254" r="12" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="571" y="258" text-anchor="middle" font-size="12" font-weight="700">11</text></g><g data-w="11"><path d="M531,383 H571 V297 H531" stroke="var(--w-blue)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="571" cy="340" r="12" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="571" y="344" text-anchor="middle" font-size="12" font-weight="700">11</text></g><g data-w="11"><path d="M531,469 H571 V383 H531" stroke="var(--w-blue)" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="571" cy="426" r="12" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="571" y="430" text-anchor="middle" font-size="12" font-weight="700">11</text></g><rect x="20" y="609" width="120" height="40" rx="6" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/><rect x="27" y="616" width="18" height="26" rx="3" fill="var(--w-orange)" stroke="var(--fg)" stroke-width=".8"/><rect x="49" y="616" width="18" height="26" rx="3" fill="var(--w-orange)" stroke="var(--fg)" stroke-width=".8"/><rect x="71" y="616" width="18" height="26" rx="3" fill="var(--w-orange)" stroke="var(--fg)" stroke-width=".8"/><rect x="93" y="616" width="18" height="26" rx="3" fill="var(--w-orange)" stroke="var(--fg)" stroke-width=".8"/><rect x="115" y="616" width="18" height="26" rx="3" fill="var(--w-orange)" stroke="var(--fg)" stroke-width=".8"/><text x="80" y="667" text-anchor="middle" font-size="13" font-weight="700">GND B</text><text x="80" y="681" text-anchor="middle" font-size="10" class="muted">leftmost Wago on the hub</text><g data-w="9"><path d="M58,616 V579 H99 V469 H169" stroke="var(--w-black)" stroke-width="5" fill="none" stroke-linejoin="round"/><circle cx="99" cy="539" r="12" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="99" y="543" text-anchor="middle" font-size="12" font-weight="700">9</text></g><g data-w="10"><path d="M80,616 V554 H591 V469 H531" stroke="var(--w-black)" stroke-width="5" fill="none" stroke-linejoin="round"/><circle cx="350" cy="554" r="12" fill="var(--card)" stroke="var(--w-black)" stroke-width="2.5"/><text x="350" y="558" text-anchor="middle" font-size="12" font-weight="700">10</text></g><text x="350" y="40" text-anchor="middle" font-size="12" class="lbl">BACK OF THE CABINET</text><text x="350" y="709" text-anchor="middle" font-size="12" class="lbl">FRONT (you)</text></svg></div>
+  <ol class="steps">
+    <li><b>Read the print on one board.</b> One blue block says <b>VIN+ / VIN−</b>, the other <b>OUT+ / OUT−</b>. Only the <b>VIN−</b> screw is used here. (The drawing puts VIN on the front block as an example: go by your board's print.)</li>
+    <li><b>Wire 9 (16 marine):</b> GND B → <b>L5</b> (left column, front board) VIN−. About 210 mm.</li>
+    <li><b>Wire 10 (16 marine):</b> GND B → round the left of the converter, across in front of the cap → <b>R5</b> VIN−. About 350 mm. (A board screw only takes one 16, so each column gets its own 16 from the Wago.)</li>
+    <li><b>Jumpers 11 (Cat6):</b> one single Cat6 wire per jumper, strip 7 mm, VIN− to VIN− up each column: 5→4, 4→3, 3→2, 2→1. Each screw takes at most 2 Cat6 wires, or the 16 plus one Cat6 (L5 and R5). The boards have to come off the rack to reach VIN−: unscrew a whole column, wire it on the bench, screw it back.</li>
+    <li>Tug every wire. <b>VIN+ stays empty on all 10 boards.</b></li>
+  </ol>
+  <div class="tbl"><table><thead><tr><th>#</th><th>From</th><th>To</th><th>Cut length</th><th>Route</th></tr></thead><tbody><tr data-w="1"><td class="pin">1</td><td><span class="w" style="background:var(--w-red)"></span>Supply +V</td><td>inline splice</td><td class="to">340 mm (13-3/8")</td><td class="muted">new 16 AWG: back past the supply's screws, forward down the gap between the rack and the supply, straight into the splice</td></tr><tr data-w="2"><td class="pin">2</td><td><span class="w" style="background:var(--w-black)"></span>Supply −V</td><td>GND A</td><td class="to">460 mm (18-1/8")</td><td class="muted">your existing black: down the same gap, then left behind the hub</td></tr><tr data-w="3"><td class="pin">3</td><td><span class="w" style="background:var(--w-red)"></span>Fuse holder lead</td><td>+24 V</td><td class="to">cut to fit (~40 mm)</td><td class="muted">the next-door Wago</td></tr><tr data-w="4"><td class="pin">4</td><td><span class="w" style="background:var(--w-red)"></span>Fuse holder lead (fork cut off)</td><td>inline splice</td><td class="to">cut to fit (~80 mm)</td><td class="muted">round the right end of the hub to the splice's front end</td></tr><tr data-w="5"><td class="pin">5</td><td><span class="w" style="background:var(--w-red)"></span>Converter IN+</td><td>+24 V</td><td class="to">70 mm (2-3/4")</td><td class="muted">short hop forward into the Wago</td></tr><tr data-w="6"><td class="pin">6</td><td><span class="w" style="background:var(--w-black)"></span>Converter IN−</td><td>GND A</td><td class="to">110 mm (4-1/4")</td><td class="muted">short hop forward into the Wago</td></tr><tr data-w="7"><td class="pin">7</td><td><span class="w" style="background:var(--w-red)"></span>Capacitor +</td><td>+24 V</td><td class="to">170 mm (6-3/4")</td><td class="muted">soldered to the leg; down the left side of the converter</td></tr><tr data-w="8"><td class="pin">8</td><td><span class="w" style="background:var(--w-black)"></span>Capacitor −</td><td>GND B</td><td class="to">240 mm (9-1/2")</td><td class="muted">soldered to the leg; across in front of the rack, then forward</td></tr><tr data-w="9"><td class="pin">9</td><td><span class="w" style="background:var(--w-black)"></span>GND B</td><td>left column front board VIN−</td><td class="to">210 mm (8-1/4")</td><td class="muted"></td></tr><tr data-w="10"><td class="pin">10</td><td><span class="w" style="background:var(--w-black)"></span>GND B</td><td>right column front board VIN−</td><td class="to">~350 mm (13-3/4")</td><td class="muted">16 marine; round the left of the converter, across in front of the rack</td></tr><tr data-w="11"><td class="pin">11</td><td><span class="w" style="background:var(--w-blue)"></span>VIN− to VIN−</td><td>up each column</td><td class="to">8 × 45 mm (1-3/4")</td><td class="muted">one single Cat6 wire per jumper (a board screw takes 2 Cat6 wires, or one 16 + one Cat6)</td></tr><tr data-w="12"><td class="pin">12</td><td><span class="w" style="background:var(--w-black)"></span>GND A</td><td>GND B</td><td class="to">60 mm (2-3/8")</td><td class="muted">short loop between the two Wagos</td></tr><tr data-w="13"><td class="pin">13</td><td><span class="w" style="background:var(--w-black)"></span>ESP32 GND</td><td>GND A</td><td class="to">170 mm (6-3/4")</td><td class="muted">thin wire is fine</td></tr><tr data-w="14"><td class="pin">14</td><td><span class="w" style="background:var(--w-red)"></span>+24 V</td><td>plug C pin 1</td><td class="to">170 mm (6-3/4")</td><td class="muted">round the right end of the hub</td></tr><tr data-w="15"><td class="pin">15</td><td><span class="w" style="background:var(--w-red)"></span>+24 V</td><td>plug L pin 5</td><td class="to">260 mm (10-1/4")</td><td class="muted">+ a 15 mm jumper from L pin 5 to pin 6</td></tr><tr data-w="16"><td class="pin">16</td><td><span class="w" style="background:var(--w-black)"></span>GND A</td><td>plug L pin 3</td><td class="to">280 mm (11")</td><td class="muted">round the right end of the hub</td></tr></tbody></table></div>
+  <div class="cols">
+    <ol class="steps" data-job="2">
+      <li>Print <b>power_hub.stl</b> (A1 mini, black PETG, plate down, no supports, 4 walls).</li>
+      <li>Screw the hub down with 4 × #6 × 1/2" pan heads: its left end <span class="m">3-1/8"</span> from the left side wall, its front edge just behind the plug brackets' base plates (about a 1/16" gap).</li>
+      <li>Snap the 3 Wagos in, entries facing the back, and strap the fuse holder into its cradle. Screw a wire-tie mount in the gap between the rack and the supply, about 1-3/4" behind the supply's front edge, for the inline splice.</li>
+      <li>Cut each wire by the table: lay it along its route first, then cut. The lengths include 11 mm of bare wire at each end and a little slack.</li>
+      <li>Wire 1 to 16 in order, each into the port the close-up shows.</li>
+      <li>Hold the long runs (1, 2, 14, 15, 16) flat to the floor with the printed wire-tie mounts.</li>
+    </ol>
+    <div class="kit">
+      <h3>Parts</h3>
+      <ul><li><span class="q">1×</span>power_hub (print)</li><li><span class="q">3×</span>Wago 221-415</li><li><span class="q">1×</span>inline Wago (1 in, 1 out)</li><li><span class="q">1×</span>fuse holder + 7.5 A fuse</li><li><span class="q">4×</span>#6 × 1/2" pan head</li><li><span class="q">1×</span>zip tie</li><li><span class="q">7×</span>wire_tie_mount (print)</li></ul>
+      <h3>Wire</h3>
+      <ul><li><span class="w" style="background:var(--w-red)"></span>16 AWG marine, red tape: +24 V</li><li><span class="w" style="background:var(--w-black)"></span>16 AWG marine, black tape: ground</li></ul>
+    </div>
+  </div>
+  <p class="note flag">Pin numbers on every plug: <b>pin 1 is the end nearest the LEFT side wall</b> (the player's left), counting to pin 10 at the right end. Same rule for all 4 plugs.</p>
+  <p class="note">The boards' VIN+ terminals stay empty: each coil gets +24 V on the playfield, and the board only switches its return to ground. Leave the converter's 5 V output unconnected until job 5. Wire positions at the supply are approximate: use whichever screws are printed +V and −V.</p>
+  <script>
+  (function(){
+    var sec=document.getElementById("job2"), cur=null;
+    function show(n){
+      sec.querySelectorAll("[data-w]").forEach(function(e){e.classList.toggle("on", e.getAttribute("data-w")===n);});
+      sec.classList.toggle("hl", n!==null);
+    }
+    sec.querySelectorAll("[data-w]").forEach(function(e){
+      e.addEventListener("click",function(ev){ev.stopPropagation(); var n=e.getAttribute("data-w"); cur=(cur===n)?null:n; show(cur);});
+    });
+  })();
+  </script>
+</section>
+
+<!-- JOB 3 -->
+<section class="job">
+  <div class="jobhead"><span class="num">3</span><h2>Coil drivers: which board fires what</h2><span class="when">supply unplugged</span></div>
+  <div class="rack" aria-label="Driver rack board map seen from above, back of the cabinet at the top">
+    <div class="hd">left column</div><div class="ch"><span>CENTRE CHANNEL (J1 pads)</span></div><div class="hd">right column</div>
+    <div class="b"><span>1 · left flipper</span><span>GPIO 25</span></div><div class="b"><span>1 · pop B</span><span>GPIO 4</span></div>
+    <div class="b"><span>2 · right flipper</span><span>GPIO 26</span></div><div class="b"><span>2 · pop C</span><span>GPIO 16</span></div>
+    <div class="b"><span>3 · left sling</span><span>GPIO 27</span></div><div class="b"><span>3 · saucer</span><span>GPIO 17</span></div>
+    <div class="b"><span>4 · right sling</span><span>GPIO 19</span></div><div class="b"><span>4 · ball release</span><span>GPIO 18</span></div>
+    <div class="b"><span>5 · pop A</span><span>GPIO 13</span></div><div class="b"><span>5 · disc motor</span><span>GPIO 14</span></div>
+    <div class="cap">4700 µF capacitor (front end)</div>
+  </div>
+  <div class="cols">
+    <ol class="steps" data-job="3">
+      <li>Put a tape label on each board with its name from the map above (row 1 = nearest the back panel).</li>
+      <li>Signal wires (green): from each ESP32 pin to its board's <b>J1 signal pad</b> (the round one, not the square GND pad).</li>
+      <li>No signal-ground wires: each board's <b>J1 square pad</b> is joined to its VIN− on the board (beep-tested), so the job 2 ground chain already grounds it. Leave the square pads empty.</li>
+      <li>Coil returns (yellow, thick): each board's <b>OUT−</b> to its pin on plug C (job 4). The disc motor board's OUT− goes to <b>plug L pin 4</b> instead.</li>
+      <li>Leave every board's <b>OUT+</b> empty. Each coil gets its +24 V on the playfield through plugs C and L, so only the return comes back here.</li>
+    </ol>
+    <div class="kit">
+      <h3>Wire</h3>
+      <ul><li><span class="w" style="background:var(--w-green)"></span>green, thin: ESP32 → J1</li><li><span class="w" style="background:var(--w-yellow)"></span>yellow, thick: OUT− → plug</li></ul>
+    </div>
+  </div>
+  <p class="note">Before wiring the returns, do the multimeter beep check from the wiring plan: on one board, <b>VIN+ and OUT+ should beep as connected</b>. That's what lets each coil use a single wire back to the rack.</p>
+</section>
+
+<!-- JOB 4 -->
+<section class="job">
+  <div class="jobhead"><span class="num">4</span><h2>The 4 plugs: what goes on each pin</h2><span class="when">cabinet side now</span></div>
+  <p class="note flag">Pin 1 = the end nearest the LEFT side wall. Wire the cabinet side (the back blocks) now. The playfield harness uses the same table later.</p>
+  <div class="plugs">
+    <div class="plug tbl">
+      <h3>C · coils</h3><p>Next to the driver rack.</p>
+      <table><thead><tr><th>Pin</th><th>Signal</th><th>Cabinet side goes to</th></tr></thead><tbody>
+      <tr><td class="pin">1</td><td><span class="w" style="background:var(--w-red)"></span>+24 V feed A</td><td class="to">red Wago</td></tr>
+      <tr><td class="pin">2</td><td><span class="w" style="background:var(--w-yellow)"></span>left flipper</td><td class="to">board L1 OUT−</td></tr>
+      <tr><td class="pin">3</td><td><span class="w" style="background:var(--w-yellow)"></span>right flipper</td><td class="to">board L2 OUT−</td></tr>
+      <tr><td class="pin">4</td><td><span class="w" style="background:var(--w-yellow)"></span>left sling</td><td class="to">board L3 OUT−</td></tr>
+      <tr><td class="pin">5</td><td><span class="w" style="background:var(--w-yellow)"></span>right sling</td><td class="to">board L4 OUT−</td></tr>
+      <tr><td class="pin">6</td><td><span class="w" style="background:var(--w-yellow)"></span>pop A</td><td class="to">board L5 OUT−</td></tr>
+      <tr><td class="pin">7</td><td><span class="w" style="background:var(--w-yellow)"></span>pop B</td><td class="to">board R1 OUT−</td></tr>
+      <tr><td class="pin">8</td><td><span class="w" style="background:var(--w-yellow)"></span>pop C</td><td class="to">board R2 OUT−</td></tr>
+      <tr><td class="pin">9</td><td><span class="w" style="background:var(--w-yellow)"></span>saucer</td><td class="to">board R3 OUT−</td></tr>
+      <tr><td class="pin">10</td><td><span class="w" style="background:var(--w-yellow)"></span>ball release</td><td class="to">board R4 OUT−</td></tr>
+      </tbody></table>
+    </div>
+    <div class="plug tbl">
+      <h3>L · lights, disc, flipper power</h3><p>Right-hand plug, by the power supply.</p>
+      <table><thead><tr><th>Pin</th><th>Signal</th><th>Cabinet side goes to</th></tr></thead><tbody>
+      <tr><td class="pin">1</td><td><span class="w" style="background:var(--w-pink)"></span>+5 V (LEDs, spinner)</td><td class="to">5 V converter OUT+</td></tr>
+      <tr><td class="pin">2</td><td><span class="w" style="background:var(--w-orange)"></span>LED data</td><td class="to">74HCT245 pin 18, via 330 Ω</td></tr>
+      <tr><td class="pin">3</td><td><span class="w" style="background:var(--w-black)"></span>LED + spinner ground</td><td class="to">black Wago</td></tr>
+      <tr><td class="pin">4</td><td><span class="w" style="background:var(--w-yellow)"></span>disc motor return</td><td class="to">board R5 OUT−</td></tr>
+      <tr><td class="pin">5</td><td><span class="w" style="background:var(--w-red)"></span>+24 V feed B</td><td class="to">red Wago</td></tr>
+      <tr><td class="pin">6</td><td><span class="w" style="background:var(--w-red)"></span>+24 V feed B</td><td class="to">jumper from pin 5</td></tr>
+      <tr><td class="pin">7–10</td><td class="muted">spare</td><td class="to">—</td></tr>
+      </tbody></table>
+    </div>
+    <div class="plug tbl">
+      <h3>S1 · contact switches</h3><p>Left-hand plug. Each switch closes to the ground on pin 1.</p>
+      <table><thead><tr><th>Pin</th><th>Signal</th><th>Cabinet side goes to</th></tr></thead><tbody>
+      <tr><td class="pin">1</td><td><span class="w" style="background:var(--w-black)"></span>switch ground</td><td class="to">ESP32 GND</td></tr>
+      <tr><td class="pin">2</td><td><span class="w" style="background:var(--w-blue)"></span>left sling</td><td class="to">MCP A0</td></tr>
+      <tr><td class="pin">3</td><td><span class="w" style="background:var(--w-blue)"></span>right sling</td><td class="to">MCP A1</td></tr>
+      <tr><td class="pin">4</td><td><span class="w" style="background:var(--w-blue)"></span>pop A</td><td class="to">MCP A2</td></tr>
+      <tr><td class="pin">5</td><td><span class="w" style="background:var(--w-blue)"></span>pop B</td><td class="to">MCP A3</td></tr>
+      <tr><td class="pin">6</td><td><span class="w" style="background:var(--w-blue)"></span>pop C</td><td class="to">MCP A4</td></tr>
+      <tr><td class="pin">7</td><td><span class="w" style="background:var(--w-blue)"></span>target C</td><td class="to">MCP B3</td></tr>
+      <tr><td class="pin">8</td><td><span class="w" style="background:var(--w-blue)"></span>target Y</td><td class="to">MCP B4</td></tr>
+      <tr><td class="pin">9</td><td><span class="w" style="background:var(--w-blue)"></span>lane I (IR)</td><td class="to">MCP B0</td></tr>
+      <tr><td class="pin">10</td><td><span class="w" style="background:var(--w-blue)"></span>lane S (IR)</td><td class="to">MCP B1</td></tr>
+      </tbody></table>
+    </div>
+    <div class="plug tbl">
+      <h3>S2 · IR sensors</h3><p>Second from the left. The IR boards run on 3.3 V only.</p>
+      <table><thead><tr><th>Pin</th><th>Signal</th><th>Cabinet side goes to</th></tr></thead><tbody>
+      <tr><td class="pin">1</td><td><span class="w" style="background:var(--w-teal)"></span>+3.3 V sensors</td><td class="to">AMS1117 3.3 V out</td></tr>
+      <tr><td class="pin">2</td><td><span class="w" style="background:var(--w-black)"></span>sensor ground</td><td class="to">ESP32 GND</td></tr>
+      <tr><td class="pin">3</td><td><span class="w" style="background:var(--w-blue)"></span>lane U</td><td class="to">MCP B2</td></tr>
+      <tr><td class="pin">4</td><td><span class="w" style="background:var(--w-blue)"></span>shooter lane</td><td class="to">MCP A7</td></tr>
+      <tr><td class="pin">5</td><td><span class="w" style="background:var(--w-blue)"></span>saucer</td><td class="to">MCP A5</td></tr>
+      <tr><td class="pin">6</td><td><span class="w" style="background:var(--w-blue)"></span>ramp made</td><td class="to">MCP B5</td></tr>
+      <tr><td class="pin">7</td><td><span class="w" style="background:var(--w-blue)"></span>trough 1</td><td class="to">MCP A6</td></tr>
+      <tr><td class="pin">8</td><td><span class="w" style="background:var(--w-blue)"></span>trough 2</td><td class="to">MCP B6</td></tr>
+      <tr><td class="pin">9</td><td><span class="w" style="background:var(--w-blue)"></span>trough 3</td><td class="to">ESP32 GPIO 39</td></tr>
+      <tr><td class="pin">10</td><td><span class="w" style="background:var(--w-blue)"></span>spinner</td><td class="to">ESP32 GPIO 36 + 10k to 3.3 V</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <p class="note">Brain-plate jobs that go with this: the AMS1117 regulator takes its input from the 5 V converter; the MCP23017 connects to the ESP32 on GPIO 21 (SDA) and 22 (SCL) plus 3.3 V and GND. The 74HCT245 sits in its printed cradle (still to print, A1 mini), wired per the firmware README. Buttons, sound and the score display come in a later page.</p>
+</section>
+
+<!-- JOB 5 -->
+<section class="job">
+  <div class="jobhead"><span class="num">5</span><h2>First power-up, safely</h2><span class="when">after jobs 1–4</span></div>
+  <div class="cols">
+    <ol class="steps" data-job="5">
+      <li>Playfield side unplugged: none of the green plugs fitted.</li>
+      <li>Power the cabinet on. Meter on the 5 V converter's OUT+ / OUT−: it should read <span class="m">5.0 V</span> (4.9–5.2 is fine).</li>
+      <li>Power off. Connect the converter's 5 V OUT+ and OUT− to the brain plate (ESP32 5 V and GND pins + the AMS1117 input). Power on: ESP32 LED on, and <span class="m">3.3 V</span> between S2 pin 1 and pin 2.</li>
+      <li>Meter <span class="m">24 V</span> between plug C pin 1 and the black Wago, and again on L pins 5 and 6.</li>
+      <li>No board LED should light on its own. If one does, power off and check that board's green wire.</li>
+    </ol>
+    <div class="kit">
+      <h3>Tools</h3>
+      <ul><li><span class="q"></span>multimeter (DC volts)</li></ul>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+(function(){
+  var KEY="floor-elec-steps", saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  document.querySelectorAll("ol.steps").forEach(function(ol){
+    var j=ol.dataset.job;
+    ol.querySelectorAll("li").forEach(function(li,i){
+      var k=j+"-"+i; if(saved[k]) li.classList.add("done"); li.tabIndex=0;
+      function t(){li.classList.toggle("done");saved[k]=li.classList.contains("done");try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}}
+      li.addEventListener("click",t);
+      li.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();t();}});
+    });
+  });
+})();
+</script>

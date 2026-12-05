@@ -1,0 +1,248 @@
+<title>Pop Bumper Bench Wiring</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one step card over one wiring diagram, same shop-sheet family as Flipper Bench Wiring.
+   Wire colours carry meaning (24V, ground, coil, signal, switch) and are tuned per theme. */
+:root{
+  --bg:#eceff1; --panel:#ffffff; --fg:#1a1f24; --muted:#59636d; --line:#d2d8dd; --accent:#a3192e; --gold:#b98a0c;
+  --w24:#d63a2f; --wgnd:#2b2f33; --wcoil:#1971c2; --wsig:#2b8a3e; --wbtn:#7048e8; --part:#f7f8f9; --new:#fff4d6;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c; --accent:#ef5468; --gold:#f0c23a;
+  --w24:#ff6b5e; --wgnd:#c9ced3; --wcoil:#4dabf7; --wsig:#51cf66; --wbtn:#9775fa; --part:#232a31; --new:#3a3220; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c; --accent:#ef5468; --gold:#f0c23a;
+  --w24:#ff6b5e; --wgnd:#c9ced3; --wcoil:#4dabf7; --wsig:#51cf66; --wbtn:#9775fa; --part:#232a31; --new:#3a3220; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+header h1{font-family:var(--display);font-weight:700;font-size:2.1rem;margin:0;line-height:1.05}
+header p{margin:.3rem 0 0;color:var(--muted);max-width:65ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.card h2{font-family:var(--display);font-weight:600;font-size:1.3rem;margin:0 0 .5rem;letter-spacing:.02em;text-transform:uppercase}
+.steps{display:grid;gap:.5rem;position:sticky;top:env(safe-area-inset-top,0px);z-index:2}
+.stepnum{font:500 .8rem var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.steptext{margin:0;font-size:1.15rem;line-height:1.4;font-weight:600;max-width:62ch;min-height:4.2em}
+.stepnav{display:flex;gap:8px;flex-wrap:wrap}
+.nav{font:600 1rem var(--body);border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;padding:.6rem 1.4rem;cursor:pointer}
+.nav.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+figure{margin:0}
+.dia{overflow-x:auto}
+.dia svg{display:block;width:100%;min-width:600px;height:auto}
+figcaption{color:var(--muted);font-size:.9rem;margin-top:.5rem}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted);margin-top:.4rem}
+.legend span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px;background:var(--c)}
+.part{fill:var(--part);stroke:currentColor;stroke-width:1.5}
+.part.new{fill:var(--new)}
+.part.off{stroke-dasharray:5 4;opacity:.6}
+.ptext{fill:currentColor;font:600 13px var(--body)}
+.term{fill:currentColor;font:500 10.5px var(--mono)}
+.tag{fill:var(--accent);font:700 10.5px var(--body);letter-spacing:.05em}
+.dot{fill:currentColor}
+.wire{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s,stroke-width .25s}
+.w24{stroke:var(--w24)} .wgnd{stroke:var(--wgnd)} .wcoil{stroke:var(--wcoil)} .wsig{stroke:var(--wsig)} .wbtn{stroke:var(--wbtn)}
+.dim{opacity:.13}
+.hot{stroke-width:5.5}
+.glow{fill:none;stroke:var(--gold);stroke-width:3;opacity:0}
+.glow.on{opacity:1}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+ul{margin:0;padding-left:1.3rem;display:grid;gap:.4rem}
+.look svg{display:block;width:100%;max-width:400px;height:auto}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Pop Bumper Bench Wiring</h1>
+    <p>Your flipper bench rig, with the pop bumper borrowing the left flipper's side. Only 3 things change. Each step lights up the wires to do; everything else is already wired from the flipper test.</p>
+  </header>
+
+  <section class="card steps" aria-live="polite">
+    <div class="stepnum" id="stepnum">Step</div>
+    <p class="steptext" id="steptext"></p>
+    <div class="stepnav"><button id="prev" class="nav">Back</button><button id="next" class="nav primary">Next</button></div>
+  </section>
+
+  <section class="card">
+    <figure>
+      <div class="dia" id="dia"></div>
+      <figcaption>Yellow boxes are the pop bumper's parts. The dashed box is the flipper solenoid you unplug. A small hump means two wires cross without touching.</figcaption>
+      <div class="legend">
+        <span style="--c:var(--w24)">+24V</span>
+        <span style="--c:var(--wgnd)">Ground</span>
+        <span style="--c:var(--wcoil)">To the solenoid</span>
+        <span style="--c:var(--wsig)">ESP32 signal</span>
+        <span style="--c:var(--wbtn)">Button / switch</span>
+      </div>
+    </figure>
+  </section>
+
+  <div class="cols">
+    <section class="card look">
+      <h2>The contact plates</h2>
+      <svg id="ms" viewBox="0 0 400 170" role="img" aria-label="The pop switch from the side, under the board: two stacked printed plates, each holding an M6 washer with a ring terminal on it. The skirt's M3 screw hangs down through the middle of both washers without touching them."></svg>
+      <p style="margin:.4rem 0 0;color:var(--muted);font-size:.9rem">The switch is the two washers. Each has a ring terminal on it, and each terminal gets one wire. Tip the skirt and its screw touches both washers, which connects the two wires. There's no polarity: either wire can go on either terminal. Quick check with USB only: the MOSFET light must be OFF at rest and ON only while you tip the skirt. If it's on at rest, the screw is touching a washer: slide the plates to center them.</p>
+    </section>
+    <section class="card look">
+      <h2>The diode</h2>
+      <svg id="dd" viewBox="0 0 340 170" role="img" aria-label="The 1N5408 diode: a black cylinder with a silver stripe at one end. The stripe end goes to the OUT+ wire."></svg>
+      <p style="margin:.4rem 0 0;color:var(--muted);font-size:.9rem">Black body, silver stripe at one end. The stripe end goes on the coil tab wired to OUT+, same as on the flipper.</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>If something's off</h2>
+    <ul>
+      <li><b>Nothing happens on the button:</b> check the solenoid's 2 wires are tight in OUT+ and OUT−, and that the 24V brick is plugged in.</li>
+      <li><b>Button works, tipping the skirt doesn't:</b> check both ring terminals are clamped tight on their washers, and that the screw reaches down past the lower washer (bottom of its head about 1/2" below the board).</li>
+      <li><b>The ring stays down or buzzes:</b> unplug the 24V right away. The screw is resting on a washer, so the switch stays closed. Loosen the 2 plate screws, slide the plates until the screw hangs in the middle of both washers, and tighten.</li>
+      <li><b>Weak kick:</b> raise the kick time or power. It's a one-line change to the kick time.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function(){
+const parts = [
+  {id:'brick', x:20,y:20,w:130,h:60, label:'24V brick', sub:'+ pigtail'},
+  {id:'wagoA', x:200,y:16,w:90,h:36, label:'Wago A', sub:'+24V'},
+  {id:'wagoB', x:200,y:100,w:90,h:36, label:'Wago B', sub:'GND'},
+  {id:'mosL', x:330,y:250,w:150,h:100, label:'MOSFET L', sub:'left side of your rig'},
+  {id:'coil', x:365,y:120,w:160,h:70, label:'Pop solenoid', sub:'under the scrap board', cls:'new'},
+  {id:'flip', x:545,y:130,w:155,h:50, label:'Flipper solenoid', sub:'unplugged, set aside', cls:'off'},
+  {id:'esp', x:330,y:460,w:300,h:110, label:'ESP32 on its breakout board', sub:''},
+  {id:'btnL', x:350,y:610,w:110,h:48, label:'Left button'},
+  {id:'sw', x:530,y:600,w:150,h:58, label:'Pop contact plates', cls:'new'}
+];
+const terms = [
+  [144,40,'+','end'],[144,68,'−','end'],
+  [334,274,'VIN+','start'],[334,299,'VIN−','start'],
+  [430,264,'OUT+','middle'],[460,264,'OUT−','middle'],
+  [370,343,'PWM','middle'],[420,343,'GND','middle'],
+  [370,476,'GPIO25','middle'],[420,476,'GND','middle'],
+  [470,562,'GPIO32','middle'],[520,562,'GND','middle'],
+  [385,623,'NO','middle'],[435,623,'COM','middle'],
+  [560,614,'top','middle'],[602,614,'base','middle'],[605,676,'either wire on either terminal','middle']
+];
+const wires = [
+  ['pp','w24',[[150,36],[200,36]]],
+  ['pn','wgnd',[[150,64],[170,64],[170,118],[200,118]]],
+  ['capP','w24',[[200,46],[185,46],[185,70]]],
+  ['capN','wgnd',[[185,94],[185,108],[200,108]]],
+  ['aL','w24',[[290,26],[310,26],[310,272],[330,272]]],
+  ['bL','wgnd',[[290,110],[318,110],[318,297],[330,297]]],
+  ['oP','wcoil',[[430,250],[430,190]]],['oN','wcoil',[[460,250],[460,190]]],
+  ['sL','wsig',[[370,460],[370,350]]],['gL','wgnd',[[420,460],[420,350]]],
+  ['bnL','wbtn',[[470,570],[470,588],[385,588],[385,610]]],
+  ['bcL','wgnd',[[520,570],[520,597],[435,597],[435,610]]],
+  ['swN','wbtn',[[600,600],[600,580],[470,580]]],
+  ['swC','wgnd',[[560,600],[560,592],[520,592]]]
+];
+const RIG = ['pp','pn','capP','capN','aL','bL','sL','gL','bnL','bcL'];
+const ALL = wires.map(w=>w[0]);
+const STEPS = [
+  {t:'This is your flipper rig with the pop bumper on the left side. The faded wires are already there from the flipper test. Only the bright yellow parts are new. Press Next.', w:ALL, p:['coil','sw']},
+  {t:'Unplug the 24V brick first. Leave it unplugged until the last step.', w:['pp','pn'], p:['brick']},
+  {t:'Unscrew the flipper solenoid\'s 2 wires from MOSFET L\'s OUT+ and OUT− terminals. Set that solenoid aside.', w:[], p:['mosL','flip']},
+  {t:'Screw the pop solenoid\'s 2 wires into MOSFET L, one in OUT+ and one in OUT−. The solenoid doesn\'t care which is which. Remember which tab you sent to OUT+.', w:['oP','oN'], p:['coil','mosL']},
+  {t:'Now the diode, across the solenoid\'s 2 tabs. Its silver stripe goes on the tab whose wire went to OUT+. This one does matter: backwards, it shorts the 24V when the coil fires.', w:['oP','oN'], p:['coil'], diode:true},
+  {t:'Take the wire from one contact plate\'s ring terminal (either one) to the ESP32\'s GPIO 32, the same pin the left button\'s NO wire is on. Two wires share that pin.', w:['swN','bnL'], p:['sw','esp']},
+  {t:'The wire from the other ring terminal goes to the same GND the left button\'s COM wire is on.', w:['swC','bcL'], p:['sw','esp']},
+  {t:'Plug the ESP32 into USB only. Check the MOSFET light: OFF at rest, ON only while you tip the skirt. On at rest means the screw is touching a washer: center the plates first. Then plug in the 24V brick. Press the left button: the ring slams down. Tip the skirt: it fires by itself. Then roll a ball into it.', w:ALL, p:['btnL','sw','coil']}
+];
+
+const NS='http://www.w3.org/2000/svg', W=710, H=690;
+const mk=(svg)=>(tag,attrs,parent=svg)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;};
+const svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('role','img');
+svg.setAttribute('aria-label','Wiring diagram: the flipper bench rig with the pop solenoid on MOSFET L outputs and the pop contact plates wired alongside the left button to GPIO 32 and GND.');
+const el=mk(svg);
+const glow={};
+parts.forEach(p=>{
+  glow[p.id]=el('rect',{x:p.x-5,y:p.y-5,width:p.w+10,height:p.h+10,rx:9,class:'glow'});
+  el('rect',{x:p.x,y:p.y,width:p.w,height:p.h,rx:6,class:'part '+(p.cls||'')});
+  const t=el('text',{x:p.x+p.w/2,y:p.y+(p.sub?p.h/2-2:p.h/2+5),'text-anchor':'middle',class:'ptext'}); t.textContent=p.label;
+  if(p.sub){const s=el('text',{x:p.x+p.w/2,y:p.y+p.h/2+14,'text-anchor':'middle',class:'term'});s.textContent=p.sub;}
+  if(p.cls==='new'){const s=el('text',{x:p.x+p.w-6,y:p.y-8,'text-anchor':'end',class:'tag'});s.textContent='NEW';}
+});
+glow.cap=el('rect',{x:171,y:65,width:28,height:34,rx:8,class:'glow'});
+el('rect',{x:176,y:70,width:18,height:24,rx:4,class:'part'});
+el('rect',{x:176,y:88,width:18,height:6,rx:1,fill:'currentColor'});
+{const t=el('text',{x:150,y:106,'text-anchor':'end',class:'term'});t.textContent='4700µF';}
+// the diode on the pop coil's tabs (stripe toward OUT+)
+const dG=el('g',{});
+const dGlow=el('rect',{x:424,y:203,width:42,height:24,rx:6,class:'glow'},dG);
+el('line',{x1:430,y1:215,x2:460,y2:215,stroke:'currentColor','stroke-width':1.5},dG);
+el('polygon',{points:'453,208 453,222 438,215',fill:'currentColor'},dG);
+el('rect',{x:436,y:207,width:3,height:16,fill:'currentColor'},dG);
+{const t=el('text',{x:470,y:219,'text-anchor':'start',class:'term'},dG);t.textContent='diode';}
+terms.forEach(([x,y,s,a])=>{const t=el('text',{x,y,'text-anchor':a,class:'term'});t.textContent=s;});
+
+const drawn=[], wireEls={}, HOP=6;
+function crossings(a){
+  const out=[], horiz=a[0][1]===a[1][1];
+  for(const s of drawn){const sh=s[0][1]===s[1][1]; if(sh===horiz)continue;
+    if(horiz){const x=s[0][0],y=a[0][1],x0=Math.min(a[0][0],a[1][0]),x1=Math.max(a[0][0],a[1][0]),y0=Math.min(s[0][1],s[1][1]),y1=Math.max(s[0][1],s[1][1]);
+      if(x>x0+HOP&&x<x1-HOP&&y>y0+1&&y<y1-1)out.push(x);}
+    else{const y=s[0][1],x=a[0][0],y0=Math.min(a[0][1],a[1][1]),y1=Math.max(a[0][1],a[1][1]),x0=Math.min(s[0][0],s[1][0]),x1=Math.max(s[0][0],s[1][0]);
+      if(y>y0+HOP&&y<y1-HOP&&x>x0+1&&x<x1-1)out.push(y);}}
+  return out;}
+wires.forEach(([id,cls,pts])=>{
+  let d=`M${pts[0][0]},${pts[0][1]}`; const mine=[];
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],horiz=a[1]===b[1],dir=horiz?Math.sign(b[0]-a[0]):Math.sign(b[1]-a[1]);
+    const cs=crossings([a,b]).sort((u,v)=>(u-v)*dir);
+    for(const c of cs){ if(horiz){d+=` H${c-dir*HOP} A${HOP},${HOP} 0 0 ${dir>0?1:0} ${c+dir*HOP},${a[1]}`;} else {d+=` V${c-dir*HOP} A${HOP},${HOP} 0 0 ${dir>0?0:1} ${a[0]},${c+dir*HOP}`;} }
+    d+=horiz?` H${b[0]}`:` V${b[1]}`; mine.push([a,b]);}
+  wireEls[id]=el('path',{d,class:'wire '+cls});
+  drawn.push(...mine);
+});
+wires.forEach(([,,pts])=>[pts[0],pts[pts.length-1]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:2.8,class:'dot'})));
+document.getElementById('dia').appendChild(svg);
+
+// ---------- the two "what it looks like" drawings ----------
+{const s=document.getElementById('ms'), e=mk(s);
+  const T=(x,y,n,an)=>{const t=e('text',{x,y,'text-anchor':an||'middle',class:'term'});t.textContent=n;};
+  e('rect',{x:20,y:8,width:300,height:30,fill:'#c8a46e',stroke:'currentColor','stroke-width':1});      // playfield
+  e('rect',{x:150,y:8,width:40,height:30,fill:'var(--panel)'});                                       // 7/16" hole
+  T(60,28,'board','middle');
+  e('rect',{x:90,y:38,width:160,height:18,fill:'#4dabf7',stroke:'currentColor','stroke-width':1});    // top plate
+  e('rect',{x:90,y:56,width:160,height:30,fill:'#51cf66',stroke:'currentColor','stroke-width':1});    // base plate
+  [[40,'top washer'],[58,'base washer']].forEach(([y])=>{e('rect',{x:131,y,width:30,height:6,fill:'#b9c0c7',stroke:'currentColor','stroke-width':1});
+    e('rect',{x:179,y,width:30,height:6,fill:'#b9c0c7',stroke:'currentColor','stroke-width':1});});
+  e('rect',{x:206,y:39,width:44,height:3,fill:'#c98a3a'}); e('rect',{x:206,y:57,width:44,height:3,fill:'#c98a3a'});  // terminals
+  e('rect',{x:166,y:0,width:8,height:104,fill:'#8f979e',stroke:'currentColor','stroke-width':1});    // M3 screw
+  e('rect',{x:159,y:104,width:22,height:12,rx:2,fill:'#8f979e',stroke:'currentColor','stroke-width':1});
+  T(256,46,'terminal → wire 1','start'); T(256,64,'terminal → wire 2','start');
+  T(22,52,'top plate','start'); T(22,76,'base plate','start');
+  T(170,134,'M3×20 from the skirt: hangs in the middle,','middle'); T(170,150,'touches both washers only when the skirt tips','middle');}
+{const s=document.getElementById('dd'), e=mk(s);
+  e('line',{x1:20,y1:70,x2:110,y2:70,stroke:'#b9c0c7','stroke-width':3});
+  e('line',{x1:230,y1:70,x2:320,y2:70,stroke:'#b9c0c7','stroke-width':3});
+  e('rect',{x:110,y:50,width:120,height:40,rx:8,fill:'#26292d',stroke:'currentColor','stroke-width':1.2});
+  e('rect',{x:200,y:50,width:14,height:40,fill:'#cfd4d9'});
+  const t1=e('text',{x:207,y:112,'text-anchor':'middle',class:'term'});t1.textContent='stripe';
+  const t2=e('text',{x:290,y:100,'text-anchor':'middle',class:'term'});t2.textContent='→ OUT+ side';
+  const t3=e('text',{x:50,y:100,'text-anchor':'middle',class:'term'});t3.textContent='→ OUT− side';
+  const t4=e('text',{x:170,y:140,'text-anchor':'middle',class:'term'});t4.textContent='1N5408';}
+
+let step=0;
+const $=id=>document.getElementById(id);
+function show(i){
+  step=Math.max(0,Math.min(STEPS.length-1,i)); const S=STEPS[step], on=new Set(S.w), overview=S.w===ALL;
+  $('stepnum').textContent='Step '+(step+1)+' of '+STEPS.length; $('steptext').textContent=S.t;
+  $('prev').disabled=step===0; $('next').disabled=step===STEPS.length-1;
+  for(const id in wireEls){const hot=on.has(id)&&!(step===0&&RIG.includes(id));wireEls[id].classList.toggle('dim',!on.has(id)||(step===0&&RIG.includes(id)));wireEls[id].classList.toggle('hot',hot&&!overview);}
+  const pg=new Set(S.p); for(const id in glow) glow[id].classList.toggle('on',pg.has(id));
+  dGlow.classList.toggle('on',!!S.diode); dG.style.opacity=step<4?.25:1;
+}
+$('prev').addEventListener('click',()=>show(step-1));
+$('next').addEventListener('click',()=>show(step+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(step+1);if(e.key==='ArrowLeft')show(step-1);});
+show(0);
+})();
+</script>

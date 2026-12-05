@@ -1,0 +1,140 @@
+<title>Tabletop Pinball Playfield Harness</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the underside map is the anchor, cut list below it, grouped by mechanism */
+:root {
+  --bg: #f6f3ef; --panel: #ffffff; --fg: #1d1a18; --muted: #6b625b; --line: #ddd5cc;
+  --accent: #a6192e; --gold: #c9a227; --wood: #e7d3ae; --obs: #b9aea3; --trunk: #a6192e; --tie: #1f6fd1; --hub: #c9a227;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #171412; --panel: #211d1a; --fg: #efe9e3; --muted: #a89d93; --line: #3a332e;
+  --accent: #e0485c; --gold: #e3bf4a; --wood: #4a3c2a; --obs: #6d625a; --trunk: #ff5a70; --tie: #5aa2ff; --hub: #e3bf4a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #171412; --panel: #211d1a; --fg: #efe9e3; --muted: #a89d93; --line: #3a332e;
+  --accent: #e0485c; --gold: #e3bf4a; --wood: #4a3c2a; --obs: #6d625a; --trunk: #ff5a70; --tie: #5aa2ff; --hub: #e3bf4a; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 24px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1, h2 { font-family: var(--display); letter-spacing: .02em; text-wrap: balance; margin: 0; }
+h1 { font-size: 2.3rem; line-height: 1.05; }
+h2 { font-size: 1.45rem; text-transform: uppercase; color: var(--accent); }
+p { margin: 0; max-width: 68ch; }
+.sub { color: var(--muted); margin-top: 6px; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 14px; font-family: var(--mono); font-size: .9rem; }
+.facts b { font-size: 1.25rem; color: var(--accent); }
+section { display: grid; gap: 12px; min-width: 0; }
+.mapbox { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow-x: auto; }
+.map { width: 100%; max-width: 620px; display: block; margin: 0 auto; }
+.board { fill: var(--wood); stroke: var(--muted); stroke-width: 1.5; }
+.obs { fill: var(--obs); opacity: .55; stroke: none; }
+.rail { fill: var(--muted); opacity: .35; }
+.trunk { fill: none; stroke: var(--trunk); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; opacity: .9; }
+.branch { fill: none; stroke: var(--trunk); stroke-width: 2; stroke-dasharray: 5 3; }
+.dev { fill: var(--panel); stroke: var(--fg); stroke-width: 1.5; }
+.tie { fill: var(--tie); }
+.hub { fill: var(--hub); stroke: var(--fg); stroke-width: .8; }
+.hl { font: 600 10px var(--body); fill: #1d1a18; }
+.dl { font: 600 11px var(--body); fill: var(--fg); paint-order: stroke; stroke: var(--wood); stroke-width: 3px; }
+.drop { fill: none; stroke: var(--fg); stroke-width: 3; }
+.dropl { font: 600 12px var(--body); fill: var(--fg); paint-order: stroke; stroke: var(--wood); stroke-width: 3px; }
+.edge { font: 700 14px var(--display); fill: var(--muted); letter-spacing: .06em; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .88rem; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
+ol.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; max-width: 70ch; }
+ol.steps b { color: var(--fg); }
+.tbl { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { font-family: var(--display); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-size: .85rem; }
+tr.gh th { background: var(--bg); font-family: var(--display); font-size: 1.1rem; letter-spacing: .03em; color: var(--fg); padding-top: 12px; }
+.cnt { font-family: var(--body); font-size: .8rem; color: var(--muted); font-weight: 400; margin-left: 8px; }
+.lab { font-family: var(--mono); font-weight: 500; white-space: nowrap; }
+.len { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; font-weight: 500; }
+.nw { white-space: nowrap; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--c); margin-right: 7px; vertical-align: -1px; box-shadow: 0 0 0 1px var(--line); }
+tr:has(input:checked) td { color: var(--muted); text-decoration: line-through; }
+tr:has(input:checked) td:first-child { text-decoration: none; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ul.tot { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: .92rem; }
+.note { border-left: 3px solid var(--gold); padding: 8px 12px; background: var(--panel); border-radius: 0 6px 6px 0; max-width: 70ch; }
+</style>
+<div class="wrap">
+<header>
+  <h1>Playfield harness</h1>
+  <p class="sub">Every wire under the playfield: where it runs, where it lands and how long to cut it. Drawn from the CAD model; the routes are checked against every part that hangs under the board.</p>
+  <div class="facts"><span><b>%%NWIRES%%</b> wires</span><span><b>%%NTIES%%</b> tie mounts</span><span><b>%%NHUB%%</b> printed hub trays</span><span><b>1</b> drop to the 4 plugs</span></div>
+</header>
+
+<section>
+  <h2>Underside map</h2>
+  <p>Seen from below with the board flipped over, the way it sits on your bench: <b>the left edge is on the right</b>, front edge at the bottom.</p>
+  <div class="mapbox">%%SVG%%</div>
+  <div class="legend">
+    <span><i style="background:var(--trunk)"></i>main routes (wires bundled)</span>
+    <span><i style="background:transparent;border:2px dashed var(--trunk);height:6px"></i>branch to a part</span>
+    <span><i style="background:var(--tie)"></i>tie mount (%%NTRUNK%%)</span>
+    <span><i style="background:var(--hub)"></i>hub = printed Wago tray (%%NHUB%%)</span>
+    <span><i style="background:var(--obs)"></i>parts under the board</span>
+  </div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Every wire follows the red routes.</b> Branches leave a part, join the nearest route, and the routes meet at the hub station in the middle.</li>
+    <li><b>Shared wires are joined at hubs.</b> Parts that share a supply (all the coils' +24 V, all the switch grounds, the sensors' 3.3 V and ground) each run one wire to a Wago at a hub. One feed wire per hub goes to the plug.</li>
+    <li><b>Everything else goes straight to its plug pin:</b> each coil's return, each switch and sensor signal.</li>
+    <li><b>All wires leave the board at the DROP point</b> and hang down to the 4 green plugs on the floor. The lengths include about 6" of slack there so you can lift the playfield and reach the plugs.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Build order</h2>
+  <ol class="steps">
+    <li><b>Tie mounts:</b> %%NTIES%% of your 3/4" square sticky mounts (%%NTRUNK%% on the routes + 2 for the pop A/B coil Wagos + 2 on the trough branch; the 9 first-plan hub spots are not used, hubs are printed trays). Wipe the spot clean, stick it on at its blue square on the map (spacing by eye), then drive a <b>#4 × 1/2" pan head through its centre hole</b>. Coil kicks shake the board and the glue alone lets go over time.</li>
+    <li><b>Hubs:</b> zip-tie the empty Wagos onto the 9 hub mounts and put a tape label on each (A, G, P, N, V, K, pops, lanes, trough). The hub table below says which Wagos go where.</li>
+    <li><b>Then one mechanism at a time</b>, as you mount it: cut its wires from its group in the cut list, label both ends with tape, solder them at the part (bench, board upside down), lay them along the route through the zip ties (loose, don't cinch yet), and land the other end at its hub or let it hang at the drop.</li>
+    <li><b>Plug ends</b> go into the green plug's screw terminals when the playfield goes in. Trim the extra off there.</li>
+    <li><b>Lights</b> (the LED chain) come later. Hubs V and K already have a spare port for them.</li>
+  </ol>
+  <p class="note">Every coil gets a 1N5408 diode across its two lugs, stripe on the lug with the red (+24 V) wire.</p>
+</section>
+
+<section>
+  <h2>Cut list</h2>
+  <p>Tick a wire once it's cut and labelled (ticks stay on this device). Lengths are in inches and already include about 10% + 4" for routing and trimming. If you run out of a colour, use any colour and rely on the labels. Every coil wire except the flippers' can be 18 AWG if you have it.</p>
+  <ul class="tot">%%TOT%%</ul>
+  <div class="tbl"><table>
+    <thead><tr><th scope="col"><span class="visually-hidden">Done</span></th><th scope="col">Label</th><th scope="col">From &rarr; to</th><th scope="col">Wire</th><th scope="col" style="text-align:right">Cut</th></tr></thead>
+    %%ROWS%%
+  </table></div>
+</section>
+
+<section>
+  <h2>Hubs</h2>
+  <div class="tbl"><table>
+    <thead><tr><th scope="col">Hub</th><th scope="col">Carries</th><th scope="col">Wagos</th><th scope="col">What goes in</th></tr></thead>
+    <tbody>%%HUBROWS%%</tbody>
+  </table></div>
+  <p>Wago count: six 5-way, five 4-way, three 3-way.</p>
+</section>
+
+<section>
+  <h2>Plug pins</h2>
+  <p>Plugs on the floor bracket, left to right: S1, S2, C, L. Pin 1 is the end nearest the left side wall.</p>
+  <div class="tbl"><table><tbody>%%PLUGROWS%%</tbody></table></div>
+</section>
+</div>
+<style>.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
+<script>
+(function () {
+  var K = "harness-cut-v1", s = {};
+  try { s = JSON.parse(localStorage.getItem(K) || "{}"); } catch (e) { s = {}; }
+  document.querySelectorAll("input[type=checkbox]").forEach(function (c) {
+    if (s[c.id]) c.checked = true;
+    c.addEventListener("change", function () { s[c.id] = c.checked; try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {} });
+  });
+})();
+</script>

@@ -1,0 +1,48 @@
+lane I           +x board only   #4 pan head 12 48; #4 pan head 35 48
+lane I           +x w/ plugs     #4 pan head 12 48; #4 pan head 35 48
+lane I           -x board only   #4 pan head 13 48; #4 pan head 33 48
+lane I           -x w/ plugs     #4 pan head 13 48; #4 pan head 33 48
+lane I           +y board only   CLEAR
+lane I           +y w/ plugs     CLEAR
+lane I           -y board only   CLEAR
+lane I           -y w/ plugs     CLEAR
+lane S           +x board only   #4 pan head 37 48
+lane S           +x w/ plugs     #4 pan head 37 48
+lane S           -x board only   #4 pan head 12 48; #4 pan head 35 48
+lane S           -x w/ plugs     #4 pan head 12 48; #4 pan head 35 48
+lane S           +y board only   CLEAR
+lane S           +y w/ plugs     CLEAR
+lane S           -y board only   CLEAR
+lane S           -y w/ plugs     pop_contact_top#B 369; pop_contact_base#B 454
+lane U           +x board only   #4 pan head 39 48
+lane U           +x w/ plugs     #4 pan head 39 48
+lane U           -x board only   #4 pan head 37 48
+lane U           -x w/ plugs     #4 pan head 37 48
+lane U           +y board only   CLEAR
+lane U           +y w/ plugs     CLEAR
+lane U           -y board only   CLEAR
+lane U           -y w/ plugs     CLEAR
+shooter          +x board only   cab C right side 4447
+shooter          +x w/ plugs     cab C right side 5043
+shooter          -x board only   #4 pan head 59 3
+shooter          -x w/ plugs     coil hw_release_sol 15 1968; #4 pan head 59 24
+shooter          +y board only   cab F rail right 2858
+shooter          +y w/ plugs     cab F rail right 346; cab F rail right 3652; cab F rail right 3652
+shooter          -y board only   cab D front 1439
+shooter          -y w/ plugs     corner_front#front R 82; cab D front 5074
+trough 2 (cup)   +x board only   ball_release_bracket 17; coil hw_release_sol 15 2929
+trough 2 (cup)   +x w/ plugs     ball_release_bracket 19; coil hw_release_sol 15 2929
+trough 2 (cup)   -x board only   solenoid_bracket_right 876; coil hw_release_sol 15 615
+trough 2 (cup)   -x w/ plugs     solenoid_bracket_right 1510; coil hw_flip_sol_right_src 1 2262; coil hw_release_sol 15 615; #4 pan head 58 27
+trough 2 (cup)   +y board only   ball_release_bracket 861; coil hw_release_sol 15 790
+trough 2 (cup)   +y w/ plugs     ball_release_bracket 1012; coil hw_release_sol 15 790; #4 pan head 46 2
+trough 2 (cup)   -y board only   coil hw_release_sol 15 904
+trough 2 (cup)   -y w/ plugs     coil hw_release_sol 15 904; cab D front 5074
+trough 3 (cup)   +x board only   solenoid_bracket_right 600; ball_release_bracket 18; coil hw_release_sol 15 832
+trough 3 (cup)   +x w/ plugs     solenoid_bracket_right 600; ball_release_bracket 504; coil hw_release_sol 15 2790
+trough 3 (cup)   -x board only   solenoid_bracket_right 1854; coil hw_flip_sol_right_src 1 1996; #4 pan head 58 3
+trough 3 (cup)   -x w/ plugs     solenoid_bracket_right 1854; coil hw_flip_sol_right_src 1 3817; #4 pan head 58 3
+trough 3 (cup)   +y board only   solenoid_bracket_right 1349
+trough 3 (cup)   +y w/ plugs     solenoid_bracket_right 1784
+trough 3 (cup)   -y board only   solenoid_bracket_right 754
+trough 3 (cup)   -y w/ plugs     solenoid_bracket_right 754; cab D front 5038

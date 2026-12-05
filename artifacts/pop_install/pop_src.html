@@ -1,0 +1,203 @@
+<title>Pop Bumper Install</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: step card on top, 3D viewer, then hardware + wire cards */
+:root{
+  --bg:#eceff1; --panel:#ffffff; --fg:#1a1f24; --muted:#59636d; --line:#d2d8dd;
+  --accent:#a3192e; --gold:#b98a0c; --scene:#e3e7ea;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c;
+  --accent:#ef5468; --gold:#f0c23a; --scene:#1a1f24; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c;
+  --accent:#ef5468; --gold:#f0c23a; --scene:#1a1f24; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;display:grid;gap:16px}
+header h1{font-family:var(--display);font-weight:700;font-size:2.1rem;letter-spacing:.01em;margin:0;line-height:1.05}
+header p{margin:.3rem 0 0;color:var(--muted);max-width:65ch}
+.steps{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:.6rem}
+.stepnum{font:500 .8rem var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.steptitle{font-family:var(--display);font-size:1.5rem;font-weight:700;margin:0;line-height:1.1}
+.steptext{margin:0;font-size:1.08rem;line-height:1.45;max-width:68ch;min-height:5.5em}
+.steptext b{color:var(--accent)}
+.stepnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nav{font:600 1rem var(--body);border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;padding:.6rem 1.3rem;cursor:pointer}
+.nav.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.dots button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 .72rem var(--mono);cursor:pointer;padding:0}
+.dots button[aria-current="step"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.viewer{position:relative;height:min(62vh,600px);min-height:340px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--scene)}
+.viewer canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;left:10px;bottom:8px;font:500 .72rem var(--mono);color:var(--muted)}
+.side{position:absolute;right:10px;top:8px;font:600 .75rem var(--mono);color:var(--accent);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:2px 6px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:600 1rem var(--body);color:var(--muted)}
+.lbl{position:absolute;transform:translate(-50%,-100%);pointer-events:none;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:2px 7px;font:700 .85rem var(--body);white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.card h2{font-family:var(--display);font-weight:600;font-size:1.3rem;margin:0 0 .5rem;letter-spacing:.02em;text-transform:uppercase}
+ul{margin:0;padding-left:1.2rem;display:grid;gap:.3rem}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+th{font:600 .8rem var(--display);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.l{font-family:var(--mono);white-space:nowrap}
+code{font:500 .85rem var(--mono)}
+</style>
+<div class="wrap">
+  <header>
+    <h1>Pop bumpers on the playfield</h1>
+    <p>All 3 pops, one step at a time, on your real playfield. Each step is done to all 3 before moving on. Drag to orbit, scroll or pinch to zoom.</p>
+  </header>
+  <section class="steps" aria-live="polite">
+    <div class="stepnum" id="num"></div>
+    <h2 class="steptitle" id="title"></h2>
+    <p class="steptext" id="text"></p>
+    <div class="stepnav">
+      <button class="nav" id="prev">Back</button>
+      <button class="nav primary" id="next">Next</button>
+      <button class="nav" id="fire" hidden>Fire</button>
+      <div class="dots" id="dots" aria-label="Jump to step"></div>
+    </div>
+  </section>
+  <div class="viewer" id="viewer"><div class="loading" id="loading">Loading parts…</div><div class="side" id="sideTag"></div><div class="hint">drag to orbit · scroll / pinch to zoom</div></div>
+  <div class="cols">
+    <section class="card"><h2>Per pop (×3)</h2><ul>
+      <li>Printed: <code>pop_collar</code>, <code>pop_skirt</code> (cardinal), <code>pop_ring</code> (gold), <code>pop_body</code> (white), <code>pop_yoke</code>, <code>pop_bracket</code>, <code>pop_contact_top</code> + <code>pop_contact_base</code></li>
+      <li>1 coil + 1 1N5408 diode + 2 three-way Wagos</li>
+      <li>2 × M3×60 countersunk (rods), 2 plain M3 nuts + CA, 4 M3 nylon lock nuts</li>
+      <li>2 M3 inserts (body) + 2 × M3×25 + 2 M3 washers</li>
+      <li>2 × M4×8 (coil to bracket), 4 × #6×½" pan head (bracket 2, contact plates 2)</li>
+      <li>1 × M3×16 + nylon lock nut (yoke to plunger)</li>
+      <li>Switch: 1 × silver M3 flat-head cut to 20 mm (same as the original M3×20), 1 × M6 flat washer, 1 ring terminal (blue), 3-4" stranded pigtail (brown)</li>
+    </ul></section>
+    <section class="card"><h2>Pop wires (cut lengths, updated for the hub trays)</h2><div class="tbl"><table>
+      <thead><tr><th>Wire</th><th>Pop</th><th>To</th><th style="text-align:right">Cut</th></tr></thead>
+      <tbody>
+      <tr><td class="l">PA+ red 16 AWG</td><td>A</td><td>pops tray, A side</td><td class="n">20"</td></tr>
+      <tr><td class="l">PB+ red 16 AWG</td><td>B</td><td>pops tray, A side</td><td class="n">16"</td></tr>
+      <tr><td class="l">PC+ red 16 AWG</td><td>C</td><td>pops tray, A side</td><td class="n">14"</td></tr>
+      <tr><td class="l">PA- black 16 AWG</td><td>A</td><td>plug C pin 6</td><td class="n">33"</td></tr>
+      <tr><td class="l">PB- black 16 AWG</td><td>B</td><td>plug C pin 7</td><td class="n">31"</td></tr>
+      <tr><td class="l">PC- black 16 AWG</td><td>C</td><td>plug C pin 8</td><td class="n">30"</td></tr>
+      <tr><td class="l">swPA Cat6 blue</td><td>A</td><td>plug S1 pin 4</td><td class="n">41"</td></tr>
+      <tr><td class="l">swPB Cat6 blue</td><td>B</td><td>plug S1 pin 5</td><td class="n">37"</td></tr>
+      <tr><td class="l">swPC Cat6 blue</td><td>C</td><td>plug S1 pin 6</td><td class="n">35"</td></tr>
+      <tr><td class="l">swPA gnd Cat6 brown</td><td>A</td><td>pops tray, G side</td><td class="n">20"</td></tr>
+      <tr><td class="l">swPB gnd Cat6 brown</td><td>B</td><td>pops tray, G side</td><td class="n">16"</td></tr>
+      <tr><td class="l">swPC gnd Cat6 brown</td><td>C</td><td>pops tray, G side</td><td class="n">14"</td></tr>
+      <tr><td class="l">A&gt;pops red 16 AWG</td><td>hub</td><td>hub A → pops tray, A side</td><td class="n">24"</td></tr>
+      <tr><td class="l">A feed red 16 AWG</td><td>hub</td><td>hub A → plug C pin 1</td><td class="n">28"</td></tr>
+      <tr><td class="l">G&gt;pops Cat6 brown</td><td>hub</td><td>hub G → pops tray, G side</td><td class="n">26"</td></tr>
+      <tr><td class="l">G feed Cat6 brown</td><td>hub</td><td>hub G → plug S1 pin 1</td><td class="n">39"</td></tr>
+      </tbody></table></div></section>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const STL = __STL_JSON__, CTR = __CTR__;
+const $ = id => document.getElementById(id);
+const C = {wood:0xc9a978, hole:0x2b2b2b, red:0xa3192e, gold:0xd4a017, white:0xf3f1ea, steel:0xb9c0c7, dark:0x2a2d31, blue:0x4f86c6, green:0x3f9a5c, copper:0xb87333};
+const PARTS = {pf:C.wood, holes:C.hole, pop_collar:C.dark, pop_skirt:C.red, pop_ring:C.gold, rods:C.steel, pop_body:C.white, bodyscrews:C.steel,
+  pop_bracket:C.dark, sol:C.copper, pop_yoke:C.dark, rodnuts:C.steel, pop_contact_top:C.blue, pop_contact_base:C.green, swscrew:C.steel};
+const STEPS = [
+ {title:'What you are building', view:'top', show:['pop_collar','pop_skirt','pop_ring','rods','pop_body'], hi:[], labels:true,
+  t:'Three pop bumpers: A (left), B (right) and C (lower). Each one is a stack on top of the board and a coil, linkage and switch underneath. Board top side up to start.'},
+ {title:'Bench prep (all 3)', view:'top', show:['pop_skirt','pop_ring','rods','pop_body'], hi:['pop_skirt','pop_ring','rods','pop_body'], bench:true,
+  t:'Before anything goes on the board. <b>Skirt:</b> thread an M3×20 into the boss underneath once to cut the thread, then take it out. <b>Ring:</b> push 2 M3×60 countersunk screws (the rods) down through it, heads in the countersinks, and spin a plain M3 nut up each one tight under the ring with a drop of CA. <b>Body:</b> melt 2 M3 inserts into the holes in its base.'},
+ {title:'Collars', view:'top', show:['pop_collar'], hi:['pop_collar'], drop:['pop_collar'],
+  t:'Lay a <b>collar</b> (thin dark ring) flat on each pop\'s light hole, centred on it.'},
+ {title:'Skirts', view:'top', show:['pop_skirt'], hi:['pop_skirt'], drop:['pop_skirt'],
+  t:'Lay each <b>skirt</b> on its collar with the boss underneath going down the 7/16" hole beside the light hole. The skirt should rock a little and drop back flat.'},
+ {title:'Rings and rods', view:'top', show:['pop_ring','rods'], hi:['pop_ring','rods'], drop:['pop_ring','rods'],
+  t:'Set each <b>ring</b> on its skirt with the 2 rods going down through the skirt\'s side holes and the two 3/16" holes in the board. They dangle underneath for now.'},
+ {title:'Bodies, then tape', view:'top', show:['pop_body'], hi:['pop_body'], drop:['pop_body'],
+  t:'Lower each <b>body</b>\'s post down through the ring, skirt and collar into the light hole. Then run a strip of painter\'s tape over each pop and onto the wood so nothing falls out when you flip the board.'},
+ {title:'Flip the board, screw the bodies', view:'under', flip:true, show:['bodyscrews'], hi:['bodyscrews'],
+  t:'Flip the board over (left edge ends up on your right). Drive <b>2 M3×25 with a washer</b> up into each body\'s inserts, snug. Now the stacks are held and the tape can come off later.'},
+ {title:'Coils on their brackets', view:'under', flip:true, show:['pop_bracket','sol'], hi:['pop_bracket','sol'],
+  t:'Bolt each <b>coil</b> to a <b>pop_bracket</b> with 2 M4×8, plunger end toward the board. Screw each bracket on with 2 #6×½" pan heads into the pilots that are already drilled. The plunger should sit right under the light hole.'},
+ {title:'Yokes', view:'under', flip:true, show:['pop_yoke','rodnuts'], hi:['pop_yoke','rodnuts'],
+  t:'Pin each <b>yoke</b> into its plunger\'s slot with an M3×16 and lock nut. Put the 2 rods through the yoke\'s ends and clamp each rod with an <b>M3 nylon lock nut above and one below</b> the yoke. Set them so the ring rests <b>13/16"</b> above the playfield (check from the top).'},
+ {title:'Switch plates', view:'under', flip:true, show:['pop_contact_base','pop_contact_top'], hi:['pop_contact_base','pop_contact_top'],
+  t:'Both plates are black: the <b>thin plate</b> (<code>pop_contact_top</code>, small centre hole) goes <b>against the board</b>, the <b>thick plate</b> (<code>pop_contact_base</code>, bigger centre hole, recessed screw holes) outside. <b>Only ONE washer, wired to the blue</b> (changed: with two washers the screw hit the lower one first and stopped, so the switch only worked now and then). Solder a ring terminal on the <b>blue</b>, put an M6 washer in one plate&#39;s pocket with the ring on top (tongue in the channel to the notch). The washer sits a little <b>proud</b> of the plate face so the ring is always clamped against it (plates printed before had a deeper pocket: if the ring doesn&#39;t touch the washer, add a 2nd M6 washer under it). The other plate stays empty, as a spacer. Stack them (thin against the board) under the 7/16" hole and screw them on with 2 #6×½" pan heads.'},
+ {title:'Contact screws', view:'under', flip:true, show:['swscrew'], hi:['swscrew'],
+  t:'The <b>screw is the ground</b>. Cut a spare silver M3×60 flat-head (a pop rod screw; NOT a black socket head: the black oxide doesn&#39;t conduct reliably) to <b>20 mm</b> (the same length as the original M3×20 contact screw), and deburr the cut end. <b>Solder</b> a 3-4" <b>stranded</b> pigtail (solid Cat6 cracks from flexing) straight onto the screw just above the head: no nut, washer or ring terminal on the screw (a lock-nut stack there made pop A chatter and rest closed). Solder the other end to the pop&#39;s <b>brown</b> with heat shrink; glue or tie that joint down and leave the pigtail a loose loop. Thread the screw up through the washer into the skirt boss (hold the skirt on its collar) until the head is a <b>nickel-thick gap</b> below the thick plate (about 8 mm of thread in the boss). Centre the plates later, at playing slope: screw hanging in the middle of the washer, touching nothing.'},
+ {title:'Coil wires', view:'under', flip:true, show:[], hi:['sol'],
+  t:'At each coil, same as the flippers: <b>2 three-way Wagos</b> with the diode across them. Striped side Wago: coil lead + diode stripe + <b>red</b> (PA+/PB+/PC+). Other Wago: coil lead + diode + <b>black</b> (PA-/PB-/PC-). Zip-tie each pair flat onto a mount, never dangling: pop A on a <b>new mount NA</b> (20 5/8" up, 3 1/8" in), pop B on a <b>new mount NB</b> (21" up, 6 1/2" in), pop C on <b>mount 24</b>. Route along the upper cross to the spine and down to the drop (harness map).'},
+ {title:'Hubs for the pops', view:'under', flip:true, show:[], hi:[],
+  t:'The hubs are now printed Wago trays. Do the wiring from the <b>Hubs + Pop Wiring</b> guide (claude.ai/artifact/5ge5op77pH4NCM44Qh7LaY): part 1 places all 7 trays and their feeds, part 2 is these pop wires step by step. Pops tray = A side (A>pops + PA+ PB+ PC+) and G side (G>pops + 3 browns). Black coil returns go to C 6/7/8, blue switch wires to S1 4/5/6.'},
+ {title:'Test', view:'side', flip:false, show:[], hi:['pop_ring','rods','pop_yoke'], fire:true,
+  t:'Board back in the cabinet, plugs in, USB unplugged. Hold START while switching on (test mode). Tap each skirt on every side: the switch should register (watch the console). Then fire each pop (k 4, k 5, k 6): the ring slams down about ½". Press Fire to see it.'}
+];
+const view=$('viewer'), renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); view.prepend(renderer.domElement);
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(35,1,1,5000);
+const controls=new THREE.OrbitControls(camera,renderer.domElement); controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x80868d,.8)); const sun=new THREE.DirectionalLight(0xffffff,.55); sun.position.set(200,400,300); scene.add(sun);
+const sun2=new THREE.DirectionalLight(0xffffff,.35); sun2.position.set(-200,-300,-200); scene.add(sun2);
+const flipG=new THREE.Group(); scene.add(flipG);
+const root=new THREE.Group(); root.rotation.x=-Math.PI/2; root.position.set(-CTR[0],0,CTR[1]); flipG.add(root);
+function parseSTL(b64){const bin=atob(b64),buf=new ArrayBuffer(bin.length),u8=new Uint8Array(buf);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const dv=new DataView(buf),n=dv.getUint32(80,true),pos=new Float32Array(n*9);let o=84;
+  for(let i=0;i<n;i++){o+=12;for(let k=0;k<9;k++){pos[i*9+k]=dv.getFloat32(o,true);o+=4;}o+=2;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();return g;}
+const meshes={};
+for(const [n,c] of Object.entries(PARTS)){const g=parseSTL(STL[n]);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:c===C.steel?.6:.05,emissive:0xff3344,emissiveIntensity:0,side:THREE.DoubleSide}));
+  m.userData.home=new THREE.Vector3();meshes[n]=m;root.add(m);}
+// pop letter labels
+const POPS=[['A',[79,582]],['B',[164,592]],['C',[122,512]]], lbls=[];
+POPS.forEach(([t,p])=>{const d=document.createElement('div');d.className='lbl';d.textContent='Pop '+t;view.appendChild(d);lbls.push([d,p]);});
+const VIEWS={top:{p:[40,330,300],t:[0,0,0]}, under:{p:[40,330,300],t:[0,-20,0]}, side:{p:[300,120,260],t:[0,20,0]}};
+let step=0, fireT=-1, tween=null, flipCur=0, flipTarget=0, dropT=1;
+function setCam(v){const V=VIEWS[v],p=new THREE.Vector3(...V.p),t=new THREE.Vector3(...V.t);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){camera.position.copy(p);controls.target.copy(t);return;}
+  tween={t0:performance.now(),p0:camera.position.clone(),q0:controls.target.clone(),p1:p,q1:t};}
+const dots=$('dots'); STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=s.title;b.onclick=()=>{step=i;show();};dots.appendChild(b);});
+function show(){
+  const s=STEPS[step]; const seen=new Set(['pf','holes']);
+  if(step===0) s.show.forEach(n=>seen.add(n)); else STEPS.slice(1,step+1).forEach(x=>(x.show||[]).forEach(n=>seen.add(n)));
+  if(s.bench){seen.clear();['pf','holes'].concat(s.show).forEach(n=>seen.add(n));}
+  for(const [n,m] of Object.entries(meshes)){m.visible=seen.has(n);m.material.emissiveIntensity=(s.hi||[]).includes(n)?.35:0;m.position.set(0,0,0);}
+  if(s.bench){meshes.pop_skirt.position.z=10;meshes.pop_ring.position.z=40;meshes.rods.position.z=40;meshes.pop_body.position.z=75;}
+  $('num').textContent='Step '+(step+1)+' of '+STEPS.length; $('title').textContent=s.title; $('text').innerHTML=s.t;
+  $('prev').disabled=step===0; $('next').disabled=step===STEPS.length-1; $('fire').hidden=!s.fire;
+  [...dots.children].forEach((b,i)=>b.toggleAttribute('aria-current',i===step)||b.setAttribute('aria-current',i===step?'step':'false'));
+  [...dots.children].forEach((b,i)=>{if(i===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  flipTarget=s.flip?Math.PI:0; $('sideTag').textContent=s.flip?'UNDERSIDE (board flipped, left edge on your right)':'TOP OF THE PLAYFIELD';
+  lbls.forEach(([d])=>d.hidden=!s.labels);
+  dropT=s.drop?0:1; setCam(s.view); fireT=-1;
+}
+$('prev').onclick=()=>{if(step>0){step--;show();}}; $('next').onclick=()=>{if(step<STEPS.length-1){step++;show();}};
+$('fire').onclick=()=>{fireT=0;};
+function applyTheme(){scene.background=new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene').trim());}
+applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(view); resize();
+camera.position.set(...VIEWS.top.p); show(); $('loading').hidden=true;
+let last=performance.now();
+(function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(tween){const k=Math.min(1,(now-tween.t0)/700),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.q0,tween.q1,e);if(k>=1)tween=null;}
+  if(Math.abs(flipCur-flipTarget)>1e-3){const sp=matchMedia('(prefers-reduced-motion: reduce)').matches?10:2.6;flipCur+=Math.sign(flipTarget-flipCur)*Math.min(Math.abs(flipTarget-flipCur),sp*dt);
+    flipG.rotation.z=flipCur; flipG.position.y=Math.sin(flipCur)*60;}
+  const s=STEPS[step];
+  if(s.drop&&dropT<1){dropT=Math.min(1,dropT+dt*1.4);const z=60*(1-Math.min(1,dropT*1.3));s.drop.forEach(n=>meshes[n].position.z=z);}
+  if(fireT>=0){fireT+=dt;const k=fireT<.06?fireT/.06:fireT<.3?1:Math.max(0,1-(fireT-.3)/.25);
+    ['pop_ring','rods','pop_yoke','rodnuts'].forEach(n=>meshes[n].position.z=-12*k); if(fireT>.9)fireT=0;}
+  controls.update();renderer.render(scene,camera);
+  const W=view.clientWidth,H=view.clientHeight;
+  lbls.forEach(([d,p])=>{if(d.hidden)return;const v=root.localToWorld(new THREE.Vector3(p[0],p[1],45)).project(camera);d.style.left=((v.x+1)/2*W)+'px';d.style.top=((1-v.y)/2*H)+'px';});
+  requestAnimationFrame(frame);})(last);
+})();
+</script>

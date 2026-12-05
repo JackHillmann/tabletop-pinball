@@ -1,0 +1,182 @@
+<div class="wrap">
+  <h1>Ball release <span>build + bench test</span></h1>
+  <p class="sub">The real printed parts from the CAD, put together. Drag to turn, pinch or scroll to zoom.</p>
+  <div class="views" role="group" aria-label="Steps" id="steps"></div>
+  <div class="stage" id="stage"><div class="load" id="load">loading the parts…</div><button class="fire" id="fire" aria-pressed="false">Show it fired</button><div class="hint">drag · zoom</div></div>
+  <div class="notes" id="notes"></div>
+  <div class="nav"><button id="prev">← Back</button><button id="next">Next →</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>const STLS={/*STLS*/};</script>
+<script>
+(function(){
+const stage=document.getElementById('stage');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(36,1,1,4000);
+const controls=THREE.OrbitControls?new THREE.OrbitControls(camera,renderer.domElement):{target:new THREE.Vector3(),update(){}};
+if(controls.enableDamping!==undefined)controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x887766,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(120,220,160);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.45);fill.position.set(-150,-200,-80);scene.add(fill);
+
+// Release frame (cad/small_parts.py, rel_local): x = downstream (toward the plunger), y = away from the rail, z up,
+// pocket centre at the origin, playfield top z = 0.  three: (x, z, -y)
+const V=(x,y,z)=>new THREE.Vector3(x,z,-y);
+function mat(c,o){const m=new THREE.MeshStandardMaterial({color:c,roughness:.6});if(o!==undefined){m.transparent=true;m.opacity=o;m.depthWrite=false}return m}
+const steel=()=>new THREE.MeshStandardMaterial({color:0xb9bec5,metalness:.8,roughness:.3});
+
+// numbers from cad/small_parts.py (printed by the export script)
+const UNDER=-18.26, BALL_Z=5.17, KEY=[0,8.6], SLOPE=40*Math.PI/180;
+const HOLES=[[-9.0,18.1,-61.3],[4.8,18.1,-38.7]];
+const SCREWS=[[-12.9,31.1],[12.9,31.1]];
+
+function stl(b64){
+  const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const dv=new DataView(u8.buffer),n=dv.getUint32(80,true),pos=new Float32Array(n*9);
+  for(let i=0;i<n;i++){const o=84+i*50+12;for(let k=0;k<3;k++){const x=dv.getFloat32(o+k*12,true),y=dv.getFloat32(o+k*12+4,true),z=dv.getFloat32(o+k*12+8,true);pos.set([x,z,-y],i*9+k*3)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();return g}
+const M={};
+const COL={cap:0xc99a1c,cap_f:0xc99a1c,bracket:0x55504f,sol:0x7b8088,sol_f:0x7b8088,acorn:0xd9dde3,acorn_f:0xd9dde3};
+try{for(const k in STLS){const metal=k.startsWith('sol')||k.startsWith('acorn');
+  const m=new THREE.Mesh(stl(STLS[k]),new THREE.MeshStandardMaterial({color:COL[k],roughness:metal?.35:.6,metalness:metal?.6:0,transparent:true,opacity:1}));scene.add(m);M[k]=m}
+  document.getElementById('load').hidden=true}
+catch(e){document.getElementById('load').textContent='Could not load the parts.'}
+
+// scrap board: 5/8" pocket + 1/8" keyway
+const sh=new THREE.Shape();sh.moveTo(-90,-70);sh.lineTo(90,-70);sh.lineTo(90,80);sh.lineTo(-90,80);sh.lineTo(-90,-70);
+const hp=new THREE.Path();hp.absarc(0,0,15.875/2,0,Math.PI*2,true);sh.holes.push(hp);
+const g2=new THREE.Path();g2.absarc(KEY[0],KEY[1],3.175/2,0,Math.PI*2,true);sh.holes.push(g2);
+const wg=new THREE.ExtrudeGeometry(sh,{depth:18.26,bevelEnabled:false,curveSegments:48});wg.rotateX(-Math.PI/2);
+const woodMat=mat(0xd2a76a,.3);const wood=new THREE.Mesh(wg,woodMat);wood.position.y=UNDER;scene.add(wood);
+const we=new THREE.LineSegments(new THREE.EdgesGeometry(wg,30),new THREE.LineBasicMaterial({color:0x8a6a3a}));we.position.y=UNDER;scene.add(we);
+// pencil marks for the drilling step (on top of the board)
+const marks=new THREE.Group();scene.add(marks);
+function dot(x,y,r,c){const d=new THREE.Mesh(new THREE.CircleGeometry(r,32),new THREE.MeshBasicMaterial({color:c}));d.rotation.x=-Math.PI/2;d.position.copy(V(x,y,0.15));marks.add(d)}
+dot(0,0,1.2,0x1d1a1a);dot(KEY[0],KEY[1],1.2,0xa3192e);
+const ln=new THREE.Mesh(new THREE.PlaneGeometry(0.6,30),new THREE.MeshBasicMaterial({color:0x1d1a1a}));ln.rotation.x=-Math.PI/2;ln.position.copy(V(0,5,0.12));marks.add(ln);
+// blocks: 4" under both ends
+const blocks=new THREE.Group();scene.add(blocks);
+function box(x0,x1,y0,y1,z0,z1,m){const b=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,z1-z0,y1-y0),m);b.position.copy(V((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));return b}
+for(const [x0,x1] of [[-90,-65],[65,90]])blocks.add(box(x0,x1,-70,80,UNDER-101.6,UNDER,mat(0xb08a5a)));
+// screw heads
+const m4=new THREE.Group();scene.add(m4);
+for(const h of HOLES){const c=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,3,20),mat(0x2b2b2b));c.rotation.x=Math.PI/2;c.position.copy(V(h[0],h[1]+1.5,h[2]));m4.add(c)}
+const sixes=new THREE.Group();scene.add(sixes);
+for(const [x,y] of SCREWS){const h=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.6,2,20),steel());h.position.copy(V(x,y,UNDER-4-1));sixes.add(h)}
+// ball + kick arrow (downstream = +x)
+const ball=new THREE.Mesh(new THREE.SphereGeometry(9.525,48,32),new THREE.MeshStandardMaterial({color:0xd8dce2,metalness:.55,roughness:.22}));scene.add(ball);
+const arr=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),V(14,-30,0.5),30,0xa3192e,8,5);scene.add(arr);
+
+let fired=false;
+function place(){
+  for(const k of ['cap','sol','acorn'])if(M[k]){M[k].visible=M[k].userData.on&&!fired;if(M[k+'_f'])M[k+'_f'].visible=M[k].userData.on&&fired}
+  const s=fired?14:0;
+  ball.position.copy(V(Math.sin(SLOPE)*s,0,BALL_Z+Math.cos(SLOPE)*s));
+}
+
+const L=[
+ {t:'Cap (nut inside)',p:[-8,0,-14],v:[0],key:1},
+ {t:'Bracket',p:[0,30,-19],v:[0,3]},
+ {t:'Solenoid',p:[-13,0,-75],v:[0,3]},
+ {t:'Sloped top: high side away from the plunger',p:[-6,0,-4],v:[1],key:1},
+ {t:'Key rib',p:[0,8.8,-15],v:[1],key:1},
+ {t:'Pocket centre',p:[0,0,0],v:[2],key:1},
+ {t:'1/8" keyway: 11/32" from the centre, drill FIRST',p:[0,8.6,0],v:[2],key:1},
+ {t:'Kick goes this way',p:[44,-30,2],v:[0,2,7]},
+ {t:'Flat side of the coil against the wall',p:[-12,13,-58],v:[3],key:1},
+ {t:'2 × M4×8 from the outside',p:[4.8,20,-38.7],v:[3],key:1},
+ {t:'Rod end up',p:[0,0,-28],v:[3]},
+ {t:'Key rib on the bracket-wall side',p:[0,8.8,-22],v:[4],key:1},
+ {t:'Rib up into the keyway',p:[0,8.6,-17],v:[5],key:1},
+ {t:'2 × #6 × ½" pan',p:[12.9,31.1,UNDER-6],v:[5]},
+ {t:'4" blocks',p:[-78,0,-70],v:[5]},
+ {t:'Push the bottom of the plunger up',p:[0,0,-92],v:[6],key:1},
+ {t:'Ball goes up AND toward the plunger',p:[12,0,22],v:[6,7],key:1},
+];
+for(const l of L){l.el=document.createElement('div');l.el.className='lbl'+(l.key?' key':'');l.el.textContent=l.t;stage.appendChild(l.el);l.v3=V(...l.p)}
+
+const WIRE='https://claude.ai/artifact/YQu8Z4ug6e2m4hgFKE6Ndn';
+const ALL=['cap','bracket','sol','acorn'];
+const STEPS=[
+ {b:'0 · What it is',pos:[140,-150,60],tgt:[0,10,-30],wood:.3,on:ALL,m4:1,sixes:1,ball:1,parts:[],
+  h:'The coil pops the ball toward the plunger',
+  n:['The front ball in the trough sits in a 5/8" pocket. A coil stands under it, rod end up.','The gold cap is screwed onto that rod end. Its top is sloped, so when the coil fires it pushes the ball up and toward the plunger.','A key rib in a small slot stops the cap turning, so the slope always faces the right way. Press <b>Show it fired</b>.']},
+ {b:'1 · Print',pos:[60,-60,10],tgt:[0,0,-14],wood:0,on:['cap','acorn'],parts:['ball_release_cap.stl','the coil’s acorn nut'],
+  h:'Print the cap with the nut inside',
+  n:['PETG, flat bottom on the bed (as exported), no supports, brim on. <b>Print it in its final colour:</b> the nut stays in for good.','<b>Pause at 12.3 mm.</b> Take the acorn nut off the release coil and drop it in, flat hex side down. It must drop in freely. Resume.','Check first: this coil’s acorn nut should match the saucer’s (7.7 across the flats, 9.9 tall). If it doesn’t, stop and find out why.']},
+ {b:'2 · Drill',pos:[0,-5,170],tgt:[0,5,0],wood:.6,on:[],marks:1,parts:['scrap 3/4" ply','1/8" bit','5/8" Forstner'],
+  h:'Drill the scrap: small hole first',
+  n:['Mark the pocket centre. Draw a line through it at a right angle to the way the ball should go.','On that line, mark a point <b>11/32"</b> from the centre. Drill <b>1/8"</b> straight through there <b>first</b>.','Then the <b>5/8"</b> Forstner on the centre mark. The two holes overlap: the small one makes a notch in the edge of the big one.','Stand with the notch on the far side of the pocket: the ball will kick to your right.']},
+ {b:'3 · Coil → bracket',pos:[-120,-110,-60],tgt:[0,10,-45],wood:0,on:['bracket','sol'],m4:1,parts:['ball_release_bracket.stl','release coil','2 × M4×8'],
+  h:'Bolt the coil to the bracket',
+  n:['Flat mounting side of the coil against the bracket wall.','Rod end (where the acorn nut was) up, toward the flange.','2 × M4×8 through the wall from the outside. The holes only line up one way.']},
+ {b:'4 · Cap',pos:[-130,-10,0],tgt:[0,8,-25],wood:0,on:['bracket','sol','cap','acorn'],m4:1,parts:[],
+  h:'Screw the cap onto the rod',
+  n:['Thread the cap onto the rod end by the nut inside it, until it stops.','Back it off (up to 1 turn) until the key rib points toward the bracket wall.']},
+ {b:'5 · Mount',pos:[25,-210,-70],tgt:[0,10,-40],wood:.35,on:ALL,m4:1,sixes:1,blocks:1,parts:['2 × #6 × ½" pan','3/32" bit','4" blocks'],
+  h:'Mount it under the pocket',
+  n:['From underneath, push the cap up into the pocket with the key rib in the keyway.','Hold the bracket flat on the underside. Mark the 2 flange holes, 3/32" pilots about 3/8" deep, 2 × #6 × ½" pan heads.','Board on blocks at least 4" tall: the coil hangs about 3" under it.']},
+ {b:'6 · Check',pos:[-150,-160,0],tgt:[0,0,-35],wood:.35,on:ALL,m4:1,sixes:1,ball:1,parts:[],
+  h:'Check it by hand (power off)',
+  n:['Ball in the pocket. It sits on the edge of the hole, not on the cap.','Push the bottom of the plunger up into the coil: the cap rises and rolls the ball up the slope, toward the plunger side. Let go: it drops back by itself.','Anything rubs or sticks: stop and find where it rubs.']},
+ {b:'7 · Fire',pos:[150,-160,40],tgt:[10,0,0],wood:.35,on:ALL,m4:1,sixes:1,ball:1,parts:['laptop (one upload)'],
+  h:'Find the right power',
+  n:['Upload <b>firmware/kick_test</b> to the ESP32 once. Wire the coil exactly like the saucer (<a href="'+WIRE+'" target="_blank" rel="noopener">kicker wiring page</a>).','<b>Left button</b> = one kick (15 ms). <b>Right button</b> = 10% more power; the blue LED blinks the power (4 blinks = 40%). It starts at 40%.','Ball in the pocket, tap left. Not out? Right button once, try again. Note the lowest power where it comes out every time, and which way it went.']},
+];
+const stepsEl=document.getElementById('steps'),notes=document.getElementById('notes'),fireBtn=document.getElementById('fire');
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.b;b.setAttribute('aria-pressed','false');b.onclick=()=>go(i);stepsEl.appendChild(b)});
+let cur=0,anim=null;
+function apply(){const S=STEPS[cur];
+  for(const k of ALL)if(M[k])M[k].userData.on=S.on.includes(k);
+  if(M.bracket)M.bracket.visible=M.bracket.userData.on;
+  m4.visible=!!S.m4;sixes.visible=!!S.sixes;blocks.visible=!!S.blocks;marks.visible=!!S.marks;
+  ball.visible=!!S.ball;
+  woodMat.opacity=S.wood;wood.visible=we.visible=S.wood>0;arr.visible=S.wood>0;
+  for(const k of ['cap','cap_f'])if(M[k])M[k].material.opacity=(cur===1?0.5:1);
+  place()}
+function setFired(f){fired=f;fireBtn.setAttribute('aria-pressed',f);fireBtn.textContent=f?'Show it at rest':'Show it fired';place()}
+fireBtn.onclick=()=>setFired(!fired);
+function go(i,instant){cur=i;const S=STEPS[i];
+  document.querySelectorAll('#steps button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  notes.innerHTML=(S.parts.length?'<div class="parts">'+S.parts.map(p=>'<span>'+p+'</span>').join('')+'</div>':'')+'<h2>'+S.h+'</h2><ul>'+S.n.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===STEPS.length-1;
+  setFired(false);apply();
+  const p1=V(...S.pos),t1=V(...S.tgt);
+  if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){camera.position.copy(p1);controls.target.copy(t1);anim=null}
+  else anim={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,s:performance.now()};
+  try{localStorage.setItem('release-test-step',i)}catch(e){}}
+document.getElementById('prev').onclick=()=>go(Math.max(0,cur-1));
+document.getElementById('next').onclick=()=>go(Math.min(STEPS.length-1,cur+1));
+
+function bg(){scene.background=new THREE.Color(css('--scene')||'#e9e5e2')}
+bg();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);
+new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+const tmp=new THREE.Vector3();
+function loop(t){
+  if(anim){let k=Math.min(1,(t-anim.s)/700);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    camera.position.lerpVectors(anim.p0,anim.p1,k);controls.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1)anim=null}
+  camera.lookAt(controls.target);controls.update();renderer.render(scene,camera);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  for(const l of L){
+    if(!l.v.includes(cur)){l.el.hidden=true;continue}
+    tmp.copy(l.v3).project(camera);
+    if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){l.el.hidden=true;continue}
+    l.el.hidden=false;l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px';
+  }
+  requestAnimationFrame(loop);
+}
+let start=0;
+const q=new URLSearchParams(location.search);
+try{const s=+localStorage.getItem('release-test-step');if(s>=0&&s<STEPS.length)start=s}catch(e){}
+if(q.has('step'))start=+q.get('step');
+go(start,true);if(q.has('fired'))setFired(true);requestAnimationFrame(loop);
+})();
+</script>

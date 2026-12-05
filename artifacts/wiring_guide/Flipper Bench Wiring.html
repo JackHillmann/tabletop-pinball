@@ -1,0 +1,335 @@
+<title>Flipper Bench Wiring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one step card over one wiring diagram; setup + code below. Same shop-sheet family as the other Cyclones pages.
+   Wire colours carry meaning (24V, ground, coil, signal, button) and are tuned per theme. */
+:root{
+  --bg:#eceff1; --panel:#ffffff; --fg:#1a1f24; --muted:#59636d; --line:#d2d8dd; --accent:#a3192e; --gold:#b98a0c;
+  --w24:#d63a2f; --wgnd:#2b2f33; --wcoil:#1971c2; --wsig:#2b8a3e; --wbtn:#7048e8; --part:#f7f8f9;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c; --accent:#ef5468; --gold:#f0c23a;
+  --w24:#ff6b5e; --wgnd:#c9ced3; --wcoil:#4dabf7; --wsig:#51cf66; --wbtn:#9775fa; --part:#232a31; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c; --accent:#ef5468; --gold:#f0c23a;
+  --w24:#ff6b5e; --wgnd:#c9ced3; --wcoil:#4dabf7; --wsig:#51cf66; --wbtn:#9775fa; --part:#232a31; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:16px;padding-block:20px 48px;display:grid;gap:16px}
+header h1{font-family:var(--display);font-weight:700;font-size:2.1rem;margin:0;line-height:1.05}
+header p{margin:.3rem 0 0;color:var(--muted);max-width:65ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.card h2{font-family:var(--display);font-weight:600;font-size:1.3rem;margin:0 0 .5rem;letter-spacing:.02em;text-transform:uppercase}
+.steps{display:grid;gap:.5rem}
+.stepnum{font:500 .8rem var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.steptext{margin:0;font-size:1.2rem;line-height:1.4;font-weight:600;max-width:62ch;min-height:4.2em}
+.stepnav{display:flex;gap:8px;flex-wrap:wrap}
+.nav{font:600 1rem var(--body);border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;padding:.6rem 1.4rem;cursor:pointer}
+.nav.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+figure{margin:0}
+.dia{overflow-x:auto}
+.dia svg{display:block;width:100%;min-width:640px;height:auto}
+figcaption{color:var(--muted);font-size:.9rem;margin-top:.5rem}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;color:var(--muted);margin-top:.4rem}
+.legend span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px;background:var(--c)}
+/* svg parts */
+.part{fill:var(--part);stroke:currentColor;stroke-width:1.5}
+.ptext{fill:currentColor;font:600 13px var(--body)}
+.term{fill:currentColor;font:500 10.5px var(--mono)}
+.dot{fill:currentColor}
+.wire{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s,stroke-width .25s}
+.w24{stroke:var(--w24)} .wgnd{stroke:var(--wgnd)} .wcoil{stroke:var(--wcoil)} .wsig{stroke:var(--wsig)} .wbtn{stroke:var(--wbtn)}
+.dim{opacity:.13}
+.hot{stroke-width:5}
+.glow{fill:none;stroke:var(--gold);stroke-width:3;opacity:0}
+.glow.on{opacity:1}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+ol,ul{margin:0;padding-left:1.3rem;display:grid;gap:.4rem}
+code{font:500 .85rem var(--mono)}
+pre{margin:0;max-height:360px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;font:500 .78rem/1.45 var(--mono)}
+.copy{font:600 .9rem var(--body);border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;padding:.35rem .8rem;cursor:pointer;margin-bottom:.6rem}
+.note{color:var(--muted);font-size:.9rem;margin:.6rem 0 0}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Flipper Bench Wiring</h1>
+    <p>Two real flippers on a scrap board, run by the ESP32. One connection per step. The wires for each step light up and everything else fades.</p>
+  </header>
+
+  <section class="card steps" aria-live="polite">
+    <div class="stepnum" id="stepnum">Step</div>
+    <p class="steptext" id="steptext"></p>
+    <div class="stepnav"><button id="prev" class="nav">Back</button><button id="next" class="nav primary">Next</button></div>
+  </section>
+
+  <section class="card">
+    <figure>
+      <div class="dia" id="dia"></div>
+      <figcaption>Wiring for 2 flippers. Thick colored lines are wires. A small hump means two wires cross without touching.</figcaption>
+      <div class="legend">
+        <span style="--c:var(--w24)">+24V (thick, 18 AWG)</span>
+        <span style="--c:var(--wgnd)">Ground</span>
+        <span style="--c:var(--wcoil)">To the solenoid (thick)</span>
+        <span style="--c:var(--wsig)">ESP32 signal (thin, 22 AWG)</span>
+        <span style="--c:var(--wbtn)">Button (thin)</span>
+      </div>
+    </figure>
+  </section>
+
+  <div class="cols">
+    <section class="card">
+      <h2>Software setup (once)</h2>
+      <ol>
+        <li>Install the <b>Arduino IDE</b> (arduino.cc).</li>
+        <li>Boards Manager: search <b>esp32</b>, install <b>esp32 by Espressif</b>.</li>
+        <li>Tools → Board: <b>ESP32 Dev Module</b>. Pick the COM port that appears when you plug in the ESP32.</li>
+        <li>Paste the code from the box below into a new sketch and press <b>Upload</b>.</li>
+        <li>Tools → Serial Monitor at <b>115200</b>. It prints "Left flip" / "Right flip" on each press.</li>
+      </ol>
+      <p class="note">No upload? Hold the ESP32's <b>BOOT</b> button while it says "Connecting…".</p>
+    </section>
+    <section class="card">
+      <h2>Tuning</h2>
+      <ul>
+        <li><b>Kick too weak:</b> raise <code>FIRE_MS</code> from 35 by 5 at a time. Stay at or under 60.</li>
+        <li><b>Bat sags while held:</b> raise <code>HOLD_DUTY</code> from 0.25 to 0.30.</li>
+        <li><b>Coil warm after holding:</b> lower <code>HOLD_DUTY</code> to 0.20.</li>
+        <li>The faint hum while you hold the button is the hold power. It's normal.</li>
+        <li>The 5V buck converter isn't needed yet. USB powers the ESP32 for this test.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>The code: flipper_test.ino</h2>
+    <button class="copy" id="copy">Copy code</button>
+    <pre id="code">// Tabletop pinball: flipper bench test.
+// Two flipper buttons fire two 12V solenoids running on 24V through D4184 MOSFET modules.
+//
+// How a flipper is driven:
+//   1. Button pressed -&gt; coil gets full power for FIRE_MS (the hard &quot;kick&quot;).
+//   2. Button still held -&gt; coil drops to HOLD_DUTY (PWM), enough to keep the bat up without cooking the coil.
+//   3. Button released -&gt; coil off, the solenoid&#x27;s spring returns the bat.
+//   A safety timer drops the coil after MAX_HOLD_MS even if the button stays down.
+//
+// Wiring (see the wiring guide artifact):
+//   Left button  : GPIO 32 &lt;-&gt; GND        Right button : GPIO 33 &lt;-&gt; GND
+//   Left MOSFET  : PWM pin &lt;- GPIO 25     Right MOSFET : PWM pin &lt;- GPIO 26
+//   ESP32 GND, MOSFET module GNDs, buck converter GND and the 24V supply&#x27;s minus are all tied together.
+//
+// Board: &quot;ESP32 Dev Module&quot;. Works with the Arduino-ESP32 core 2.x and 3.x.
+
+const int BTN_PIN[2]  = {32, 33};
+const int COIL_PIN[2] = {25, 26};
+
+const uint32_t FIRE_MS     = 35;     // full-power kick. Raise in 5 ms steps if the flip is weak; don&#x27;t go past ~60.
+const float    HOLD_DUTY   = 0.25;   // 25% of 24V ~ 6V average while held. Lower if the coil gets warm.
+const uint32_t MAX_HOLD_MS = 10000;  // safety: release after 10 s of holding
+const uint32_t PWM_FREQ    = 1000;   // Hz. A faint hum while holding is normal.
+const uint8_t  PWM_BITS    = 10;     // duty range 0..1023
+const uint32_t PWM_MAX     = (1u &lt;&lt; PWM_BITS) - 1;
+const uint32_t RELEASE_DEBOUNCE_MS = 8;
+
+enum State { IDLE, FIRING, HOLDING, LOCKED_OUT };
+State state[2] = {IDLE, IDLE};
+uint32_t since[2] = {0, 0};        // when the current state started
+uint32_t releasedAt[2] = {0, 0};   // when the button was last seen up (for release debounce)
+
+void coilWrite(int i, uint32_t duty) {
+#if ESP_ARDUINO_VERSION_MAJOR &gt;= 3
+  ledcWrite(COIL_PIN[i], duty);
+#else
+  ledcWrite(i, duty);              // core 2.x: channel i is attached to COIL_PIN[i]
+#endif
+}
+
+void setup() {
+  Serial.begin(115200);
+  for (int i = 0; i &lt; 2; i++) {
+    pinMode(BTN_PIN[i], INPUT_PULLUP);
+#if ESP_ARDUINO_VERSION_MAJOR &gt;= 3
+    ledcAttach(COIL_PIN[i], PWM_FREQ, PWM_BITS);
+#else
+    ledcSetup(i, PWM_FREQ, PWM_BITS);
+    ledcAttachPin(COIL_PIN[i], i);
+#endif
+    coilWrite(i, 0);
+  }
+  Serial.println(&quot;Flipper test ready. Press a flipper button.&quot;);
+}
+
+void loop() {
+  const uint32_t now = millis();
+  for (int i = 0; i &lt; 2; i++) {
+    const bool pressed = digitalRead(BTN_PIN[i]) == LOW;   // button pulls the pin to GND
+    if (pressed) releasedAt[i] = 0;
+    else if (releasedAt[i] == 0) releasedAt[i] = now ? now : 1;
+    const bool released = !pressed &amp;&amp; releasedAt[i] &amp;&amp; now - releasedAt[i] &gt;= RELEASE_DEBOUNCE_MS;
+
+    switch (state[i]) {
+      case IDLE:
+        if (pressed) {                       // fire instantly: no press debounce, flippers must feel immediate
+          coilWrite(i, PWM_MAX);
+          state[i] = FIRING; since[i] = now;
+          Serial.printf(&quot;%s flip\n&quot;, i ? &quot;Right&quot; : &quot;Left&quot;);
+        }
+        break;
+      case FIRING:
+        if (now - since[i] &gt;= FIRE_MS) {
+          if (released) { coilWrite(i, 0); state[i] = IDLE; }
+          else { coilWrite(i, (uint32_t)(PWM_MAX * HOLD_DUTY)); state[i] = HOLDING; since[i] = now; }
+        }
+        break;
+      case HOLDING:
+        if (released) { coilWrite(i, 0); state[i] = IDLE; }
+        else if (now - since[i] &gt;= MAX_HOLD_MS) {
+          coilWrite(i, 0); state[i] = LOCKED_OUT;
+          Serial.printf(&quot;%s held too long: coil released for safety\n&quot;, i ? &quot;Right&quot; : &quot;Left&quot;);
+        }
+        break;
+      case LOCKED_OUT:                       // wait for the button to come back up before allowing another flip
+        if (released) state[i] = IDLE;
+        break;
+    }
+  }
+}
+</pre>
+  </section>
+</div>
+
+<script>
+(function(){
+// ---------- parts ----------
+const parts = [
+  {id:'brick', x:20,y:20,w:130,h:60, label:'24V brick', sub:'+ pigtail'},
+  {id:'wagoA', x:200,y:16,w:90,h:36, label:'Wago A', sub:'+24V'},
+  {id:'wagoB', x:200,y:100,w:90,h:36, label:'Wago B', sub:'GND'},
+  {id:'mosL', x:330,y:250,w:150,h:100, label:'MOSFET L', sub:'left flipper'},
+  {id:'mosR', x:600,y:250,w:150,h:100, label:'MOSFET R', sub:'right flipper'},
+  {id:'coilL', x:400,y:150,w:90,h:50, label:'Left solenoid'},
+  {id:'coilR', x:670,y:150,w:90,h:50, label:'Right solenoid'},
+  {id:'esp', x:330,y:460,w:420,h:110, label:'ESP32 on its breakout board', sub:''},
+  {id:'btnL', x:370,y:610,w:90,h:48, label:'Left button'},
+  {id:'btnR', x:590,y:610,w:90,h:48, label:'Right button'},
+  {id:'laptop', x:40,y:490,w:150,h:50, label:'Laptop', sub:'USB: power + code'}
+];
+// terminal labels [x,y,text,anchor]
+const terms = [
+  [144,40,'+','end'],[144,68,'−','end'],
+  [334,274,'VIN+','start'],[334,299,'VIN−','start'],[604,274,'VIN+','start'],[604,299,'VIN−','start'],
+  [430,264,'OUT+','middle'],[460,264,'OUT−','middle'],[700,264,'OUT+','middle'],[730,264,'OUT−','middle'],
+  [370,343,'PWM','middle'],[420,343,'GND','middle'],[640,343,'PWM','middle'],[690,343,'GND','middle'],
+  [370,476,'GPIO25','middle'],[420,476,'GND','middle'],[640,476,'GPIO26','middle'],[690,476,'GND','middle'],
+  [470,562,'GPIO32','middle'],[520,562,'GND','middle'],[580,562,'GPIO33','middle'],
+  [385,623,'NO','middle'],[435,623,'COM','middle'],[605,623,'NO','middle'],[655,623,'COM','middle']
+];
+// ---------- wires: [id, class, points] (drawn in order; later wires hop over earlier ones) ----------
+const wires = [
+  ['pp','w24',[[150,36],[200,36]]],
+  ['pn','wgnd',[[150,64],[170,64],[170,118],[200,118]]],
+  ['capP','w24',[[200,46],[185,46],[185,70]]],
+  ['capN','wgnd',[[185,94],[185,108],[200,108]]],
+  ['aL','w24',[[290,26],[310,26],[310,272],[330,272]]],
+  ['aR','w24',[[290,42],[560,42],[560,272],[600,272]]],
+  ['bL','wgnd',[[290,110],[318,110],[318,297],[330,297]]],
+  ['bR','wgnd',[[290,126],[575,126],[575,297],[600,297]]],
+  ['oLp','wcoil',[[430,250],[430,200]]],['oLn','wcoil',[[460,250],[460,200]]],
+  ['oRp','wcoil',[[700,250],[700,200]]],['oRn','wcoil',[[730,250],[730,200]]],
+  ['sL','wsig',[[370,460],[370,350]]],['gL','wgnd',[[420,460],[420,350]]],
+  ['sR','wsig',[[640,460],[640,350]]],['gR','wgnd',[[690,460],[690,350]]],
+  ['bnL','wbtn',[[470,570],[470,588],[385,588],[385,610]]],
+  ['bcL','wgnd',[[520,570],[520,597],[435,597],[435,610]]],
+  ['bnR','wbtn',[[580,570],[580,588],[605,588],[605,610]]],
+  ['bcR','wgnd',[[520,597],[655,597],[655,610]]],
+  ['usb','wsig',[[190,515],[330,515]]]
+];
+// ---------- steps ----------
+const ALL = wires.map(w=>w[0]);
+const STEPS = [
+  {t:'This is the whole bench test: 24V power, two MOSFET modules, two solenoids, the ESP32 and two buttons. Press Next to wire it one connection at a time. Keep the 24V brick unplugged until the last step.', w:ALL, p:[]},
+  {t:'Screw the pigtail\'s + wire into Wago A and its − wire into Wago B. Use thick 18 AWG wire for everything on the 24V side.', w:['pp','pn'], p:['wagoA','wagoB']},
+  {t:'Capacitor between the two Wagos. The side with the stripe (−) goes to Wago B. It matters: a backwards capacitor can pop.', w:['capP','capN'], p:['cap']},
+  {t:'Four thick wires from the Wagos to the modules: Wago A to each module\'s VIN+, Wago B to each module\'s VIN−.', w:['aL','aR','bL','bR'], p:['mosL','mosR']},
+  {t:'Each module\'s OUT+ and OUT− go to the 2 wires of its solenoid. The solenoid doesn\'t care which of its wires goes where.', w:['oLp','oLn','oRp','oRn'], p:['coilL','coilR']},
+  {t:'One diode across each solenoid\'s 2 wires, stripe toward OUT+. Same as on your test rig.', w:['oLp','oLn','oRp','oRn'], p:['diodeL','diodeR']},
+  {t:'Thin wires from the ESP32: GPIO 25 to the left module\'s PWM, GPIO 26 to the right module\'s PWM, and a GND pin to the GND next to each PWM.', w:['sL','gL','sR','gR'], p:['esp']},
+  {t:'Buttons: the NO terminal goes to GPIO 32 (left) or GPIO 33 (right). Both COM terminals go to an ESP32 GND pin.', w:['bnL','bcL','bnR','bcR'], p:['btnL','btnR']},
+  {t:'With the 24V brick still unplugged, plug the ESP32 into your laptop by USB and upload the code below.', w:['usb'], p:['esp','laptop']},
+  {t:'Plug in the 24V brick. Press a button: the bat kicks up, stays up while you hold it, and drops when you let go. Weak kick? See Tuning below.', w:ALL, p:['btnL','btnR']}
+];
+
+// ---------- build svg ----------
+const NS='http://www.w3.org/2000/svg', W=780, H=670;
+const svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('role','img');
+svg.setAttribute('aria-label','Wiring diagram: 24V brick to two Wago connectors with a capacitor between them, Wagos to two MOSFET modules, modules to two solenoids with diodes, ESP32 signal pins to the modules, and two buttons to the ESP32.');
+const el=(tag,attrs,parent=svg)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;};
+const glow={};
+parts.forEach(p=>{
+  glow[p.id]=el('rect',{x:p.x-5,y:p.y-5,width:p.w+10,height:p.h+10,rx:9,class:'glow'});
+  el('rect',{x:p.x,y:p.y,width:p.w,height:p.h,rx:6,class:'part'});
+  const t=el('text',{x:p.x+p.w/2,y:p.y+(p.sub?p.h/2-2:p.h/2+5),'text-anchor':'middle',class:'ptext'}); t.textContent=p.label;
+  if(p.sub){const s=el('text',{x:p.x+p.w/2,y:p.y+p.h/2+14,'text-anchor':'middle',class:'term'});s.textContent=p.sub;}
+});
+// capacitor body
+glow.cap=el('rect',{x:171,y:65,width:28,height:34,rx:8,class:'glow'});
+el('rect',{x:176,y:70,width:18,height:24,rx:4,class:'part'});
+el('rect',{x:176,y:88,width:18,height:6,rx:1,fill:'currentColor'});
+{const t=el('text',{x:150,y:106,'text-anchor':'end',class:'term'});t.textContent='4700µF';}
+// diodes (stripe/bar toward OUT+)
+function diode(id,xp,xn,y){glow[id]=el('rect',{x:xp-4,y:y-11,width:xn-xp+8,height:22,rx:6,class:'glow'});
+  el('line',{x1:xp,y1:y,x2:xn,y2:y,stroke:'currentColor','stroke-width':1.5});
+  el('polygon',{points:`${xn-7},${y-7} ${xn-7},${y+7} ${xp+8},${y}`,fill:'currentColor'});
+  el('rect',{x:xp+6,y:y-8,width:3,height:16,fill:'currentColor'});}
+diode('diodeL',430,460,225); diode('diodeR',700,730,225);
+terms.forEach(([x,y,s,a])=>{const t=el('text',{x,y,'text-anchor':a,class:'term'});t.textContent=s;});
+
+// wires with hops: a later segment that crosses an earlier perpendicular segment gets a small arc
+const drawn=[], wireEls={}, HOP=6;
+function crossings(a,b){ // a: [p,q] of this wire, returns positions along it where earlier wires cross
+  const out=[], horiz=a[0][1]===a[1][1];
+  for(const s of drawn){const sh=s[0][1]===s[1][1]; if(sh===horiz)continue;
+    if(horiz){const x=s[0][0],y=a[0][1],x0=Math.min(a[0][0],a[1][0]),x1=Math.max(a[0][0],a[1][0]),y0=Math.min(s[0][1],s[1][1]),y1=Math.max(s[0][1],s[1][1]);
+      if(x>x0+HOP&&x<x1-HOP&&y>y0+1&&y<y1-1)out.push(x);}
+    else{const y=s[0][1],x=a[0][0],y0=Math.min(a[0][1],a[1][1]),y1=Math.max(a[0][1],a[1][1]),x0=Math.min(s[0][0],s[1][0]),x1=Math.max(s[0][0],s[1][0]);
+      if(y>y0+HOP&&y<y1-HOP&&x>x0+1&&x<x1-1)out.push(y);}}
+  return out;}
+wires.forEach(([id,cls,pts])=>{
+  let d=`M${pts[0][0]},${pts[0][1]}`; const mine=[];
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],horiz=a[1]===b[1],dir=horiz?Math.sign(b[0]-a[0]):Math.sign(b[1]-a[1]);
+    const cs=crossings([a,b]).sort((u,v)=>(u-v)*dir);
+    for(const c of cs){ if(horiz){d+=` H${c-dir*HOP} A${HOP},${HOP} 0 0 ${dir>0?1:0} ${c+dir*HOP},${a[1]}`;} else {d+=` V${c-dir*HOP} A${HOP},${HOP} 0 0 ${dir>0?0:1} ${a[0]},${c+dir*HOP}`;} }
+    d+=horiz?` H${b[0]}`:` V${b[1]}`; mine.push([a,b]);}
+  wireEls[id]=el('path',{d,class:'wire '+cls});
+  drawn.push(...mine);
+});
+// connection dots at wire ends
+wires.forEach(([,,pts])=>[pts[0],pts[pts.length-1]].forEach(([x,y])=>el('circle',{cx:x,cy:y,r:2.6,class:'dot'})));
+document.getElementById('dia').appendChild(svg);
+
+// ---------- step logic ----------
+let step=0;
+const $=id=>document.getElementById(id);
+function show(i){
+  step=Math.max(0,Math.min(STEPS.length-1,i)); const S=STEPS[step], on=new Set(S.w);
+  $('stepnum').textContent='Step '+(step+1)+' of '+STEPS.length; $('steptext').textContent=S.t;
+  $('prev').disabled=step===0; $('next').disabled=step===STEPS.length-1;
+  for(const id in wireEls){const hot=on.has(id);wireEls[id].classList.toggle('dim',!hot);wireEls[id].classList.toggle('hot',hot&&S.w!==ALL);}
+  const pg=new Set(S.p); for(const id in glow) glow[id].classList.toggle('on',pg.has(id));
+}
+$('prev').addEventListener('click',()=>show(step-1));
+$('next').addEventListener('click',()=>show(step+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(step+1);if(e.key==='ArrowLeft')show(step-1);});
+show(0);
+$('copy').addEventListener('click',()=>{const txt=$('code').textContent;
+  const done=()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy code',1500);};
+  try{navigator.clipboard.writeText(txt).then(done,()=>{sel();});}catch(e){sel();}
+  function sel(){const r=document.createRange();r.selectNodeContents($('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copy').textContent='Selected: press Ctrl+C';}});
+})();
+</script>

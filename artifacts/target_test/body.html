@@ -1,0 +1,213 @@
+
+<div class="wrap">
+  <h1>C + Y targets <span>build + bench test</span></h1>
+  <p class="sub">The real printed parts from the CAD, put together. Drag to turn, pinch or scroll to zoom.</p>
+  <div class="views" role="group" aria-label="Steps" id="steps"></div>
+  <div class="stage" id="stage"><div class="load" id="load">loading the parts…</div><button class="fire" id="fire" aria-pressed="false">Show it hit</button><div class="hint">drag · zoom</div></div>
+  <div class="notes" id="notes"></div>
+  <div class="nav"><button id="prev">← Back</button><button id="next">Next →</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>const STLS={/*STLS*/};</script>
+<script>
+(function(){
+const stage=document.getElementById('stage');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(36,1,1,4000);
+const controls=THREE.OrbitControls?new THREE.OrbitControls(camera,renderer.domElement):{target:new THREE.Vector3(),update(){}};
+if(controls.enableDamping!==undefined)controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x887766,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(160,220,120);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.45);fill.position.set(-150,-120,-200);scene.add(fill);
+
+// Playfield frame (cad/targets.py): x = across the table (0 = left board edge, against the side wall), y = up the
+// table, z up from the board top. Shifted so the housing's middle (y 416) is at the origin. three: (x, z, -(y-416))
+const Y0=416;
+const V=(x,y,z)=>new THREE.Vector3(x,z,-(y-Y0));
+function mat(c,o){const m=new THREE.MeshStandardMaterial({color:c,roughness:.6});if(o!==undefined){m.transparent=true;m.opacity=o;m.depthWrite=false}return m}
+const steel=()=>new THREE.MeshStandardMaterial({color:0xb9bec5,metalness:.8,roughness:.3});
+
+// numbers from cad/targets.py + geom_rules.py
+const PIV={Y:[8.5,334],C:[7.25,505]};
+const HOUSING_SCREWS=[[11,319.5],[3,378],[3,445],[4,515]];
+const CLAMP_SCREWS=[[14,393.2],[14,404],[14,474],[14,484.8]];
+const FACE={Y:370,C:425}, BALL=9.525;
+const SPR={Y:{y:370,xf:11.24},C:{y:427.5,xf:11.03}}, SPR_Z=17, SPR_X0=2.5, FACE_BACK=13;
+
+function stl(b64){
+  const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const dv=new DataView(u8.buffer),n=dv.getUint32(80,true),pos=new Float32Array(n*9);
+  for(let i=0;i<n;i++){const o=84+i*50+12;for(let k=0;k<3;k++){const x=dv.getFloat32(o+k*12,true),y=dv.getFloat32(o+k*12+4,true),z=dv.getFloat32(o+k*12+8,true);pos.set([x,z,-(y-Y0)],i*9+k*3)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();return g}
+const M={};
+const COL={housing:0x55504f,faceY:0xc99a1c,faceY_f:0xc99a1c,faceC:0xc99a1c,faceC_f:0xc99a1c,clampY:0x8f8786,clampC:0x8f8786,
+  swY:0xc9a36a,swY_f:0xc9a36a,swC:0xc9a36a,swC_f:0xc9a36a,sleeveY:0x2b2b2b,sleeveC:0x2b2b2b};
+try{for(const k in STLS){const metal=k.startsWith('sw');
+  const m=new THREE.Mesh(stl(STLS[k]),new THREE.MeshStandardMaterial({color:COL[k],roughness:metal?.35:.6,metalness:metal?.5:0,transparent:true,opacity:1}));
+  if(k.startsWith('sleeve'))m.position.y=15.8;           // the sleeve sits on the pivot boss (exported at z 0)
+  scene.add(m);M[k]=m}
+  document.getElementById('load').hidden=true}
+catch(e){document.getElementById('load').textContent='Could not load the parts.'}
+
+function box(x0,x1,y0,y1,z0,z1,m){const b=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,z1-z0,y1-y0),m);b.position.copy(V((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));return b}
+// bench board + the strip standing along its edge (= the cabinet side wall the housing backs onto)
+const woodMat=mat(0xd2a76a,.55);
+const board=box(0,170,290,545,-18.26,0,woodMat);scene.add(board);
+const wallMat=mat(0xb08a5a,.85);
+const wall=box(-19,0,290,545,-18.26,30,wallMat);scene.add(wall);
+const bench=new THREE.Group();bench.add(board,wall);scene.add(bench);
+// screws
+function head(x,y,z,r,h,m){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),m);c.position.copy(V(x,y,z+h/2));return c}
+const fours=new THREE.Group();scene.add(fours);
+for(const [x,y] of HOUSING_SCREWS)fours.add(head(x,y,2.6,2.9,0.45,mat(0xc9a14a)));
+const sixes=new THREE.Group();scene.add(sixes);
+for(const [x,y] of CLAMP_SCREWS)sixes.add(head(x,y,14.4,3.4,2.4,steel()));
+const m3=new THREE.Group();scene.add(m3);
+for(const k in PIV)m3.add(head(PIV[k][0],PIV[k][1],23.3,2.75,3,mat(0x2b2b2b)));
+const inserts=new THREE.Group();scene.add(inserts);
+for(const k in PIV)inserts.add(head(PIV[k][0],PIV[k][1],12.3,2.6,3.5,mat(0xc99a1c)));
+// return springs (0.4 x 5 x 15 mm from the kit): helix from the wall seat (x 2.5) to the face's back
+function coil(x0,x1,y,z,turns,R,r){
+  const pts=[];const N=turns*24;for(let i=0;i<=N;i++){const a=i/N*turns*2*Math.PI,x=x0+(x1-x0)*i/N;pts.push(V(x,y+R*Math.cos(a),z+R*Math.sin(a)))}
+  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),N,r,6,false),steel())}
+const springs=new THREE.Group();scene.add(springs);const SP={};
+for(const k in SPR){SP[k]=coil(SPR_X0,FACE_BACK,SPR[k].y,SPR_Z,10,2.3,0.3);SP[k+'_f']=coil(SPR_X0,SPR[k].xf,SPR[k].y,SPR_Z,10,2.3,0.3);springs.add(SP[k],SP[k+'_f'])}
+// ball (in front of a face) + roll arrow
+const ball=new THREE.Mesh(new THREE.SphereGeometry(BALL,48,32),new THREE.MeshStandardMaterial({color:0xd8dce2,metalness:.55,roughness:.22}));scene.add(ball);
+const arr=new THREE.ArrowHelper(new THREE.Vector3(-1,0,0),V(80,FACE.Y,BALL),36,0xa3192e,8,5);scene.add(arr);
+
+let fired=false;
+function place(){
+  for(const k of ['faceY','faceC','swY','swC'])if(M[k]){const on=M[k].userData.on;M[k].visible=on&&!fired;if(M[k+'_f'])M[k+'_f'].visible=on&&fired}
+  for(const k in SPR){SP[k].visible=!fired;SP[k+'_f'].visible=fired}
+  ball.position.copy(V(16+BALL+(fired?-2.4:0)+0.05,FACE.Y,BALL));
+}
+
+const L=[
+ {t:'Y face',p:[16,370,22],v:[0,6],key:1},
+ {t:'C face',p:[16,425,22],v:[0,6],key:1},
+ {t:'Return spring',p:[7,370,21],v:[0,7],key:1},
+ {t:'Return spring',p:[7,427.5,21],v:[7]},
+ {t:'Stop: the hit ends here',p:[10,384,22],v:[0,9],key:1},
+ {t:'Stop',p:[6,418.5,22],v:[9]},
+ {t:'Leaf switch (Y)',p:[5,398,12],v:[4]},
+ {t:'Leaf switch (C)',p:[5,480,12],v:[4]},
+ {t:'Slot open on top: blades drop in',p:[6.6,387.5,13],v:[4],key:1},
+ {t:'Nub ramp pushes the blade aside',p:[10,358.5,8],v:[6],key:1},
+ {t:'Pivot',p:[8.5,334,24],v:[6]},
+ {t:'Pivot',p:[7.25,505,24],v:[6]},
+ {t:'Side wall (a scrap strip on the bench)',p:[-10,300,30],v:[3,9]},
+ {t:'Housing',p:[12,320,3],v:[1]},
+ {t:'New wall beside the wire hole',p:[1.2,414,13],v:[1],key:1},
+ {t:'New wall',p:[1.2,496,13],v:[1],key:1},
+ {t:'Face Y',p:[16,370,1],v:[]},
+ {t:'Face C',p:[16,425,1],v:[]},
+ {t:'Clamp ×2',p:[16,398,16],v:[]},
+ {t:'Sleeve ×2 (keep yours)',p:[8.5,334,24],v:[]},
+ {t:'M3 insert, from the top',p:[8.5,334,16],v:[2],key:1},
+ {t:'M3 insert, from the top',p:[7.25,505,16],v:[2],key:1},
+ {t:'Back tight against the strip',p:[0,450,10],v:[3],key:1},
+ {t:'4 × #4 × ½" flat head',p:[3,445,3],v:[3]},
+ {t:'Long blade toward the faces',p:[8.5,365,11],v:[4],key:1},
+ {t:'2 wires on the BACK tabs',p:[6,416,9],v:[4]},
+ {t:'Sloped rib under here, faces side',p:[16.7,398,13.5],v:[5],key:1},
+ {t:'2 × #6 × ¾" pan',p:[14,474,17],v:[5]},
+ {t:'Sleeve, flange up',p:[7.25,505,24],v:[6],key:1},
+ {t:'M3×16',p:[8.5,334,26],v:[6]},
+ {t:'Pin on the face',p:[11.5,370,17],v:[7]},
+ {t:'Short pin on the wall post',p:[3,370,17],v:[7]},
+ {t:'Push here',p:[16,375,14],v:[8],key:1},
+ {t:'Roll the ball at the faces',p:[70,370,12],v:[9],key:1},
+];
+for(const l of L){l.el=document.createElement('div');l.el.className='lbl'+(l.key?' key':'');l.el.textContent=l.t;stage.appendChild(l.el);l.v3=V(...l.p)}
+
+const ALL=['housing','faceY','faceC','clampY','clampC','swY','swC','sleeveY','sleeveC'];
+const ASSY={bench:1,fours:1,sixes:1,m3:1,springs:1};
+const STEPS=[
+ {b:'0 · What it is',pos:[160,250,150],tgt:[8,416,6],on:ALL,...ASSY,ball:1,arrow:1,parts:[],
+  h:'A hit swings the face back and closes a switch',
+  n:['One printed housing holds both targets along the left side wall. Each gold face is on an arm that pivots on a screw.','A hit swings the face back about 2 mm. A nub on its back pushes the long blade of a leaf switch and closes it. The face stops on a <b>stop</b>, so the switch never takes the hit.','A <b>spring</b> behind each face pushes it back out. (The switch blade alone was far too weak to do that.) Press <b>Show it hit</b>.']},
+ {b:'1 · Print',pos:[-70,330,110],tgt:[6,440,4],on:['housing'],parts:['target_housing'],
+  h:'Reprint the housing only (test colour)',
+  n:['<b>Reprint the housing only</b>: it now has a wall along the back beside 2 of its wire holes. The first print bent at the middle hole. PETG, base on the bed, <b>no supports</b>.','<b>Keep</b> your faces, clamps and sleeves: they didn’t change.','Inserts already in the bent housing? Thread an M3 in a few turns, heat the insert with the iron and pull it out.']},
+ {b:'2 · Inserts',pos:[70,230,110],tgt:[8,416,8],on:['housing'],inserts:1,parts:['2 × M3 heat-set insert'],
+  h:'2 inserts into the pivot bosses',
+  n:['Housing flat on the bench, hole up. Insert on the hole, iron on it: let it sink in under its own weight plus a light push until it is flush.','One at each end: the round bosses near each end of the housing.']},
+ {b:'3 · Bench board',pos:[150,230,190],tgt:[20,416,0],on:['housing'],bench:1,fours:1,parts:['scrap 3/4" ply, 10" × 6"+','scrap strip','4 × #4 × ½" flat head','3/32" bit'],
+  h:'Housing onto a scrap board, against a wall',
+  n:['Screw a scrap strip along one long edge of the board, standing about 1" above the top. It plays the cabinet side wall: the stops and spring posts push into it.','Housing on the board, back pushed tight against the strip. The housing is its own jig: 3/32" pilots straight down through its 4 countersunk holes, then 4 × #4 × ½" flat heads.','No wire holes on the bench: the wires just come out the top for now.']},
+ {b:'4 · Switches',pos:[60,350,70],tgt:[5,400,8],on:['housing','swY','swC'],bench:1,fours:1,parts:['2 leaf switches','flush cutters','soldering iron','4 wires ~12"'],
+  h:'Solder, snip the side tab, drop each switch in',
+  n:['Solder 2 wires to the 2 <b>back</b> tabs of each switch. <b>Snip the side tab off</b> flush: it isn’t wired, and C’s arm passes over it.','Drop it <b>straight down</b> into its pocket: stack against the back wall, blades down into the open slot, <b>long blade on the faces’ side</b>.','It should drop in loose, with room on the front side. If anything rubs, stop and find where it rubs.']},
+ {b:'5 · Clamps',pos:[70,330,90],tgt:[8,440,10],on:['housing','swY','swC','clampY','clampC'],bench:1,fours:1,sixes:1,parts:['2 clamps','4 × #6 × ¾" pan','3/32" bit'],
+  h:'Clamp each switch down',
+  n:['Clamp over the switch stack, the small sloped rib underneath, on the faces’ side.','3/32" pilots through the 2 clamp holes (the housing holes guide the bit), then 2 × #6 × ¾" pan heads per clamp.','As they tighten, the rib pushes the switch back against the wall. Snug, not cranked.']},
+ {b:'6 · Faces',pos:[120,250,120],tgt:[8,416,10],on:ALL,bench:1,fours:1,sixes:1,m3:1,parts:['2 × M3×16'],
+  h:'Faces on, straight down',
+  n:['Lower each face’s arm ring <b>straight down</b> over its pivot boss. Y is the short face (near end), C the long one.','On the way down, the ramp under the nub meets the long blade and pushes it aside: you feel a light tick. Don’t force it.','Sleeve into the ring, <b>flange up</b>. M3×16 down through the sleeve into the insert, tighten fully. The arm must swing freely.','Drags? Take it off. Clean the arm’s hole with a <b>15/64"</b> bit turned by hand, and sand any blobs off the sleeve’s outside.']},
+ {b:'7 · Springs',pos:[90,345,70],tgt:[8,372,12],on:ALL,...ASSY,ghost:1,parts:['2 springs: 0.4 × 5 × 15 mm (kit row 2)'],
+  h:'One spring behind each face',
+  n:['From the kit, take <b>0.4 × 5 × 15 mm</b> (wire × outside × length).','Push one end onto the pin on the back of the face. Squeeze the spring short with tweezers, line it up with the short pin on the post at the wall, let go.','It sits between the 2 pins, a little squeezed, above the switch blades. Too soft or too stiff later? Swap in the 0.3 × 4 × 15 or 0.5 × 6 × 15.']},
+ {b:'8 · Hand check',pos:[90,330,70],tgt:[10,370,10],on:ALL,...ASSY,parts:['multimeter (beep mode)'],
+  h:'Check by hand with the meter',
+  n:['Meter on beep (continuity), probes on one switch’s 2 wires. Nothing beeps at rest.','Press the face slowly: it beeps after about 1 mm, then stops hard. Let go: the face <b>snaps back by itself</b> and the beep stops.','Hold it fully in for a second, then let go: it must still come back every time. Try near both ends of each face.']},
+ {b:'9 · Ball test',pos:[200,250,130],tgt:[30,400,0],on:ALL,...ASSY,ball:1,arrow:1,parts:['the ball','meter'],
+  h:'Roll balls at it',
+  n:['Raise the board’s far end about 1" so it tilts toward you, like the playfield.','Roll the ball at each face from different angles and speeds: slow dribbles, then the hardest throws you can make. Count beeps vs hits.','Afterwards look at the 2 stops for white marks or cracks. Note the counts (e.g. Y 10/10, C 9/10) and anything you saw.']},
+];
+const stepsEl=document.getElementById('steps'),notes=document.getElementById('notes'),fireBtn=document.getElementById('fire');
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.b;b.setAttribute('aria-pressed','false');b.onclick=()=>go(i);stepsEl.appendChild(b)});
+let cur=0,anim=null;
+function apply(){const S=STEPS[cur];
+  for(const k of ALL)if(M[k])M[k].userData.on=S.on.includes(k);
+  for(const k of ['housing','clampY','clampC','sleeveY','sleeveC'])if(M[k])M[k].visible=M[k].userData.on;
+  bench.visible=!!S.bench;springs.visible=!!S.springs;for(const k of ['faceY','faceY_f','faceC','faceC_f'])if(M[k]){M[k].material.opacity=S.ghost?0.3:1;M[k].material.depthWrite=!S.ghost}fours.visible=!!S.fours;sixes.visible=!!S.sixes;m3.visible=!!S.m3;inserts.visible=!!S.inserts;
+  ball.visible=!!S.ball;arr.visible=!!S.arrow;
+  fireBtn.hidden=!(S.on.includes('faceY'));
+  place()}
+function setFired(f){fired=f;fireBtn.setAttribute('aria-pressed',f);fireBtn.textContent=f?'Show it at rest':'Show it hit';place()}
+fireBtn.onclick=()=>setFired(!fired);
+function go(i,instant){cur=i;const S=STEPS[i];
+  document.querySelectorAll('#steps button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  notes.innerHTML=(S.parts.length?'<div class="parts">'+S.parts.map(p=>'<span>'+p+'</span>').join('')+'</div>':'')+'<h2>'+S.h+'</h2><ul>'+S.n.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===STEPS.length-1;
+  setFired(false);apply();
+  const p1=V(...S.pos),t1=V(...S.tgt);
+  if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){camera.position.copy(p1);controls.target.copy(t1);anim=null}
+  else anim={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,s:performance.now()};
+  try{localStorage.setItem('target-test-step',i)}catch(e){}}
+document.getElementById('prev').onclick=()=>go(Math.max(0,cur-1));
+document.getElementById('next').onclick=()=>go(Math.min(STEPS.length-1,cur+1));
+
+function bg(){scene.background=new THREE.Color(css('--scene')||'#e9e5e2')}
+bg();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);
+new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+const tmp=new THREE.Vector3();
+function loop(t){
+  if(anim){let k=Math.min(1,(t-anim.s)/700);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    camera.position.lerpVectors(anim.p0,anim.p1,k);controls.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1)anim=null}
+  camera.lookAt(controls.target);controls.update();renderer.render(scene,camera);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  for(const l of L){
+    if(!l.v.includes(cur)){l.el.hidden=true;continue}
+    tmp.copy(l.v3).project(camera);
+    if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){l.el.hidden=true;continue}
+    l.el.hidden=false;l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px';
+  }
+  requestAnimationFrame(loop);
+}
+let start=0;
+const q=new URLSearchParams(location.search);
+try{const s=+localStorage.getItem('target-test-step');if(s>=0&&s<STEPS.length)start=s}catch(e){}
+if(q.has('step'))start=+q.get('step');
+go(start,true);if(q.has('fired'))setFired(true);requestAnimationFrame(loop);
+})();
+</script>

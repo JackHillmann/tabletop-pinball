@@ -1,0 +1,149 @@
+<title>Sling Switch Wiring</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one column of numbered bench steps, each a big drawing + 2-3 lines of text */
+:root{
+  --bg:#f3f1ee; --card:#ffffff; --fg:#1d1b1a; --muted:#6b6560; --line:#d9d4ce;
+  --accent:#9d2235; --gold:#c9a227; --metal:#9aa1a8; --metal-d:#5f666d;
+  --blue:#2463d1; --brown:#8a5526; --new:#f2c230;
+  --disp:"Barlow Condensed","Arial Narrow",sans-serif; --body:Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1a1817; --card:#25221f; --fg:#f1ece6; --muted:#a59d95; --line:#3b3632;
+  --accent:#e0566b; --metal:#7d848b; --metal-d:#b5bcc3; --blue:#5b93ff; --brown:#c98a4f; --new:#f2c230; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1a1817; --card:#25221f; --fg:#f1ece6; --muted:#a59d95; --line:#3b3632;
+  --accent:#e0566b; --metal:#7d848b; --metal-d:#b5bcc3; --blue:#5b93ff; --brown:#c98a4f; --new:#f2c230; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{font:700 34px/1.1 var(--disp);letter-spacing:.01em;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pick button{font:600 18px var(--disp);letter-spacing:.04em;padding:8px 18px;border-radius:6px;border:2px solid var(--accent);
+  background:transparent;color:var(--accent);cursor:pointer}
+.pick button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.pick button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.step h2{font:700 24px/1.15 var(--disp);margin:0;display:flex;gap:10px;align-items:baseline}
+.step h2 .n{color:var(--accent);font-variant-numeric:tabular-nums}
+.step p{margin:0;max-width:65ch}
+.svgwrap{overflow-x:auto}
+svg{display:block;width:100%;height:auto;min-width:420px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.sw{display:inline-block;width:28px;height:7px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.note{color:var(--muted);font-size:14px}
+b.bl{color:var(--blue)} b.br{color:var(--brown)}
+</style>
+
+<main>
+  <header>
+    <h1>Sling switch wiring (guide step 2)</h1>
+    <p class="sub">At the bench, before anything goes on the board. Each sling has 2 leaf switches on the same 2 wires. Do one sling, check it, then do the other.</p>
+  </header>
+  <div class="pick" role="group" aria-label="Which sling">
+    <span>Sling:</span>
+    <button id="bL" aria-pressed="true">LEFT</button>
+    <button id="bR" aria-pressed="false">RIGHT</button>
+  </div>
+  <div id="steps" style="display:flex;flex-direction:column;gap:18px"></div>
+</main>
+
+<script>
+const SL={L:{name:'left',blue:44,brown:16,pin:'S1 pin 2',g:'G swSL gnd',tag:'swSL'},
+          R:{name:'right',blue:40,brown:26,pin:'S1 pin 3',g:'G swSR gnd',tag:'swSR'}};
+let side='L';
+
+// ---- drawing helpers (viewBox 0 0 640 330) ----
+const TOP={y:70}, BOT={y:225};
+function sw(y,label,opts={}){ // a leaf switch, tabs on the left, blades to the right
+  const sx=230, w=70, h=44;
+  const tA=y+10, tB=y+30;
+  let s=`<g>`;
+  // blades
+  s+=`<rect x="${sx+w}" y="${y+12}" width="300" height="4" fill="var(--metal)"/>`; // long
+  s+=`<rect x="${sx+w}" y="${y+26}" width="200" height="4" fill="var(--metal)"/>`; // short
+  s+=`<circle cx="${sx+w+190}" cy="${y+18}" r="4" fill="var(--metal-d)"/><circle cx="${sx+w+190}" cy="${y+24}" r="4" fill="var(--metal-d)"/>`;
+  // stack
+  s+=`<rect x="${sx}" y="${y}" width="${w}" height="${h}" rx="3" fill="var(--metal-d)"/>`;
+  s+=`<circle cx="${sx+20}" cy="${y+22}" r="5" fill="var(--card)"/><circle cx="${sx+50}" cy="${y+22}" r="5" fill="var(--card)"/>`;
+  // side tab (unused)
+  s+=`<rect x="${sx+38}" y="${y+h}" width="14" height="20" fill="none" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
+  if(opts.side) s+=`<text x="${sx+32}" y="${y+h+16}" font-size="13" fill="var(--muted)" text-anchor="end" stroke="var(--card)" stroke-width="4" paint-order="stroke">side tab: NO wire</text>`;
+  // back tabs
+  for(const t of [tA,tB]){ s+=`<rect x="${sx-34}" y="${t-5}" width="34" height="10" fill="var(--metal)"/><circle cx="${sx-24}" cy="${t}" r="3" fill="var(--card)"/>`; }
+  s+=`<text x="${sx}" y="${y-10}" font-size="15" font-weight="600" fill="var(--fg)">${label}</text>`;
+  s+=`<text x="${sx+w+306}" y="${y+10}" font-size="12" fill="var(--muted)" text-anchor="end">long blade</text>`;
+  s+=`</g>`;
+  return {s, a:[sx-24,tA], b:[sx-24,tB]};
+}
+function wire(d,color,state){ // state: 'new' | 'done'
+  const op = state==='done' ? .45 : 1;
+  let s = `<path d="${d}" fill="none" stroke="var(--card)" stroke-width="11" stroke-linecap="round"/>`;
+  if(state==='new') s+=`<path d="${d}" fill="none" stroke="var(--new)" stroke-width="11" stroke-linecap="round" opacity=".55"/>`;
+  s+=`<path d="${d}" fill="none" stroke="var(${color})" stroke-width="5" stroke-linecap="round" opacity="${op}"/>`;
+  return s;
+}
+function label(x,y,txt,color,anchor='start'){return `<text x="${x}" y="${y}" font-size="14" font-weight="600" fill="var(${color})" text-anchor="${anchor}" stroke="var(--card)" stroke-width="5" paint-order="stroke">${txt}</text>`}
+function dot(p,color){return `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="var(${color})"/>`}
+
+function draw(state){ // state: which wires are 'new'/'done'; missing = not drawn
+  const S=SL[side];
+  const t=sw(TOP.y,'TOP switch (tape it)',{side:true}), b=sw(BOT.y,'BOTTOM switch');
+  let s=`<svg viewBox="0 0 640 330" role="img" aria-label="wiring drawing">`;
+  s+=t.s+b.s;
+  const W={
+    longBlue:  [`M10 22 L150 22 Q${t.a[0]} 22 ${t.a[0]} ${t.a[1]}`,'--blue', ()=>label(10,16,`long BLUE ${S.blue}" → ${S.pin}`,'--blue')],
+    longBrown: [`M10 140 L120 140 Q${t.b[0]-40} 140 ${t.b[0]-30} ${t.b[1]+12} L${t.b[0]} ${t.b[1]}`,'--brown', ()=>label(10,166,`long BROWN ${S.brown}" → ${S.g}`,'--brown')],
+    jBlue:     [`M${t.a[0]} ${t.a[1]} Q70 ${t.a[1]} 70 150 Q70 ${b.a[1]} ${b.a[0]} ${b.a[1]}`,'--blue', ()=>label(78,205,'7" blue jumper','--blue')],
+    jBrown:    [`M${t.b[0]} ${t.b[1]} Q110 ${t.b[1]} 110 170 Q110 ${b.b[1]} ${b.b[0]} ${b.b[1]}`,'--brown', ()=>label(118,310,'7" brown jumper','--brown')],
+  };
+  let ls='';
+  for(const k of ['jBlue','jBrown','longBlue','longBrown']){ if(state[k]){ s+=wire(W[k][0],W[k][1],state[k]); if(state[k]==='new'||state.labels) ls+=W[k][2](); } }
+  // solder dots at tabs that have wires
+  if(state.longBlue||state.jBlue) s+=dot(t.a,'--fg');
+  if(state.longBrown||state.jBrown) s+=dot(t.b,'--fg');
+  if(state.jBlue) s+=dot(b.a,'--fg');
+  if(state.jBrown) s+=dot(b.b,'--fg');
+  if(state.meter){
+    s+=`<rect x="440" y="140" width="120" height="56" rx="8" fill="var(--gold)"/><text x="500" y="166" font-size="15" font-weight="700" text-anchor="middle" fill="#1d1b1a">METER</text><text x="500" y="186" font-size="13" text-anchor="middle" fill="#1d1b1a">beep mode</text>`;
+    s+=`<path d="M440 160 Q300 120 20 26" fill="none" stroke="#e33" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M440 180 Q300 170 20 144" fill="none" stroke="#222" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+    s+=`<text x="380" y="300" font-size="14" font-weight="600" fill="var(--accent)">squeeze blades here →</text>`;
+  }
+  s+=ls+`</svg>`;
+  return s;
+}
+
+function steps(){
+  const S=SL[side];
+  return [
+   {t:'Know the switch', svg:draw({}), p:`Each switch has <b>2 back tabs</b> (the ends opposite the blades). The wires go there. The <b>side tab</b> sticking out the bottom is just metal, so it gets <b>no wire</b>. The switch has no + or −, so either wire can go on either back tab.`},
+   {t:'Cut 4 wires for the '+S.name+' sling', table:true, p:`Strip about ¼" off both ends of each wire. Put a tape flag on the <b>far</b> end of each long wire with where it goes, so you don't have to work it out in the cabinet.`},
+   {t:'Pick the TOP switch', svg:draw({}), p:`Take the 2 switches you mounted for this sling. They are identical, so either one can be the top. Put tape on it marked <b>TOP</b>. On the board, TOP is the one nearer the side wall, and the long wires start at it.`},
+   {t:'TOP switch, upper tab: 2 blues', svg:draw({longBlue:'new',jBlue:'new'}), p:`Slide <b>heat shrink</b> over the <b class="bl">long blue</b> and the <b class="bl">blue jumper</b> first. Twist their bare ends together, hook them through the tab's hole, and solder. Then slide the shrink over the tab and shrink it.`},
+   {t:'TOP switch, lower tab: 2 browns', svg:draw({longBlue:'done',jBlue:'done',longBrown:'new',jBrown:'new'}), p:`Do the same with the <b class="br">long brown</b> and the <b class="br">brown jumper</b>: heat shrink on, twist, through the hole, solder, shrink. The blues and browns must stay on <b>different</b> tabs.`},
+   {t:'BOTTOM switch: one jumper per tab', svg:draw({longBlue:'done',longBrown:'done',jBlue:'new',jBrown:'new'}), p:`The other end of the <b class="bl">blue jumper</b> goes on one back tab of the BOTTOM switch, and the <b class="br">brown jumper</b> goes on the other. Heat shrink both. The bottom switch has no long wires.`},
+   {t:'Meter check', svg:draw({longBlue:'done',longBrown:'done',jBlue:'done',jBrown:'done',meter:true,labels:true}), p:`Meter on beep, probes on the bare <b>far ends</b> of the long blue and the long brown. At rest it should be <b>silent</b>. Squeeze the TOP switch's blades together and it should <b>beep</b>. Squeeze the BOTTOM switch's blades together and it should <b>beep</b>. If all 3 checks pass, this sling is done. Then press <b>${side==='L'?'RIGHT':'LEFT'}</b> above and do the other sling.`},
+  ];
+}
+
+function render(){
+  const S=SL[side], el=document.getElementById('steps');
+  el.innerHTML = steps().map((s,i)=>`<section class="step"><h2><span class="n">${i+1}</span>${s.t}</h2>`+
+    (s.svg?`<div class="svgwrap">${s.svg}</div>`:'')+
+    (s.table?`<table><tr><th>Wire</th><th>Length</th><th>Far-end tag</th></tr>
+      <tr><td><span class="sw" style="background:var(--blue)"></span>long blue</td><td>${S.blue}"</td><td>${S.pin}</td></tr>
+      <tr><td><span class="sw" style="background:var(--brown)"></span>long brown</td><td>${S.brown}"</td><td>${S.g}</td></tr>
+      <tr><td><span class="sw" style="background:var(--blue)"></span>blue jumper</td><td>7"</td><td>none</td></tr>
+      <tr><td><span class="sw" style="background:var(--brown)"></span>brown jumper</td><td>7"</td><td>none</td></tr></table>`:'')+
+    `<p>${s.p}</p></section>`).join('');
+  document.getElementById('bL').setAttribute('aria-pressed',side==='L');
+  document.getElementById('bR').setAttribute('aria-pressed',side==='R');
+}
+document.getElementById('bL').onclick=()=>{side='L';render();};
+document.getElementById('bR').onclick=()=>{side='R';render();};
+if(location.hash==='#right') side='R';
+render();
+</script>

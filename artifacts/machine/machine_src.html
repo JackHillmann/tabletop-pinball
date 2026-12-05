@@ -1,0 +1,416 @@
+<title>Tabletop Pinball Color Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one workbench screen. The 3D machine is the stage; the picker sits beside it (below it on a phone). */
+:root{
+  --bg:#e9ecef; --panel:#ffffff; --fg:#1a1c20; --muted:#5b6169; --line:#d3d8de; --scene:#dfe3e7;
+  --accent:#b3162f; --focus:#0a84c6;
+  --c-black:#1e1f22; --c-white:#efeeea; --c-cardinal:#b3162f; --c-gold:#e9b440;
+  --display:"Saira Condensed","Arial Narrow",sans-serif; --body:"Archivo",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121417; --panel:#1b1e22; --fg:#e8eaed; --muted:#9aa1a9; --line:#30353b; --scene:#191c20; --accent:#ef5468; --focus:#4fb8f0; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121417; --panel:#1b1e22; --fg:#e8eaed; --muted:#9aa1a9; --line:#30353b; --scene:#191c20; --accent:#ef5468; --focus:#4fb8f0; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1500px;margin:0 auto;grid-template-columns:minmax(0,1fr);padding-block:14px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px}
+h1{font-family:var(--display);font-weight:700;font-size:2rem;line-height:1;margin:0;letter-spacing:.01em;text-transform:uppercase}
+h1 b{color:var(--accent);font-weight:700}
+.sub{color:var(--muted);margin:.2rem 0 0;max-width:62ch}
+.save{font:500 .78rem var(--mono);color:var(--muted);white-space:nowrap}
+.save[data-s="saving"]{color:var(--focus)} .save[data-s="err"]{color:var(--accent)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:12px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;min-width:0;height:min(78vh,820px);min-height:360px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--scene)}
+@media (max-width:900px){.stage{height:58vh}}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas.hot{cursor:pointer}
+.bar{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));top:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.bar>*{pointer-events:auto}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}
+.seg button,.tog{font:600 .82rem var(--body);border:0;border-radius:5px;padding:.38rem .7rem;cursor:pointer;background:transparent;color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--panel)}
+.tog{background:var(--panel);border:1px solid var(--line)}
+.tog[aria-pressed="true"]{border-color:var(--focus);color:var(--focus)}
+button:focus-visible,.row:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:2px 7px;font:500 .78rem var(--body);white-space:nowrap;transform:translate(12px,-120%);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.hint{position:absolute;left:10px;bottom:8px;font:500 .72rem var(--mono);color:var(--muted)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:600 1rem var(--body);color:var(--muted)}
+aside{display:grid;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.pick h2{font-family:var(--display);font-weight:700;font-size:1.45rem;line-height:1.05;margin:0;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin:.35rem 0 .7rem;color:var(--muted);font-size:.85rem}
+.meta code{font:500 .78rem var(--mono);color:var(--fg);overflow-wrap:anywhere}
+.chip{font:600 .7rem var(--body);text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted)}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw button{display:grid;justify-items:center;gap:5px;border:2px solid transparent;border-radius:9px;background:transparent;padding:6px 2px;cursor:pointer;color:var(--fg);font:600 .78rem var(--body)}
+.sw button i{display:block;width:100%;max-width:58px;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);box-shadow:inset 0 -6px 10px rgba(0,0,0,.18)}
+.sw button[aria-pressed="true"]{border-color:var(--focus)}
+.sw button:disabled{opacity:.35;cursor:not-allowed}
+.scope{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.note{margin:.6rem 0 0;font-size:.85rem;color:var(--muted)}
+.note.lock{color:var(--fg)}
+.empty{color:var(--muted);margin:0}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-4px -4px 8px}
+.tabs button{font:600 .9rem var(--body);background:none;border:0;border-bottom:2px solid transparent;padding:.4rem .7rem;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.list{display:grid;gap:2px;max-height:min(52vh,560px);overflow:auto;margin:0 -6px;padding:0 6px}
+.sec{font:700 .74rem var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:.7rem 0 .15rem}
+.sec:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer;background:none;border:0;color:var(--fg);font:inherit;text-align:left;width:100%}
+.row:hover{background:var(--bg)} .row[aria-current="true"]{background:var(--bg);box-shadow:inset 2px 0 0 var(--focus)}
+.dot{width:14px;height:14px;border-radius:50%;border:1px solid var(--line)}
+.q{font:500 .78rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.u{font-size:.72rem;color:var(--muted)}
+.pl h3{display:flex;align-items:center;gap:8px;font:700 1.05rem var(--display);text-transform:uppercase;letter-spacing:.03em;margin:.8rem 0 .2rem}
+.pl h3:first-child{margin-top:0}
+.pl h3 span{font:500 .78rem var(--mono);color:var(--muted);margin-left:auto}
+.pl ul{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.pl li{display:flex;justify-content:space-between;gap:10px;font-size:.88rem}
+.pl li code{font:500 .78rem var(--mono);overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{font:600 .85rem var(--body);border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;padding:.45rem .8rem;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Cyclones <b>Color Planner</b></h1>
+      <p class="sub">Every printed part, where it sits in the finished machine. Tap a part, pick its filament. The print list at the right adds it all up.</p>
+    </div>
+    <span class="save" id="save" data-s="">Loading…</span>
+  </header>
+  <div class="main">
+    <div class="stage" id="stage">
+      <div class="loading" id="loading">Loading the machine…</div>
+      <div class="bar">
+        <div class="seg" role="group" aria-label="View">
+          <button id="v-machine" aria-pressed="true">Machine</button>
+          <button id="v-top" aria-pressed="false">Playfield</button>
+          <button id="v-under" aria-pressed="false">Underneath</button>
+        </div>
+        <button class="tog" id="t-glass" aria-pressed="false">Glass</button>
+        <button class="tog" id="t-cab" aria-pressed="false">Hide cabinet</button>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="hint">drag to turn · pinch or scroll to zoom · tap a part</div>
+    </div>
+    <aside>
+      <div class="card pick" id="pick">
+        <p class="empty" id="pick-empty">Tap any printed part in the 3D view, or pick one from the list.</p>
+        <div id="pick-body" hidden>
+          <h2 id="p-name"></h2>
+          <div class="meta"><code id="p-file"></code><span id="p-qty"></span><span class="chip" id="p-where"></span></div>
+          <div class="sw" id="sw"></div>
+          <div class="scope" id="scope" hidden>
+            <div class="seg" role="group" aria-label="Apply to">
+              <button id="s-all" aria-pressed="true">All copies</button>
+              <button id="s-one" aria-pressed="false">Just this one</button>
+            </div>
+          </div>
+          <p class="note" id="p-note" hidden></p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-parts" aria-selected="true">Parts</button>
+          <button role="tab" id="tab-print" aria-selected="false">Print list</button>
+        </div>
+        <div id="pane-parts" class="list"></div>
+        <div id="pane-print" class="pl" hidden></div>
+      </div>
+      <div class="legend"><span>Not printed, shown for context: cabinet (cardinal paint), coils, rubbers, steel, balls. The playfield shows the bare birch with the centre decal and the printed light inserts, from the decal planner.</span></div>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const DATA = __DATA__;
+const COLORS = [["black","Black"],["white","White"],["cardinal","Cardinal"],["gold","Gold"]];
+const HEX = {black:0x1e1f22, white:0xefeeea, cardinal:0xb3162f, gold:0xe9b440};
+const $ = id => document.getElementById(id);
+const FILES = Object.fromEntries(DATA.files.map(f => [f.file, f]));
+const WHERE = {top:"On the playfield", under:"Under the playfield", cab:"On the cabinet"};
+
+// ---------- state: chosen colours (per file) + one-off overrides (per copy) ----------
+let plan = {files:{}, overrides:{}};
+const LS = "cyclones-color-plan";
+try { const s = JSON.parse(localStorage.getItem(LS) || "null"); if (s && s.files) plan = s; } catch (e) {}
+function colorOf(inst){ const f = FILES[inst.file]; if (f.lock) return f.def; return plan.overrides[inst.id] || plan.files[inst.file] || f.def; }
+function fileColor(file){ const f = FILES[file]; return f.lock ? f.def : (plan.files[file] || f.def); }
+
+// ---------- three.js scene ----------
+const stage = $("stage"), renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputEncoding = THREE.sRGBEncoding;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, 5, 20000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = .12;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6f747a, .75));
+const sun = new THREE.DirectionalLight(0xffffff, .7); sun.position.set(600, 1400, 900); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, .3); fill.position.set(-800, -300, -700); scene.add(fill);
+
+const C = DATA.cab, T = C.T, W = C.W, CL = C.CL, HF = C.HF, HB = C.HB;
+const sideTop = z => T + HF + (HB - HF) * (-z) / CL;
+const cab = new THREE.Group(), pf = new THREE.Group(); scene.add(cab, pf);
+pf.matrixAutoUpdate = false; pf.matrix.set(...DATA.PF);
+
+const paint = new THREE.MeshStandardMaterial({color:0x8f1427, roughness:.6});
+const paintIn = new THREE.MeshStandardMaterial({color:0x7a1222, roughness:.7});
+const pine = new THREE.MeshStandardMaterial({color:0xd6b27a, roughness:.85});
+const pfMat = new THREE.MeshStandardMaterial({color:0x7d8791, roughness:.85});   // stand-in until the art is printed
+const HW = {coil:new THREE.MeshStandardMaterial({color:0x9a8a6a, roughness:.45, metalness:.5}),
+  steel:new THREE.MeshStandardMaterial({color:0xc8ccd2, roughness:.25, metalness:.85}),
+  rubber:new THREE.MeshStandardMaterial({color:0x141414, roughness:.9}),
+  ball:new THREE.MeshStandardMaterial({color:0xd5d9df, roughness:.28, metalness:.55})};
+const cabParts = {};
+function box(name, x0,x1,y0,y1,z0,z1, m){ const me = new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0), m); me.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); cab.add(me); cabParts[name] = me; return me; }
+const table = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600), new THREE.MeshStandardMaterial({color:0x9ba2a9, roughness:1}));
+table.rotation.x = -Math.PI/2; table.position.set(W/2, -.5, -CL/2); scene.add(table);
+box("B", 0, W, 0, T, -C.BL*1.0, 0, paint);
+for (const [n, x] of [["CL", 0], ["CR", W - T]]) {                 // side panels: 7-1/2" at the front, 11" at the back
+  const s = new THREE.Shape(); s.moveTo(0, T); s.lineTo(CL, T); s.lineTo(CL, T + HB); s.lineTo(0, T + HF); s.closePath();
+  const me = new THREE.Mesh(new THREE.ExtrudeGeometry(s, {depth:T, bevelEnabled:false}), paint);
+  me.rotation.y = Math.PI/2; me.position.set(x, 0, 0); cab.add(me); cabParts[n] = me;
+}
+box("D", T, W - T, T, T + C.D_H, -T, 0, paint);
+box("E", T, W - T, T, T + HB, -CL, -CL + T, paint);
+for (const [a, b, c, d] of [[T, T+38, -T-38, -T], [W-T-38, W-T, -T-38, -T], [T, T+38, -CL+T, -CL+T+38], [W-T-38, W-T, -CL+T, -CL+T+38]]) box("blk", a, b, T, T + 76, c, d, pine);
+const phi = C.phi;
+for (const [a, b] of [[T, T + 19], [W - T - 19, W - T]]) {          // F rails under the playfield
+  const L = 720.7, z0 = -CL + T + L * Math.cos(phi), g = new THREE.Mesh(new THREE.BoxGeometry(b - a, 17.5, L), pine);
+  const zc = (z0 + (-CL + T)) / 2; g.position.set((a + b) / 2, sideTop(zc) - C.RAIL_DROP - 8.75, zc); g.rotation.x = phi; cab.add(g);
+}
+// lockdown bar (1x2 lying flat across the front top) and the backbox (J back, K top/bottom, L sides) on top of E
+box("H", 0, W, T + HF, T + HF + 19, -38.1, 0, paint);
+const JW = 15.25 * 25.4, JX0 = (W - JW) / 2, JY = T + HB, KD = 2.75 * 25.4, JH = 5.25 * 25.4;
+box("J", JX0, JX0 + JW, JY, JY + JH, -CL, -CL + T, paint);
+box("K1", JX0, JX0 + JW, JY + 12.7, JY + 12.7 + T, -CL + T, -CL + T + KD, paint);
+box("K2", JX0, JX0 + JW, JY + JH - T, JY + JH, -CL + T, -CL + T + KD, paint);
+box("L1", JX0, JX0 + T, JY + 12.7 + T, JY + JH - T, -CL + T, -CL + T + KD, paintIn);
+box("L2", JX0 + JW - T, JX0 + JW, JY + 12.7 + T, JY + JH - T, -CL + T, -CL + T + KD, paintIn);
+const disp = box("disp", JX0 + 60, JX0 + JW - 60, JY + 40, JY + 95, -CL + T + 2, -CL + T + 14, new THREE.MeshStandardMaterial({color:0x221010, emissive:0x5a0b10, roughness:.4}));
+// bought buttons: flipper buttons on each side, start on the front
+const btnM = new THREE.MeshStandardMaterial({color:0xf3f3f3, roughness:.35});
+for (const x of [-12, W + 12]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 24, 32), btnM); b.rotation.z = Math.PI/2; b.position.set(x, T + 57.15, -82.55); cab.add(b); }
+{ const b = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 24, 32), btnM); b.rotation.x = Math.PI/2; b.position.set(T + 76.2, T + 44.45, 12); cab.add(b); }
+// clear top: under the side-rail lips, 1/16" below the side tops
+const glass = new THREE.Mesh(new THREE.BoxGeometry(W - 2*T + 6, 2.5, CL - 50), new THREE.MeshPhysicalMaterial({color:0xd8f0ff, transparent:true, opacity:.18, roughness:.05, depthWrite:false}));
+glass.position.set(W/2, (sideTop(-40) + sideTop(-CL+10))/2 - 3, -(40 + CL - 10)/2); glass.rotation.x = phi; glass.visible = false; cab.add(glass);
+// playfield board (as cut: 15-15/16 x 29-15/16, 23/32 thick); layout origin = its front-left top corner
+// top face = the finished playfield: bare birch + holes, the centre decal, the printed insert faces (layout mm, y up)
+const ART_S = 4, artCv = document.createElement("canvas");
+artCv.width = Math.round(DATA.pf.w * ART_S); artCv.height = Math.round(DATA.pf.l * ART_S);
+const artTex = new THREE.CanvasTexture(artCv); artTex.encoding = THREE.sRGBEncoding; artTex.anisotropy = 8;
+const topMat = new THREE.MeshStandardMaterial({color:0xffffff, map:artTex, roughness:.32});   // gloss floor finish
+const board = new THREE.Mesh(new THREE.BoxGeometry(DATA.pf.w, DATA.pf.l, T), [pine, pine, pine, pine, topMat, pine]);
+board.position.set(DATA.pf.w/2, DATA.pf.l/2, -T/2); pf.add(board);
+(async () => {
+  const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  const c = artCv.getContext("2d"), L = DATA.pf.l;
+  const bare = await load(DATA.pfart.bare);
+  if (bare) c.drawImage(bare, 0, 0, 406 * ART_S, 762 * ART_S);           // the map is 406 x 762 mm, origin = front-left
+  for (const it of DATA.pfart.items) {
+    const im = await load(it.src); if (!im) continue;
+    c.save(); c.translate(it.x * ART_S, (L - it.y) * ART_S); c.rotate(-(it.rot || 0) * Math.PI / 180);
+    c.drawImage(im, -it.w / 2 * ART_S, -it.h / 2 * ART_S, it.w * ART_S, it.h * ART_S); c.restore();
+  }
+  artTex.needsUpdate = true;
+})();
+
+// ---------- meshes ----------
+const geoCache = {};
+function geo(key){
+  if (geoCache[key]) return geoCache[key];
+  const m = DATA.meshes[key], bin = atob(m.d), u = new Uint16Array(bin.length / 2);
+  for (let i = 0; i < u.length; i++) u[i] = bin.charCodeAt(2*i) | (bin.charCodeAt(2*i+1) << 8);
+  const p = new Float32Array(u.length);
+  for (let i = 0; i < u.length; i += 3) { p[i] = m.o[0] + u[i]*m.s[0]; p[i+1] = m.o[1] + u[i+1]*m.s[1]; p[i+2] = m.o[2] + u[i+2]*m.s[2]; }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.computeVertexNormals(); g.computeBoundingBox();
+  return geoCache[key] = g;
+}
+function place(obj, inst){ obj.matrixAutoUpdate = false; obj.matrix.set(...inst.m); (inst.f === "pf" ? pf : cab).add(obj); }
+const ball = new THREE.SphereGeometry(9.525, 32, 20);
+const hwMeshes = [];
+for (const h of DATA.hw) { const me = new THREE.Mesh(h.mesh ? geo(h.mesh) : ball, HW[h.kind]); place(me, h); hwMeshes.push(me); }
+const printed = [], byFile = {};
+for (const inst of DATA.inst) {
+  const mat = new THREE.MeshStandardMaterial({color:HEX[colorOf(inst)], roughness:.55, side:THREE.DoubleSide});
+  const me = new THREE.Mesh(geo(inst.mesh), mat); me.userData.inst = inst; place(me, inst);
+  printed.push(me); (byFile[inst.file] = byFile[inst.file] || []).push(me);
+}
+function recolor(){ for (const me of printed) me.material.color.setHex(HEX[colorOf(me.userData.inst)]).convertSRGBToLinear(); renderLists(); }
+// colours are written as sRGB hex; the renderer outputs sRGB, so convert every material once
+scene.traverse(o => { for (const m of [].concat(o.material || [])) if (!m.userData.lin) { if (m.color) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); m.userData.lin = 1; } });
+
+// ---------- selection ----------
+let sel = null;                    // {file, inst|null}
+let scopeOne = false;
+const edgeMat = new THREE.LineBasicMaterial({color:0x14a3ff, depthTest:false, transparent:true, opacity:.95});
+const edges = [];
+function clearEdges(){ for (const e of edges) e.parent.remove(e); edges.length = 0; }
+function outline(me){ const e = new THREE.LineSegments(me.userData.eg || (me.userData.eg = new THREE.EdgesGeometry(me.geometry, 28)), edgeMat); e.renderOrder = 10; me.add(e); edges.push(e); }
+function select(file, inst, fly){
+  sel = file ? {file, inst} : null; clearEdges();
+  if (sel) { const list = byFile[file]; const target = scopeOne && inst ? list.filter(m => m.userData.inst === inst) : list; target.forEach(outline);
+    if (fly) frameOn(target, FILES[file].where === "under"); }
+  renderPick(); renderLists();
+}
+function frameOn(meshes, under){
+  if (under && !underMode) setView("under", false);
+  const b = new THREE.Box3(); meshes.forEach(m => { m.updateMatrixWorld(true); b.expandByObject(m); });
+  const c = b.getCenter(new THREE.Vector3()), r = Math.max(60, b.getSize(new THREE.Vector3()).length() * .8);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  if (under && dir.y > -.2) dir.set(.35, -.85, .4).normalize();
+  fly(c.clone().add(dir.multiplyScalar(r * 2.2)), c);
+}
+
+// ---------- views ----------
+let underMode = false;
+const VIEWS = {machine:{p:[W + 620, 760, 520], t:[W/2, 170, -CL/2]},
+  top:{p:[W/2, 1900, -170], t:[W/2, 170, -CL*.5]},
+  under:{p:[W/2 + 330, -560, -CL/2 + 380], t:[W/2, 90, -CL/2]}};
+function setView(k, doFly = true){
+  underMode = k === "under";
+  for (const n of ["machine", "top", "under"]) $("v-" + n).setAttribute("aria-pressed", String(n === k));
+  cabParts.B.visible = !underMode; table.visible = !underMode;
+  cab.children.forEach(o => { if (o.material === pine) o.visible = !underMode; });
+  if (doFly) fly(new THREE.Vector3(...VIEWS[k].p), new THREE.Vector3(...VIEWS[k].t));
+}
+let tween = null;
+function fly(p, t){ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) { camera.position.copy(p); controls.target.copy(t); return; }
+  tween = {t0:performance.now(), p0:camera.position.clone(), q0:controls.target.clone(), p1:p, q1:t}; }
+camera.position.set(...VIEWS.machine.p); controls.target.set(...VIEWS.machine.t);
+$("v-machine").onclick = () => setView("machine"); $("v-top").onclick = () => setView("top"); $("v-under").onclick = () => setView("under");
+$("t-glass").onclick = e => { glass.visible = !glass.visible; e.currentTarget.setAttribute("aria-pressed", String(glass.visible)); };
+$("t-cab").onclick = e => { const hide = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(hide));
+  cab.children.forEach(o => { if (!o.userData.inst && o !== glass) o.visible = !hide && !(underMode && (o === cabParts.B || o.material === pine)); }); };
+
+// ---------- picking ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function hit(ev){
+  const r = renderer.domElement.getBoundingClientRect(); ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects([cab, pf], true).filter(h => h.object.visible && h.object !== glass && h.object.type === "Mesh" && isShown(h.object));
+  return hits.length && hits[0].object.userData.inst ? hits[0].object : null;
+}
+function isShown(o){ for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+let down = null;
+renderer.domElement.addEventListener("pointerdown", e => { down = {x:e.clientX, y:e.clientY, t:performance.now()}; });
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || performance.now() - down.t > 500) return;
+  const me = hit(e); if (me) { scopeOne = false; select(me.userData.inst.file, me.userData.inst, false); } });
+const tip = $("tip");
+renderer.domElement.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || e.buttons) { tip.hidden = true; return; }
+  const me = hit(e); renderer.domElement.classList.toggle("hot", !!me);
+  if (me) { const f = FILES[me.userData.inst.file], r = stage.getBoundingClientRect();
+    tip.textContent = f.label + (me.userData.inst.tag && f.qty > 1 ? " · " + me.userData.inst.tag : ""); tip.style.left = (e.clientX - r.left) + "px"; tip.style.top = (e.clientY - r.top) + "px"; tip.hidden = false; }
+  else tip.hidden = true; });
+renderer.domElement.addEventListener("pointerleave", () => { tip.hidden = true; });
+
+// ---------- picker panel ----------
+const sw = $("sw");
+for (const [k, n] of COLORS) { const b = document.createElement("button"); b.id = "c-" + k; b.dataset.c = k; b.innerHTML = '<i style="background:var(--c-' + k + ')"></i>' + n; b.onclick = () => choose(k); sw.append(b); }
+function renderPick(){
+  $("pick-empty").hidden = !!sel; $("pick-body").hidden = !sel; if (!sel) return;
+  const f = FILES[sel.file], one = scopeOne && sel.inst;
+  $("p-name").textContent = f.label + (one && sel.inst.tag ? " · " + sel.inst.tag : "");
+  $("p-file").textContent = f.file + ".stl"; $("p-qty").textContent = f.qty > 1 ? "print " + f.qty : "print 1"; $("p-where").textContent = WHERE[f.where];
+  const cur = one ? colorOf(sel.inst) : fileColor(sel.file);
+  for (const [k] of COLORS) { const b = $("c-" + k); b.setAttribute("aria-pressed", String(k === cur)); b.disabled = !!f.lock && k !== f.def; }
+  $("scope").hidden = f.qty < 2 || !!f.lock || !sel.inst;
+  $("s-all").setAttribute("aria-pressed", String(!scopeOne)); $("s-one").setAttribute("aria-pressed", String(!!scopeOne));
+  const note = f.lock || f.note || (f.where === "under" ? "Hidden under the playfield, so its color is up to you." : "");
+  $("p-note").hidden = !note; $("p-note").textContent = note; $("p-note").classList.toggle("lock", !!f.lock);
+}
+$("s-all").onclick = () => { scopeOne = false; select(sel.file, sel.inst, false); };
+$("s-one").onclick = () => { scopeOne = true; select(sel.file, sel.inst, false); };
+function choose(k){
+  if (!sel || FILES[sel.file].lock) return;
+  if (scopeOne && sel.inst) { if (k === fileColor(sel.file)) delete plan.overrides[sel.inst.id]; else plan.overrides[sel.inst.id] = k; }
+  else { plan.files[sel.file] = k; for (const id of Object.keys(plan.overrides)) if (id === sel.file || id.startsWith(sel.file + "#")) delete plan.overrides[id]; }
+  recolor(); renderPick(); queueSave();
+}
+
+// ---------- lists ----------
+let tab = "parts";
+function setTab(t){ tab = t; $("tab-parts").setAttribute("aria-selected", String(t === "parts")); $("tab-print").setAttribute("aria-selected", String(t === "print"));
+  $("pane-parts").hidden = t !== "parts"; $("pane-print").hidden = t !== "print"; renderLists(); }
+$("tab-parts").onclick = () => setTab("parts"); $("tab-print").onclick = () => setTab("print");
+function counts(file){ const c = {}; for (const me of byFile[file]) { const k = colorOf(me.userData.inst); c[k] = (c[k] || 0) + 1; } return c; }
+function renderLists(){
+  if (tab === "parts") {
+    const el = $("pane-parts"), keep = el.scrollTop; el.textContent = ""; let sec = "";
+    for (const f of DATA.files) {
+      if (f.section !== sec) { sec = f.section; const h = document.createElement("div"); h.className = "sec"; h.textContent = sec; el.append(h); }
+      const c = counts(f.file), keys = Object.keys(c);
+      const r = document.createElement("button"); r.className = "row"; r.setAttribute("aria-current", String(!!sel && sel.file === f.file));
+      const dot = document.createElement("span"); dot.className = "dot";
+      dot.style.background = keys.length === 1 ? "var(--c-" + keys[0] + ")" : "conic-gradient(" + keys.map((k, i) => "var(--c-" + k + ") " + (i * 100 / keys.length) + "% " + ((i + 1) * 100 / keys.length) + "%").join(",") + ")";
+      const lab = document.createElement("span"); lab.innerHTML = ""; lab.textContent = f.label;
+      if (f.where === "under") { const u = document.createElement("span"); u.className = "u"; u.textContent = "  under"; lab.append(u); }
+      const q = document.createElement("span"); q.className = "q"; q.textContent = "×" + f.qty;
+      r.append(dot, lab, q); r.onclick = () => { scopeOne = false; select(f.file, byFile[f.file][0].userData.inst, true); }; el.append(r);
+    }
+    el.scrollTop = keep;
+  } else {
+    const el = $("pane-print"); el.textContent = "";
+    const by = {}; for (const f of DATA.files) { const c = counts(f.file); for (const k in c) (by[k] = by[k] || []).push([f, c[k]]); }
+    for (const [k, n] of COLORS) {
+      if (!by[k]) continue; const tot = by[k].reduce((a, [, q]) => a + q, 0);
+      const h = document.createElement("h3"); h.innerHTML = '<i class="dot" style="background:var(--c-' + k + ')"></i>' + n + "<span>" + tot + " parts</span>"; el.append(h);
+      const ul = document.createElement("ul");
+      for (const [f, q] of by[k]) { const li = document.createElement("li"); const code = document.createElement("code"); code.textContent = f.file + ".stl"; const s = document.createElement("span"); s.className = "q"; s.textContent = "×" + q; li.append(code, s); ul.append(li); }
+      el.append(ul);
+    }
+    const acts = document.createElement("div"); acts.className = "acts";
+    const cp = document.createElement("button"); cp.className = "btn"; cp.textContent = "Copy print list";
+    cp.onclick = async () => { const txt = COLORS.filter(([k]) => by[k]).map(([k, n]) => n.toUpperCase() + "\n" + by[k].map(([f, q]) => "  " + f.file + ".stl x" + q).join("\n")).join("\n\n");
+      try { await navigator.clipboard.writeText(txt); cp.textContent = "Copied"; } catch (e) { cp.textContent = "Copy failed: select the list instead"; } setTimeout(() => cp.textContent = "Copy print list", 1800); };
+    acts.append(cp); el.append(acts);
+  }
+}
+
+// ---------- saving: shared db (Claude reads it back), local copy as a fallback ----------
+let db = null, saveTimer = null, saving = false, again = false;
+const DOC = "plan/colors";
+function status(s, t){ const e = $("save"); e.dataset.s = s; e.textContent = t; }
+function queueSave(){ try { localStorage.setItem(LS, JSON.stringify(plan)); } catch (e) {}
+  if (!db) { status("", "Saved on this device"); return; } status("saving", "Saving…"); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 600); }
+async function flush(){ saveTimer = null; if (saving) { again = true; return; } saving = true;
+  try { await db.doc(DOC).set({files:plan.files, overrides:plan.overrides, updatedAt:new Date().toISOString()}); status("", "Saved"); }
+  catch (e) { status("err", e && e.code === "invalid_argument" ? "View only: changes stay on this device" : "Couldn't save. Your picks are kept on this device."); }
+  saving = false; if (again) { again = false; flush(); } }
+(async () => {
+  try { db = window.claude && await window.claude.use("db"); } catch (e) { db = null; }
+  if (!db) { status("", "Saved on this device"); return; }
+  db.doc(DOC).onSnapshot(snap => {
+    if (snap.metadata.hasPendingWrites || saving || saveTimer) return;
+    if (snap.exists) { const d = snap.data(); plan = {files:{...(d.files || {})}, overrides:{...(d.overrides || {})}}; try { localStorage.setItem(LS, JSON.stringify(plan)); } catch (e) {} recolor(); renderPick(); }
+    if ($("save").dataset.s !== "saving") status("", "Saved");
+  }, () => status("err", "Not syncing. Your picks are kept on this device."));
+})();
+
+// ---------- run ----------
+function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+function theme(){ scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--scene").trim() || "#dfe3e7"); }
+theme(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", theme);
+new MutationObserver(theme).observe(document.documentElement, {attributes:true, attributeFilter:["data-theme"]});
+renderLists(); renderPick(); $("loading").remove();
+if (location.hash === "#drain") { const t = new THREE.Vector3(300, 70, 0).applyMatrix4(pf.matrix); camera.position.copy(t.clone().add(new THREE.Vector3(-90, 300, -170))); controls.target.copy(t); }
+if (["top", "under", "machine"].includes(location.hash.slice(1))) { setView(location.hash.slice(1), false); camera.position.set(...VIEWS[location.hash.slice(1)].p); controls.target.set(...VIEWS[location.hash.slice(1)].t); }
+(function frame(now){
+  if (tween) { const k = Math.min(1, (now - tween.t0) / 700), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+    camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.q0, tween.q1, e); if (k >= 1) tween = null; }
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+})(performance.now());
+</script>

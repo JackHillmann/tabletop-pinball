@@ -1,0 +1,522 @@
+[
+ {
+  "part": "Hubs",
+  "title": "The plan: 7 hub trays",
+  "img": "img/h01_overview.png",
+  "body": [
+   "Every shared wire (coil +24 V, switch ground, sensor 3.3 V and ground, +5 V and ground) joins the others in a <b>5-way Wago</b> sitting in a <b>printed tray</b> screwed to the underside. The tray holds the Wagos still and keeps every lever free.",
+   "4 trays sit together near the middle (the <b>hub station</b>: A, G, P N, V K). 3 more sit next to the parts they serve: <b>pops</b>, <b>lanes</b>, <b>trough</b>.",
+   "Each tray has its letters raised on it, and a wire side (the arrow) that faces the nearest wire run.",
+   "<b>You need:</b> the 7 printed trays, 14 five-way Wagos (221-415), 21 \u00d7 #4 \u00d7 1/2\" pan head screws, a tape measure, and scraps for 2 short jumpers (red 16 AWG + Cat6 brown).",
+   "<b>Wire key:</b> <b>16 AWG red / black</b> is ONLY for coil power (red = +24 V in, black = coil return to plug C). <b>Everything else is one single Cat6 wire</b> pulled out of the cable (never a twisted pair): <b>brown</b> = ground, <b>blue</b> = switch/sensor signal, <b>orange</b> = 3.3 V, <b>orange-white</b> = +5 V, <b>brown-white</b> = +5 V ground. Cat6 goes into the 5-way Wagos the same way: strip 7/16\", push in, lever down."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Print the trays (tonight)",
+  "img": "img/h02_print.png",
+  "body": [
+   "Print from <code>stl/</code>: <b>hub_tray_AA</b> \u00d71, <b>hub_tray_GG</b> \u00d71, <b>hub_tray_PN</b> \u00d73, <b>hub_tray_VK</b> \u00d71, <b>hub_tray_AG</b> \u00d71.",
+   "All 7 fit on one A1 mini plate. Black PETG or PLA, flat plate side down, <b>no supports</b> (the hooks only overhang 0.9 mm).",
+   "Each tray is the same Wago pocket as your cabinet power hub: a springy finger at each end clicks over the Wago, and the levers stay free.",
+   "When they're done, push one Wago into one pocket to feel the click before you screw anything down."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Tray G at the hub station",
+  "img": "img/h03_place_G.png",
+  "body": [
+   "Measure to the spot and mark it: <b>UP 13 3/4\"</b> from the front edge, <b>IN 3 3/4\"</b> from the left edge (the left edge is on your right with the board flipped).",
+   "Wire side faces the FRONT edge (down to the cross run). Long edge parallel to the front edge. It sits on the left-edge side of the big disc hole (on your right), just above the cross run.",
+   "Hold the tray with its middle hole on the mark, then drive a <b>#4 \u00d7 1/2\" pan head</b> through each of the 3 holes. If a tie mount is in the way, slide the tray a few mm clear; nothing here needs better than 1/8\".",
+   "The G G letters read upright from the front edge."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Tray A at the hub station",
+  "img": "img/h04_place_A.png",
+  "body": [
+   "Measure to the spot and mark it: <b>UP 14\"</b> from the front edge, <b>IN 11 1/2\"</b> from the left edge (the left edge is on your right with the board flipped).",
+   "Wire side faces the FRONT edge (down to the cross run). Long edge parallel to the front edge. It sits just on the right-edge side of the spine, above the cross run.",
+   "Hold the tray with its middle hole on the mark, then drive a <b>#4 \u00d7 1/2\" pan head</b> through each of the 3 holes. If a tie mount is in the way, slide the tray a few mm clear; nothing here needs better than 1/8\".",
+   "The A A letters read upright from the front edge."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Tray P N at the hub station",
+  "img": "img/h05_place_PN.png",
+  "body": [
+   "Measure to the spot and mark it: <b>UP 11\"</b> from the front edge, <b>IN 7 1/4\"</b> from the left edge (the left edge is on your right with the board flipped).",
+   "Wire side faces the BACK (up toward the cross run). Long edge parallel to the front edge. It sits below the cross run, between the two slings.",
+   "Hold the tray with its middle hole on the mark, then drive a <b>#4 \u00d7 1/2\" pan head</b> through each of the 3 holes. If a tie mount is in the way, slide the tray a few mm clear; nothing here needs better than 1/8\".",
+   "The P N letters read upright from the front edge."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Tray V K at the hub station",
+  "img": "img/h06_place_VK.png",
+  "body": [
+   "Measure to the spot and mark it: <b>UP 14 3/8\"</b> from the front edge, <b>IN 14 1/2\"</b> from the left edge (the left edge is on your right with the board flipped).",
+   "Long edge parallel to the SIDE edges. Wire side faces the LEFT edge (toward tray A). It sits near the right edge, above the cross run.",
+   "Hold the tray with its middle hole on the mark, then drive a <b>#4 \u00d7 1/2\" pan head</b> through each of the 3 holes. If a tie mount is in the way, slide the tray a few mm clear; nothing here needs better than 1/8\".",
+   "The letters run along the tray (V toward the back, K toward the front)."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Pops tray",
+  "img": "img/h07_place_pops.png",
+  "body": [
+   "Measure to the spot and mark it: <b>UP 16 1/2\"</b> from the front edge, <b>IN 6 1/8\"</b> from the left edge (the left edge is on your right with the board flipped).",
+   "Wire side faces the BACK (up toward the upper cross run). Long edge parallel to the front edge. It sits between the big disc hole and the upper cross run.",
+   "Hold the tray with its middle hole on the mark, then drive a <b>#4 \u00d7 1/2\" pan head</b> through each of the 3 holes. If a tie mount is in the way, slide the tray a few mm clear; nothing here needs better than 1/8\".",
+   "The A G letters read upright from the front edge: A on your left, G on your right."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Lanes tray",
+  "img": "img/h08_place_lanes.png",
+  "body": [
+   "Measure to the spot and mark it: <b>UP 27 3/8\"</b> from the front edge, <b>IN 11 5/8\"</b> from the left edge (the left edge is on your right with the board flipped).",
+   "Wire side faces the LEFT edge (on your right), toward the lane run. Long edge parallel to the side edges.",
+   "Hold the tray with its middle hole on the mark, then drive a <b>#4 \u00d7 1/2\" pan head</b> through each of the 3 holes. If a tie mount is in the way, slide the tray a few mm clear; nothing here needs better than 1/8\".",
+   "The letters run along the tray (P toward the back, N toward the front)."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Trough tray (+ 2 new mounts)",
+  "img": "img/h09_place_trough.png",
+  "body": [
+   "Measure to the spot and mark it: <b>UP 6 5/8\"</b> from the front edge, <b>IN 8 1/2\"</b> from the left edge (the left edge is on your right with the board flipped).",
+   "Wire side faces the FRONT edge. Long edge parallel to the front edge. It sits in the open area behind the drain, between the flippers, clear of the right flipper crank's swing. Also stick 2 new tie mounts for its wire branch: <b>NC1</b> at UP 1/2\", IN 9 7/8\" and <b>NC2</b> at UP 3 7/8\", IN 8 1/2\".",
+   "Hold the tray with its middle hole on the mark, then drive a <b>#4 \u00d7 1/2\" pan head</b> through each of the 3 holes. If a tie mount is in the way, slide the tray a few mm clear; nothing here needs better than 1/8\".",
+   "This is a P N tray turned around, so its letters read upside down from the front: P is on your right, N on your left."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Snap in all 14 Wagos, then 2 jumpers",
+  "img": "img/h10_wagos.png",
+  "body": [
+   "Push a 5-way Wago into every pocket, <b>wire openings facing AWAY from the letters</b> (toward the open lip edge = the arrow side), until both end fingers click over it. 14 Wagos: 2 per tray.",
+   "<b>Tray A:</b> cut a 3\" piece of <b>red 16</b>, strip 7/16\" (11 mm) at both ends, and join the two Wagos through their <b>inner</b> ports (the two ports nearest each other). <b>Tray G:</b> same with a 3\" piece of <b>Cat6 brown</b>.",
+   "Those jumpers make each pair one big hub: tray A is 8 free ports of +24 V, tray G is 8 free ports of switch ground.",
+   "No jumper on P N, V K, pops, lanes or trough: their two Wagos carry different things."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Port plan (keep this open)",
+  "img": "img/h11_ports.png",
+  "body": [
+   "This is the whole system: every port on every tray and what lands in it. Dark ports get a wire in this guide. Faded ports are for the slings, saucer, release, disc motor, targets, lanes and trough later.",
+   "<b>Port order doesn't change how it works</b> (every port of a Wago is the same joint), but keeping to this plan makes later steps and fault-finding easy.",
+   "The labels are the harness names, the same ones on the harness map and cut list."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Feed A \u2192 plug C pin 1",
+  "img": "img/h12_feed_A.png",
+  "body": [
+   "Hub A carries +24 V for every coil except the flippers. This one wire brings it from the plug.",
+   "Cut <b>28\" of red 16 AWG</b>. Strip 7/16\" (11 mm) at the hub end only. Tape-flag the far end <b>\"A C-1\"</b>.",
+   "Push it into <b>Tray A, Wago with the jumper</b> (port shown on the port plan), lever down.",
+   "Run it to the nearest run, along it to the spine, and up the spine to the <b>drop</b>. Leave the rest hanging at the drop: it goes into <b>C pin 1</b> later, when the plug end gets trimmed and stripped, like the flipper wires."
+  ],
+  "cuts": [
+   [
+    "A feed",
+    28,
+    "red 16"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Feed G \u2192 plug S1 pin 1",
+  "img": "img/h13_feed_G.png",
+  "body": [
+   "Hub G carries ground for all the contact switches. This one wire brings it from the plug.",
+   "Cut <b>39\" of Cat6 brown</b>. Strip 7/16\" (11 mm) at the hub end only. Tape-flag the far end <b>\"G S1-1\"</b>.",
+   "Push it into <b>Tray G</b> (port shown on the port plan), lever down.",
+   "Run it to the nearest run, along it to the spine, and up the spine to the <b>drop</b>. Leave the rest hanging at the drop: it goes into <b>S1 pin 1</b> later, when the plug end gets trimmed and stripped, like the flipper wires."
+  ],
+  "cuts": [
+   [
+    "G feed",
+    39,
+    "brown"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Feed P \u2192 plug S2 pin 1",
+  "img": "img/h14_feed_P.png",
+  "body": [
+   "Hub P carries 3.3 V for all the IR sensors. This one wire brings it from the plug.",
+   "Cut <b>31\" of Cat6 orange</b>. Strip 7/16\" (11 mm) at the hub end only. Tape-flag the far end <b>\"P S2-1\"</b>.",
+   "Push it into <b>Tray P N, the P Wago</b> (port shown on the port plan), lever down.",
+   "Run it to the nearest run, along it to the spine, and up the spine to the <b>drop</b>. Leave the rest hanging at the drop: it goes into <b>S2 pin 1</b> later, when the plug end gets trimmed and stripped, like the flipper wires."
+  ],
+  "cuts": [
+   [
+    "P feed",
+    31,
+    "orange"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Feed N \u2192 plug S2 pin 2",
+  "img": "img/h15_feed_N.png",
+  "body": [
+   "Hub N carries ground for all the IR sensors. This one wire brings it from the plug.",
+   "Cut <b>31\" of Cat6 brown</b>. Strip 7/16\" (11 mm) at the hub end only. Tape-flag the far end <b>\"N S2-2\"</b>.",
+   "Push it into <b>Tray P N, the N Wago</b> (port shown on the port plan), lever down.",
+   "Run it to the nearest run, along it to the spine, and up the spine to the <b>drop</b>. Leave the rest hanging at the drop: it goes into <b>S2 pin 2</b> later, when the plug end gets trimmed and stripped, like the flipper wires."
+  ],
+  "cuts": [
+   [
+    "N feed",
+    31,
+    "brown"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Feed V \u2192 plug L pin 1",
+  "img": "img/h16_feed_V.png",
+  "body": [
+   "Hub V carries +5 V for the spinner sensor (and the lights later). This one wire brings it from the plug.",
+   "Cut <b>31\" of Cat6 orange-white</b>. Strip 7/16\" (11 mm) at the hub end only. Tape-flag the far end <b>\"V L-1\"</b>.",
+   "Push it into <b>Tray V K, the V Wago</b> (port shown on the port plan), lever down.",
+   "Run it to the nearest run, along it to the spine, and up the spine to the <b>drop</b>. Leave the rest hanging at the drop: it goes into <b>L pin 1</b> later, when the plug end gets trimmed and stripped, like the flipper wires."
+  ],
+  "cuts": [
+   [
+    "V feed",
+    31,
+    "orange-white"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Feed K \u2192 plug L pin 3",
+  "img": "img/h17_feed_K.png",
+  "body": [
+   "Hub K carries ground for the +5 V parts. This one wire brings it from the plug.",
+   "Cut <b>31\" of Cat6 brown-white</b>. Strip 7/16\" (11 mm) at the hub end only. Tape-flag the far end <b>\"K L-3\"</b>.",
+   "Push it into <b>Tray V K, the K Wago</b> (port shown on the port plan), lever down.",
+   "Run it to the nearest run, along it to the spine, and up the spine to the <b>drop</b>. Leave the rest hanging at the drop: it goes into <b>L pin 3</b> later, when the plug end gets trimmed and stripped, like the flipper wires."
+  ],
+  "cuts": [
+   [
+    "K feed",
+    31,
+    "brown-white"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Links to the pops tray",
+  "img": "img/h18_links_0.png",
+  "body": [
+   "Cut <b>A>pops: 24\" red 16 AWG</b> and <b>G>pops: 26\" Cat6 brown</b>. Strip 7/16\" at both ends.",
+   "Each one goes from its station hub to the matching side of the far tray: A \u2192 pops A side, G \u2192 pops G side.",
+   "Run them together along the runs shown and zip-tie them at each tie mount you pass. Don't cinch hard yet: more wires join these runs later."
+  ],
+  "cuts": [
+   [
+    "A>pops",
+    24,
+    "red 16"
+   ],
+   [
+    "G>pops",
+    26,
+    "brown"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Links to the lanes tray",
+  "img": "img/h19_links_1.png",
+  "body": [
+   "Cut <b>P>lanes: 31\" Cat6 orange</b> and <b>N>lanes: 31\" Cat6 brown</b>. Strip 7/16\" at both ends.",
+   "Each one goes from its station hub to the matching side of the far tray: P \u2192 lanes P, N \u2192 lanes N.",
+   "Run them together along the runs shown and zip-tie them at each tie mount you pass. Don't cinch hard yet: more wires join these runs later."
+  ],
+  "cuts": [
+   [
+    "P>lanes",
+    31,
+    "orange"
+   ],
+   [
+    "N>lanes",
+    31,
+    "brown"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Links to the trough tray",
+  "img": "img/h20_links_2.png",
+  "body": [
+   "Cut <b>P>trough: 43\" Cat6 orange</b> and <b>N>trough: 43\" Cat6 brown</b>. Strip 7/16\" at both ends.",
+   "Each one goes from its station hub to the matching side of the far tray: P \u2192 trough P, N \u2192 trough N.",
+   "Run them together along the runs shown and zip-tie them at each tie mount you pass. Don't cinch hard yet: more wires join these runs later."
+  ],
+  "cuts": [
+   [
+    "P>trough",
+    43,
+    "orange"
+   ],
+   [
+    "N>trough",
+    43,
+    "brown"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Hubs",
+  "title": "Beep check (power off)",
+  "img": null,
+  "body": [
+   "Machine unplugged. <b>Pull the 4 green plugs out of the floor bracket</b> (otherwise the cabinet electronics can make false beeps between hubs). Meter on continuity.",
+   "<b>Make a test lead:</b> a 4\" scrap of Cat6, strip 7/16\" at one end and 1/2\" at the other. Push the 7/16\" end into a <b>free port</b> of the Wago you're checking, lever down. The meter probe goes on its bare far end (probe tips don't reach into a Wago). Move it Wago to Wago.",
+   "<b>Other probe:</b> the screw of the plug pin the feed is wired to (C-1, S1-1, S2-1, S2-2, L-1, L-3).",
+   "<table class='beep'><tr><th>Plug pin</th><th>Should beep at</th></tr><tr><td>A feed (C-1)</td><td>both Wagos of tray A, and the pops tray A side</td></tr><tr><td>G feed (S1-1)</td><td>both Wagos of tray G, and the pops tray G side</td></tr><tr><td>P feed (S2-1)</td><td>P at the station, lanes P, trough P</td></tr><tr><td>N feed (S2-2)</td><td>N at the station, lanes N, trough N</td></tr><tr><td>V feed (L-1)</td><td>V only</td></tr><tr><td>K feed (L-3)</td><td>K only</td></tr></table>",
+   "Then the opposite: A feed against G, P, N, V and K must <b>not</b> beep, and P against N must not beep. If anything beeps that shouldn't, stop and find the crossed wire in that tray.",
+   "Take the test lead out when you're done: those ports are needed later."
+  ],
+  "cuts": [],
+  "check": true
+ },
+ {
+  "part": "Pops",
+  "title": "Before the pop wiring: 2 new tie mounts",
+  "img": "img/p01_mounts.png",
+  "body": [
+   "The pops must be built first (pop guide steps 2 to 12: everything except the wires).",
+   "Stick 2 more 3/4\" mounts, each with a #4 \u00d7 1/2\" pan head through the centre: <b>NA</b> at UP 20 5/8\", IN 3 1/8\" (just in front of pop A's coil bracket) and <b>NB</b> at UP 21\", IN 6 1/2\" (in front of pop B's).",
+   "Pop C's Wagos use <b>mount 24</b>, which is already right in front of its bracket.",
+   "The coil Wagos get zip-tied flat onto these. Never leave them hanging: the coil kicks every time the pop fires."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Pops",
+  "title": "Pop A coil: Wagos + diode",
+  "img": "img/p02_coil_A.png",
+  "body": [
+   "Cut <b>PA+: 20\" red 16 AWG</b> and <b>PA-: 33\" black 16 AWG</b>. Strip 7/16\" on one end of each.",
+   "Two 3-way Wagos. <b>Red Wago:</b> one coil lead, the diode's <b>striped</b> leg, the red wire. <b>Other Wago:</b> the other coil lead, the diode's plain leg, the black wire. Same as the flippers.",
+   "Zip-tie the pair flat onto <b>new mount NA</b>.",
+   "<b>Where the far ends go:</b> the <b>red</b> runs to the <b>pops tray, A side</b> (the Wago at the A letter, with the A>pops link): any free port. The <b>black</b> runs to the drop and into <b>plug C pin 6</b>. Route both as shown on the next two steps' pictures."
+  ],
+  "cuts": [
+   [
+    "PA+",
+    20,
+    "red 16"
+   ],
+   [
+    "PA-",
+    33,
+    "black 16"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Pops",
+  "title": "Pop B coil: Wagos + diode",
+  "img": "img/p03_coil_B.png",
+  "body": [
+   "Cut <b>PB+: 16\" red 16 AWG</b> and <b>PB-: 31\" black 16 AWG</b>. Strip 7/16\" on one end of each.",
+   "Two 3-way Wagos. <b>Red Wago:</b> one coil lead, the diode's <b>striped</b> leg, the red wire. <b>Other Wago:</b> the other coil lead, the diode's plain leg, the black wire. Same as the flippers.",
+   "Zip-tie the pair flat onto <b>new mount NB</b>.",
+   "<b>Where the far ends go:</b> the <b>red</b> runs to the <b>pops tray, A side</b> (the Wago at the A letter, with the A>pops link): any free port. The <b>black</b> runs to the drop and into <b>plug C pin 7</b>. Route both as shown on the next two steps' pictures."
+  ],
+  "cuts": [
+   [
+    "PB+",
+    16,
+    "red 16"
+   ],
+   [
+    "PB-",
+    31,
+    "black 16"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Pops",
+  "title": "Pop C coil: Wagos + diode",
+  "img": "img/p04_coil_C.png",
+  "body": [
+   "Cut <b>PC+: 14\" red 16 AWG</b> and <b>PC-: 30\" black 16 AWG</b>. Strip 7/16\" on one end of each.",
+   "Two 3-way Wagos. <b>Red Wago:</b> one coil lead, the diode's <b>striped</b> leg, the red wire. <b>Other Wago:</b> the other coil lead, the diode's plain leg, the black wire. Same as the flippers.",
+   "Zip-tie the pair flat onto <b>mount 24</b>.",
+   "<b>Where the far ends go:</b> the <b>red</b> runs to the <b>pops tray, A side</b> (the Wago at the A letter, with the A>pops link): any free port. The <b>black</b> runs to the drop and into <b>plug C pin 8</b>. Route both as shown on the next two steps' pictures."
+  ],
+  "cuts": [
+   [
+    "PC+",
+    14,
+    "red 16"
+   ],
+   [
+    "PC-",
+    30,
+    "black 16"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Pops",
+  "title": "Switch wires on the contact plates",
+  "img": "img/p05_switch.png",
+  "body": [
+   "If you haven't crimped the plate wires yet, use these lengths (they replace the ones in the pop guide's table): pop A Cat6 blue <b>41\"</b> + Cat6 brown <b>20\"</b>, pop B Cat6 blue <b>37\"</b> + Cat6 brown <b>16\"</b>, pop C Cat6 blue <b>35\"</b> + Cat6 brown <b>14\"</b>.",
+   "Both are single Cat6 wires. The plates are both black: the <b>thin</b> one goes against the board, the <b>thick</b> one (bigger centre hole, recessed screw holes) outside. <b>Either wire can go on either plate</b>: the contact screw touches both washers at once. Washer in the pocket, ring terminal on top, as in the pop guide.",
+   "<b>Where the far ends go:</b> the 3 <b>short browns</b> (20\", 16\", 14\") are switch grounds: each goes to the <b>pops tray, G side</b> (the Wago at the G letter, with the G>pops link), any free port. The 3 <b>long blues</b> (41\", 37\", 35\") are the switch signals: down to the drop and into <b>plug S1 pin 4</b> (pop A), <b>pin 5</b> (pop B), <b>pin 6</b> (pop C).",
+   "Next step's picture shows the brown route into the tray; the one after shows the blue route to the drop."
+  ],
+  "cuts": [
+   [
+    "swPA",
+    41,
+    "blue"
+   ],
+   [
+    "swPB",
+    37,
+    "blue"
+   ],
+   [
+    "swPC",
+    35,
+    "blue"
+   ],
+   [
+    "swPA gnd",
+    20,
+    "brown"
+   ],
+   [
+    "swPB gnd",
+    16,
+    "brown"
+   ],
+   [
+    "swPC gnd",
+    14,
+    "brown"
+   ]
+  ],
+  "check": null
+ },
+ {
+  "part": "Pops",
+  "title": "Reds and browns into the pops tray",
+  "img": "img/p06_tray.png",
+  "body": [
+   "Run each pop's <b>red</b> (PA+, PB+, PC+) and <b>brown</b> (swPA gnd, swPB gnd, swPC gnd) down its branch to the upper cross run, along it to the pops tray, and in at the tray's wire side.",
+   "Strip 7/16\" to fit them as they reach the tray. <b>Reds into the A side</b> (where the A>pops link already is), <b>browns into the G side</b> (with G>pops).",
+   "Ports per the port plan: A side = A>pops, PA+, PB+, PC+, spare. G side = G>pops, swPA gnd, swPB gnd, swPC gnd, spare."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Pops",
+  "title": "Blacks and blues to the drop",
+  "img": "img/p07_run.png",
+  "body": [
+   "The 3 <b>blacks</b> (PA-, PB-, PC-) and 3 <b>blues</b> (swPA, swPB, swPC) run down each pop's branch to the upper cross run, along it toward the right edge to the spine, and down the spine to the drop.",
+   "Zip-tie the bundle at <b>mounts 24, 23, 22</b> and the drop mount <b>21</b>, plus the branch mounts on the way (NA, NB, 29). Snug, not crushed: more wires join later.",
+   "Leave the long tails at the drop. The far ends are already tape-flagged."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Pops",
+  "title": "Into the plugs",
+  "img": "img/p08_plugs.png",
+  "body": [
+   "Unplug the green plugs from the floor bracket so you can work on them at the board.",
+   "<b>Plug C:</b> pin 6 = PA- (pop A black), pin 7 = PB-, pin 8 = PC-. <b>Plug S1:</b> pin 4 = swPA (pop A blue), pin 5 = swPB, pin 6 = swPC.",
+   "(The 6 hub feeds are already in C-1, S1-1, S2-1, S2-2, L-1 and L-3: leave them.)",
+   "For each wire: route it from the drop to its pin with a little slack, trim it there, strip 1/4\", screw it down, tug it. Pin 1 is the end nearest the left wall."
+  ],
+  "cuts": [],
+  "check": null
+ },
+ {
+  "part": "Pops",
+  "title": "Test the pops",
+  "img": null,
+  "body": [
+   "Plugs back in. USB <b>unplugged</b>. Hold START while you switch the machine on (test mode). Open the Serial Monitor or the wireless console.",
+   "<b>Switches:</b> push each pop's skirt down by hand. the console should show pop A on S1-4, pop B on S1-5, pop C on S1-6.",
+   "<b>Coils:</b> Fire each pop once (k 4, k 5, k 6). Each ring should snap down.",
+   "If a pop doesn't fire: check its red reaches the pops tray A side and its black is in the right C pin. If a switch doesn't show: check its brown in the G side and its blue in S1."
+  ],
+  "cuts": [],
+  "check": true
+ }
+]

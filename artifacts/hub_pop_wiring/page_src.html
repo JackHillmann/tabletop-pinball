@@ -1,0 +1,163 @@
+<title>Hubs and Pop Wiring</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one step at a time. Sticky top bar (part + progress), big picture, short instructions, cut chips, Back / Next pinned at the bottom. */
+:root {
+  --bg: #f3efe7; --panel: #fffdf9; --ink: #1f2124; --muted: #6a6660; --line: #ddd5c7;
+  --wago: #e07b00; --wago-soft: #fbe7cf; --wood: #ead9b8; --ok: #2e7d32; --ok-soft: #e3f1e3;
+  --red: #c8102e; --brown: #8b5a2b; --blue: #2f6fd0; --orange: #e07b00; --black: #222222; --orw: #e8a85a; --brw: #a07a52;
+  --f-head: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #17181a; --panel: #212226; --ink: #ecebe8; --muted: #a29d95; --line: #35363b;
+  --wago: #ff9a2e; --wago-soft: #3a2a17; --wood: #3a3226; --ok: #6cc070; --ok-soft: #1f3321;
+  --red: #ff5a6e; --brown: #c8925c; --blue: #6ea0ff; --orange: #ff9a2e; --black: #d8d8d8; --orw: #f0c080; --brw: #c8a27a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #17181a; --panel: #212226; --ink: #ecebe8; --muted: #a29d95; --line: #35363b;
+  --wago: #ff9a2e; --wago-soft: #3a2a17; --wood: #3a3226; --ok: #6cc070; --ok-soft: #1f3321;
+  --red: #ff5a6e; --brown: #c8925c; --blue: #6ea0ff; --orange: #ff9a2e; --black: #d8d8d8; --orw: #f0c080; --brw: #c8a27a; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--f-body); margin: 0 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel) }
+.wrap { max-width: 1060px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line) }
+header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-block: 10px }
+h1 { font: 700 1.35rem/1.1 var(--f-head); margin: 0; letter-spacing: .01em }
+.parts { display: flex; gap: 6px }
+.parts button { font: 600 .9rem var(--f-head); letter-spacing: .04em; text-transform: uppercase; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 12px; cursor: pointer }
+.parts button[aria-pressed="true"] { background: var(--wago); border-color: var(--wago); color: #fff }
+.prog { flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 10px }
+.bar { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden }
+.bar i { display: block; height: 100%; background: var(--ok); width: 0; transition: width .25s }
+.prog span { font: 500 .8rem var(--f-mono); color: var(--muted); white-space: nowrap }
+main { padding-block: 18px 110px }
+.eyebrow { font: 600 .8rem var(--f-head); letter-spacing: .1em; text-transform: uppercase; color: var(--wago) }
+h2 { font: 700 clamp(1.5rem, 3.4vw, 2.1rem)/1.1 var(--f-head); margin: 2px 0 14px; text-wrap: balance }
+.fig { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: zoom-in; margin-bottom: 16px }
+.fig img { display: block; width: 100%; height: auto }
+.fig .hint { font: 500 .75rem var(--f-mono); color: #777; padding: 4px 10px; border-top: 1px solid #eee; background: #fafafa }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px }
+@media (min-width: 860px) { .cols.has-cuts { grid-template-columns: minmax(0, 1fr) 280px } }
+ol.do { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; max-width: 70ch }
+ol.do li::marker { font: 700 1rem var(--f-head); color: var(--wago) }
+code { font: 500 .88em var(--f-mono); background: var(--wago-soft); padding: 1px 5px; border-radius: 4px }
+.cuts { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; align-self: start }
+.cuts h3 { font: 700 .95rem var(--f-head); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 8px; color: var(--muted) }
+.cut { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--line) }
+.cut:first-of-type { border-top: 0 }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.25) }
+.cut b { font: 600 .92rem var(--f-mono) }
+.cut small { display: block; color: var(--muted); font-size: .78rem }
+.cut .len { font: 700 1.25rem var(--f-head); font-variant-numeric: tabular-nums }
+table.beep { border-collapse: collapse; width: 100%; max-width: 640px; margin-top: 4px; font-size: .92rem }
+table.beep th, table.beep td { text-align: left; border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top }
+table.beep th { font: 600 .8rem var(--f-head); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.done { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; font-weight: 600 }
+.done input { width: 20px; height: 20px; accent-color: var(--ok) }
+.done.on { background: var(--ok-soft); border-color: var(--ok) }
+nav.steps { margin-top: 26px }
+nav.steps h3 { font: 700 .95rem var(--f-head); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px }
+nav.steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 14px }
+nav.steps button { width: 100%; text-align: left; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 6px; align-items: baseline; border: 0; background: transparent; color: var(--ink); padding: 5px 6px; border-radius: 6px; cursor: pointer; font: 400 .9rem var(--f-body) }
+nav.steps button:hover { background: var(--wago-soft) }
+nav.steps button .n { font: 600 .8rem var(--f-mono); color: var(--muted) }
+nav.steps button.cur { background: var(--wago-soft); font-weight: 600 }
+nav.steps button.ok .n { color: var(--ok) }
+nav.steps button.ok .n::after { content: " ✓" }
+nav.steps .ph { grid-column: 1 / -1; font: 700 .85rem var(--f-head); letter-spacing: .08em; text-transform: uppercase; color: var(--wago); margin-top: 8px }
+footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px) }
+footer .wrap { display: flex; gap: 10px; padding-block: 10px; align-items: center }
+footer button { font: 700 1.05rem var(--f-head); letter-spacing: .03em; border-radius: 10px; padding: 12px 18px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--ink) }
+footer #next { flex: 1; background: var(--wago); border-color: var(--wago); color: #fff }
+footer button:disabled { opacity: .4; cursor: default }
+footer .where { font: 500 .8rem var(--f-mono); color: var(--muted); white-space: nowrap }
+button:focus-visible, label:focus-within { outline: 3px solid var(--blue); outline-offset: 2px }
+#zoom { position: fixed; inset: 0; z-index: 20; background: rgba(10,10,12,.92); overflow: auto; cursor: zoom-out; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) }
+#zoom img { display: block; width: 180%; max-width: none; margin: 0 auto; background: #fff }
+@media (min-width: 1200px) { #zoom img { width: 140% } }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none } }
+</style>
+
+<header><div class="wrap">
+  <h1>Hubs + Pop Wiring</h1>
+  <div class="parts" role="group" aria-label="Part">
+    <button id="p-hubs" aria-pressed="true">1 · Hubs</button>
+    <button id="p-pops" aria-pressed="false">2 · Pops</button>
+  </div>
+  <div class="prog"><div class="bar"><i id="bar"></i></div><span id="cnt">0 / 0 done</span></div>
+</div></header>
+
+<main class="wrap">
+  <div class="eyebrow" id="eb"></div>
+  <h2 id="ttl"></h2>
+  <div class="fig" id="fig"><img id="img" alt=""><div class="hint">Tap the picture to zoom</div></div>
+  <div class="cols" id="cols">
+    <ol class="do" id="body"></ol>
+    <aside class="cuts" id="cuts" hidden><h3>Cut these</h3><div id="cutlist"></div></aside>
+  </div>
+  <label class="done" id="donebox"><input type="checkbox" id="done"> Done with this step</label>
+  <nav class="steps" aria-label="All steps"><h3>All steps</h3><ol id="list"></ol></nav>
+</main>
+
+<footer><div class="wrap">
+  <button id="prev">← Back</button>
+  <button id="next">Next →</button>
+  <span class="where" id="where"></span>
+</div></footer>
+<div id="zoom" hidden><img id="zimg" alt=""></div>
+
+<script>
+const STEPS = __STEPS__;
+const COL = {"red 16": "var(--red)", "black 16": "var(--black)", "blue": "var(--blue)", "brown": "var(--brown)", "orange": "var(--orange)", "orange-white": "var(--orw)", "brown-white": "var(--brw)"};
+const KEY = "cyclones-hubs-pops-v1";
+let st = { i: 0, done: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s.i === "number") st = s; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+function list() {
+  const ol = $("list"); ol.innerHTML = ""; let part = "";
+  STEPS.forEach((s, i) => {
+    if (s.part !== part) { part = s.part; const li = document.createElement("li"); li.className = "ph"; li.textContent = part === "Hubs" ? "Part 1 · Hub trays" : "Part 2 · Pop wiring"; ol.appendChild(li); }
+    const li = document.createElement("li"); const b = document.createElement("button");
+    b.innerHTML = `<span class="n">${String(i + 1).padStart(2, "0")}</span><span>${s.title}</span>`;
+    b.className = (i === st.i ? "cur " : "") + (st.done[i] ? "ok" : "");
+    b.onclick = () => go(i, true); li.appendChild(b); ol.appendChild(li);
+  });
+}
+function go(i, scroll) {
+  st.i = Math.max(0, Math.min(STEPS.length - 1, i)); save();
+  const s = STEPS[st.i];
+  $("eb").textContent = `${s.part === "Hubs" ? "Part 1 · Hub trays" : "Part 2 · Pop wiring"} · step ${st.i + 1} of ${STEPS.length}`;
+  $("ttl").textContent = s.title;
+  if (s.img) { $("fig").hidden = false; $("img").src = s.img; $("img").alt = s.title; } else { $("fig").hidden = true; }
+  $("body").innerHTML = s.body.map(t => `<li>${t}</li>`).join("");
+  const c = $("cuts"); c.hidden = !s.cuts.length; $("cols").classList.toggle("has-cuts", !!s.cuts.length);
+  $("cutlist").innerHTML = s.cuts.map(([lab, inch, kind]) =>
+    `<div class="cut"><span class="sw" style="background:${COL[kind] || "#999"}"></span><div><b>${lab}</b><small>${kind.includes(" 16") ? kind.replace(" 16", " 16 AWG") : "Cat6 " + kind}</small></div><span class="len">${inch}"</span></div>`).join("");
+  $("done").checked = !!st.done[st.i]; $("donebox").classList.toggle("on", !!st.done[st.i]);
+  $("prev").disabled = st.i === 0;
+  $("next").textContent = st.i === STEPS.length - 1 ? "Last step" : "Next →"; $("next").disabled = st.i === STEPS.length - 1;
+  $("where").textContent = `${st.i + 1} / ${STEPS.length}`;
+  $("p-hubs").setAttribute("aria-pressed", s.part === "Hubs"); $("p-pops").setAttribute("aria-pressed", s.part === "Pops");
+  const n = Object.values(st.done).filter(Boolean).length;
+  $("bar").style.width = (100 * n / STEPS.length) + "%"; $("cnt").textContent = `${n} / ${STEPS.length} done`;
+  list();
+  if (scroll) window.scrollTo({ top: 0, behavior: "auto" });
+}
+$("prev").onclick = () => go(st.i - 1, true);
+$("next").onclick = () => { st.done[st.i] = true; go(st.i + 1, true); };
+$("done").onchange = e => { st.done[st.i] = e.target.checked; go(st.i, false); };
+$("p-hubs").onclick = () => go(0, true);
+$("p-pops").onclick = () => go(STEPS.findIndex(s => s.part === "Pops"), true);
+$("fig").onclick = () => { $("zimg").src = $("img").src; $("zoom").hidden = false; };
+$("zoom").onclick = () => { $("zoom").hidden = true; };
+document.addEventListener("keydown", e => {
+  if (!$("zoom").hidden && e.key === "Escape") { $("zoom").hidden = true; return; }
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") go(st.i + 1, true); if (e.key === "ArrowLeft") go(st.i - 1, true);
+});
+go(st.i, false);
+</script>

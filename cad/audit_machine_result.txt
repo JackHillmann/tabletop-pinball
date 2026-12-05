@@ -1,0 +1,39 @@
+   1926.2 mm3  cab D front                              x  playfield board                          at cab (222, 123, -18) size 404.8 x 9.3 x 1.0
+    165.2 mm3  side_rail#right 4                        x  cab E back                               at cab (422, 297, -788) size 9.0 x 2.0 x 18.3
+    165.1 mm3  side_rail#left 4                         x  cab E back                               at cab (23, 297, -788) size 9.0 x 2.0 x 18.3
+    156.7 mm3  ball_release_cap                         x  coil hw_release_sol 16                   at cab (370, 110, -48) size 9.4 x 12.4 x 10.6
+    156.7 mm3  saucer_fork                              x  coil hw_saucer_sol 15                    at cab (367, 134, -508) size 11.1 x 14.6 x 13.8
+    113.5 mm3  pop_yoke#C                               x  coil hw_pop_sol 6                        at cab (142, 150, -530) size 2.3 x 7.5 x 9.7
+    113.5 mm3  pop_yoke#B                               x  coil hw_pop_sol 4                        at cab (184, 159, -609) size 2.3 x 7.5 x 9.7
+    113.5 mm3  sling_slider_left                        x  coil hw_sling_sol_left 8                 at cab (110, 126, -258) size 8.8 x 3.4 x 10.7
+    113.5 mm3  pop_yoke#A                               x  coil hw_pop_sol 2                        at cab (99, 158, -599) size 2.3 x 7.5 x 9.7
+    113.5 mm3  sling_slider_right                       x  coil hw_sling_sol_right 11               at cab (308, 126, -258) size 8.8 x 3.4 x 10.7
+     64.9 mm3  flipper_link#left                        x  coil hw_flip_sol_left 0                  at cab (124, 107, -114) size 7.1 x 3.1 x 7.0
+     64.9 mm3  flipper_link#right                       x  coil hw_flip_sol_right_src 1             at cab (294, 107, -114) size 7.1 x 3.1 x 7.0
+     60.5 mm3  plunger_collar                           x  corner_front#front R                     at cab (422, 137, 1) size 2.5 x 13.9 x 2.6
+     13.4 mm3  pop_ring#A                               x  steel hw_pop_rods 3                      at cab (99, 214, -593) size 50.0 x 1.3 x 6.0
+     13.4 mm3  pop_ring#C                               x  steel hw_pop_rods 7                      at cab (142, 207, -524) size 50.0 x 1.3 x 6.0
+     13.4 mm3  pop_ring#B                               x  steel hw_pop_rods 5                      at cab (184, 216, -603) size 50.0 x 1.3 x 6.0
+     12.7 mm3  saucer_cup                               x  playfield board                          at cab (358, 162, -489) size 58.0 x 5.6 x 50.0
+     11.0 mm3  rubber hw_sling_band_right 12            x  steel hw_sling_switch_right 13           at cab (313, 163, -252) size 24.0 x 11.7 x 79.3
+     11.0 mm3  rubber hw_sling_band_left 9              x  steel hw_sling_switch_left 10            at cab (104, 163, -252) size 24.0 x 11.7 x 79.3
+      5.4 mm3  ramp_3                                   x  ramp_4                                   at cab (58, 215, -486) size 41.3 x 2.3 x 15.4
+      4.3 mm3  target_face_C                            x  leaf switch C                            at cab (28, 183, -450) size 0.3 x 4.3 x 4.4
+      4.3 mm3  target_face_Y                            x  leaf switch Y                            at cab (28, 175, -373) size 0.3 x 4.3 x 4.4
+      3.9 mm3  ramp_4                                   x  cab C left side                          at cab (18, 192, -345) size 0.0 x 18.1 x 21.7
+      3.9 mm3  ramp_3                                   x  cab C left side                          at cab (18, 208, -494) size 0.0 x 18.1 x 21.7
+      3.1 mm3  ramp_1                                   x  ramp_2                                   at cab (218, 239, -655) size 37.2 x 4.6 x 33.3
+      1.4 mm3  ramp_2                                   x  ramp_3                                   at cab (86, 238, -647) size 37.2 x 3.5 x 28.9
+      1.1 mm3  side_rail#right 4                        x  cab C right side                         at cab (435, 287, -702) size 18.3 x 21.2 x 189.8
+      1.1 mm3  side_rail#right 3                        x  cab C right side                         at cab (435, 266, -512) size 18.3 x 21.1 x 189.6
+      1.1 mm3  side_rail#right 1                        x  cab C right side                         at cab (435, 224, -133) size 18.3 x 21.1 x 189.5
+      1.1 mm3  side_rail#right 2                        x  cab C right side                         at cab (435, 245, -322) size 18.3 x 21.1 x 189.4
+      0.1 mm3  side_rail#left 2                         x  side_rail#left 3                         at cab (12, 246, -418) size 30.3 x 24.4 x 2.7
+      0.1 mm3  side_rail#right 1                        x  side_rail#right 2                        at cab (432, 225, -229) size 30.3 x 24.4 x 2.7
+      0.1 mm3  side_rail#right 3                        x  side_rail#right 4                        at cab (432, 267, -608) size 30.3 x 24.4 x 2.7
+      0.1 mm3  side_rail#left 3                         x  side_rail#left 4                         at cab (12, 267, -608) size 30.3 x 24.4 x 2.7
+      0.1 mm3  side_rail#left 1                         x  side_rail#left 2                         at cab (12, 225, -229) size 30.3 x 24.4 x 2.7
+      0.1 mm3  side_rail#right 2                        x  side_rail#right 3                        at cab (432, 246, -418) size 30.3 x 24.4 x 2.7
+      0.1 mm3  ball 27                                  x  ball 28                                  at cab (342, 140, -48) size 0.2 x 1.8 x 1.8
+      0.1 mm3  target_clamp Y                           x  leaf switch Y                            at cab (30, 184, -412) size 0.1 x 2.0 x 17.4
+      0.1 mm3  target_clamp C                           x  leaf switch C                            at cab (30, 193, -492) size 0.1 x 2.0 x 17.4

@@ -1,0 +1,526 @@
+<title>Tabletop Pinball Layout Draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: playable table first (score strip, 3D view, flipper buttons), then the layout numbers.
+   Same shop-sheet family as the install guide: cardinal + gold on cool greys. */
+:root{
+  --bg:#eceff1; --panel:#ffffff; --fg:#1a1f24; --muted:#59636d; --line:#d2d8dd;
+  --accent:#a3192e; --gold:#b98a0c; --scene:#dfe3e6; --dmd:#1a0d0f; --dmdText:#ff4a3d;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c;
+  --accent:#ef5468; --gold:#f0c23a; --scene:#1a1f24; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c;
+  --accent:#ef5468; --gold:#f0c23a; --scene:#1a1f24; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:16px;padding-block:20px 48px;display:grid;gap:16px}
+header h1{font-family:var(--display);font-weight:700;font-size:2.1rem;margin:0;line-height:1.05;text-wrap:balance}
+header p{margin:.3rem 0 0;color:var(--muted);max-width:65ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px}
+.seg button{font:600 .9rem var(--body);border:0;border-radius:5px;padding:.45rem .7rem;cursor:pointer;background:transparent;color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dmd{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--dmd);border-radius:8px;padding:.5rem .9rem;font:700 1.5rem var(--mono);color:var(--dmdText);text-shadow:0 0 8px #ff3b2f88;font-variant-numeric:tabular-nums;letter-spacing:.12em}
+.dmd small{font:500 .8rem var(--mono);letter-spacing:.06em;color:#ff8a7f}
+.viewer{position:relative;height:min(76vh,760px);min-height:420px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--scene)}
+.viewer canvas{display:block;width:100%;height:100%;touch-action:none}
+.msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:700 1.6rem var(--display);letter-spacing:.04em;color:#fff;background:#a3192ee6;padding:.4rem 1rem;border-radius:6px;pointer-events:none;text-align:center}
+.keyhint{position:absolute;right:10px;top:10px;font:600 .8rem var(--body);background:var(--panel);color:var(--fg);border:1px solid var(--accent);border-radius:6px;padding:.3rem .6rem;pointer-events:none}
+.viewer:focus{outline:none}
+.pads{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pad{font:700 1.05rem var(--display);letter-spacing:.06em;text-transform:uppercase;padding:1rem .5rem;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.pad.launch{background:var(--accent);border-color:var(--accent);color:#fff}
+.pad.on{background:var(--gold);border-color:var(--gold);color:#1a1f24}
+.keys{color:var(--muted);font:500 .8rem var(--mono);margin:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.card h2{font-family:var(--display);font-weight:600;font-size:1.3rem;margin:0 0 .5rem;letter-spacing:.02em;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td{padding:.35rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-family:var(--mono);font-size:.85rem;color:var(--accent);white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}
+ul{margin:0;padding-left:1.2rem;display:grid;gap:.4rem}
+.note{color:var(--muted);font-size:.9rem;margin:.7rem 0 0}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Tabletop Pinball Layout Draft</h1>
+    <p>Second draft: a 16 × 30" playfield at the real 6.5° tilt, with your 3/4" ball and 2" flippers. Play it to judge the size and the shots. Nothing here is final.</p>
+  </header>
+
+  <div class="bar">
+    <div class="seg"><button id="mute" aria-pressed="false">Sound on</button></div>
+    <div class="seg" role="group" aria-label="Camera">
+      <button data-view="player" aria-pressed="true">Player view</button>
+      <button data-view="top" aria-pressed="false">Top-down</button>
+      <button data-view="side" aria-pressed="false">Side</button>
+    </div>
+  </div>
+
+  <div class="dmd" aria-live="polite"><span id="score">00000000</span><small id="balls">BALL 1 OF 3</small></div>
+
+  <div class="viewer" id="viewer" tabindex="0" aria-label="Pinball table">
+    <div class="msg" id="msg">Hold LAUNCH, then let go</div>
+    <div class="keyhint" id="keyhint" hidden>Click the table to use the keyboard</div>
+  </div>
+
+  <div class="pads">
+    <button class="pad" id="padL">Left flipper</button>
+    <button class="pad launch" id="padP">Launch</button>
+    <button class="pad" id="padR">Right flipper</button>
+  </div>
+  <p class="keys">Keyboard: Z or ← left flipper · / or → right flipper · hold Space to pull the plunger · drag the table to orbit</p>
+
+  <div class="cols">
+    <section class="card">
+      <h2>What's on it</h2>
+      <ul>
+        <li><b>I · S · U top lanes.</b> Roll through all three for a bonus.</li>
+        <li><b>Cyclone spinner</b> on the right. Best shot is from the left flipper.</li>
+        <li><b>3 pop bumpers</b> in a triangle, upper left, gold caps.</li>
+        <li><b>C · Y targets</b> on the left wall. Hit both for a bonus.</li>
+        <li><b>2 slingshots</b> above the flippers, plus inlanes and outlanes.</li>
+        <li><b>Plunger lane</b> on the right side. Lost balls roll down the rail under the flippers and wait in line at a pocket; a kicker pops the next one onto the plunger. A short wall at the bottom of the right outlane turns those balls onto the rail too, so every lost ball goes through the trough.</li>
+        <li><b>Printed ramp</b> next to the spinner. Shoot up it hard enough and the ball climbs, U-turns over the top, rides down the left wall into a round funnel cup and drops through its hole straight into the left inlane, back to your left flipper.</li>
+        <li><b>Spinning disc</b> in the middle. A motor spins it and it flings the ball sideways.</li>
+        <li><b>Hilton saucer</b> on the right. It catches the ball, holds it, then kicks it back to the flippers.</li>
+        <li><b>Shoot Again light</b> between the flippers. It blinks for the first 10 seconds of each ball. Drain during that time and you get the ball back, once per ball.</li>
+      </ul>
+      <p class="note"><b>The goal: multiball.</b> Spell I·S·U and hit both C·Y targets to light the saucer. Hit the saucer to start <b>Multiball</b>: the saucer holds your ball, a second ball comes to the plunger, and when you launch it the saucer lets go. For 30 seconds scoring is doubled: spins count triple and every ramp is a 5,000 jackpot. Finish 3 modes for the Champion bonus bonus.</p>
+    </section>
+    <section class="card">
+      <h2>Key positions</h2>
+      <table>
+        <tr><td>Playfield</td><td>16 × 30"</td></tr>
+        <tr><td>Left flipper pivot (from bottom-left)</td><td>4.8", 4.1"</td></tr>
+        <tr><td>Right flipper pivot</td><td>10.0", 4.1"</td></tr>
+        <tr><td>Gap between flipper tips</td><td>1.4"</td></tr>
+        <tr><td>Pop bumper cluster center</td><td>5.4", 21.4"</td></tr>
+        <tr><td>Spinner</td><td>10.8", 19.3"</td></tr>
+        <tr><td>Top lanes</td><td>25½–27½" up</td></tr>
+        <tr><td>Spinning disc center</td><td>7.5", 14.9"</td></tr>
+        <tr><td>Ramp entrance</td><td>8.9", 18.5"</td></tr>
+        <tr><td>Saucer</td><td>13.3", 18.5"</td></tr>
+        <tr><td>Plunger lane width</td><td>1"</td></tr>
+      </table>
+      <p class="note">Measured from the bottom-left corner of the playfield: across, then up.</p>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+// ================= layout (mm; x across from the left edge, y up the table from the bottom edge) =================
+const W = 406, H = 762, R = 9.525, TILT = 6.5*Math.PI/180, G = 9810*Math.sin(TILT);
+const LANE_X = 378;                       // plunger lane wall
+const CX = LANE_X/2;                      // centre of the playing area
+const mx = x => LANE_X - x;               // mirror left -> right
+const D2R = Math.PI/180;
+const FL = {len:52, r0:9, r1:4.5, swing:40*D2R, up:23, down:14};
+const flippers = [
+  {p:[CX-66,105], rest:-30*D2R, dir:1, key:false},
+  {p:[CX+66,105], rest:(180+30)*D2R, dir:-1, key:false}
+];
+flippers.forEach(f=>{f.th=f.rest; f.w=0;});
+
+const segs = [], circles = [], T = 3;     // T = half wall thickness
+function seg(a,b,kind='wall',id){segs.push({a,b,kind,id});}
+function arc(c,r,a0,a1,n,kind){let prev=null;for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*D2R,p=[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)];if(prev)seg(prev,p,kind);prev=p;}}
+// outer walls (centred 3 mm outside the playfield so the inner faces sit on the edges)
+seg([-T,0],[-T,H-100],'outer'); arc([100,H-100],100+T,180,90,10,'outer'); seg([100,H+T],[W-170,H+T],'outer');
+arc([W-170,H-170],170+T,90,0,14,'outer'); seg([W+T,H-170],[W+T,0],'outer');
+seg([LANE_X,40],[LANE_X,580]);            // plunger lane wall (gap at the bottom lets the returning ball in)
+// ball return rail: drained balls roll down it to the right, through the gap, onto the plunger
+const RET={a:[0,62],b:[LANE_X,12]}; seg(RET.a,RET.b,'return');
+const DRAIN_SW={x:241,y:42.6};           // drain rollover switch on the rail, upstream of the ball queue (moved from 269: clears the right flipper coil)
+// right outlane (added): its own rollover, wired in parallel with the drain switch, and a deflector wall that turns the ball
+// left onto the rail upstream of the queue. Without it the ball fell past the pocket straight into the plunger lane.
+const OUTLANE_SW={x:361.5,y:140}; seg([371,100],[285,72]);
+// ball trough = the return rail. The front ball sits in a 16 mm POCKET; a solenoid under it pops it into the plunger lane.
+const POCKET=[350.6,28.2], QUEUE=[[350.6,28.2],[331.8,30.7],[313.0,33.2]];
+// one-way gate across the top of the plunger lane: lets the launched ball out, stops a ball coming back down into the lane
+// angled up toward the outer wall, so a ball that lands on top rolls off over the end of the lane wall onto the playfield
+const GATE={a:[LANE_X+3,586],b:[W,604],ang:0}; {const d=[GATE.b[0]-GATE.a[0],GATE.b[1]-GATE.a[1]],L=Math.hypot(...d);GATE.n=[-d[1]/L,d[0]/L];GATE.len=L;GATE.dir=Math.atan2(d[1],d[0]);}
+seg(GATE.a,GATE.b,'gate');
+const gateSide=p=>(p[0]-GATE.a[0])*GATE.n[0]+(p[1]-GATE.a[1])*GATE.n[1];   // > 0 = playfield side, < 0 = lane side             // drain rollover switch on the rail
+seg([LANE_X,12],[W,8],'plungerFloor');      // lane bottom keeps sloping right, so the ball settles against the outer wall, square on the plunger
+// left lower area, mirrored for the right
+function sides(f){
+  seg(f([112,123]),f([29,170])); seg(f([29,170]),f([29,290]));        // inlane floor + inlane/outlane divider
+  const P1=f([62,300]),P2=f([62,195]),P3=f([100,173]);
+  seg(P1,P2); seg(P2,P3); seg(P1,P3,'sling',f===ID?0:1);
+  circles.push({c:f([29,290]),r:5,kind:'post'},{c:P1,r:5,kind:'post'},{c:P3,r:5,kind:'post'});
+}
+const ID = p=>p, MX = p=>[mx(p[0]),p[1]];
+sides(ID); sides(MX);
+// spinner lane
+seg([250,430],[250,550]); seg([297,430],[297,550]);
+circles.push({c:[250,550],r:5,kind:'post'},{c:[297,550],r:5,kind:'post'});
+const SPIN = {x0:253,x1:294,y:490,ang:0,w:0};
+// top lanes I S U
+const LANES = [110,150,190,230];
+LANES.forEach(x=>{seg([x,650],[x,700]); circles.push({c:[x,650],r:5,kind:'post'});});
+const LANE_SENS = [0,1,2].map(i=>({x0:LANES[i]+4,x1:LANES[i+1]-4,y0:660,y1:695,lit:false,inside:false,ch:'ISU'[i]}));
+// pop bumper
+const BUMPERS = [[95,565],[180,575],[138,495]].map(c=>({c,r:26,kind:'bumper',flash:0})); circles.push(...BUMPERS);
+// C Y standup targets on the left wall
+const TARGETS = [{y:425,ch:'C'},{y:370,ch:'Y'}].map(t=>{seg([8,t.y-14],[8,t.y+14],'target',t); t.lit=false; t.flash=0; return t;});
+const slingFlash=[0,0];
+
+// spinning spinning disc (motor under the playfield, flush top)
+const DISC={c:[190,378],r:30,w:18,ang:0};
+// kickout saucer
+const SAUCER={c:[338,470],r:13,hold:0,cool:0};
+// printed ramp: entrance pocket next to the spinner lane, climbs, U-turns left over the top, runs down the left wall high above the C·Y targets,
+// and ends in a closed cup over the top of the left inlane: the ball drops through a hole in its floor straight into the lane.
+// The cup sits on the two inlane-top posts, 30 mm up, so balls rolling into the inlane pass underneath it
+seg([203,455],[203,522]); seg([203,522],[250,522],'rampLip'); circles.push({c:[203,455],r:5,kind:'post'});
+const RAMP={x0:208,x1:244,y:470,pts:[[226,470,0],[226,520,14],[224,570,28],[212,615,38],[190,648,43],[160,668,44],[125,672,44],[90,662,44],[64,640,43],[48,605,42],[38,560,40],[38,490,38],[40,425,36],[45,370,37],[47,350,38],[47,333,38]]};
+const RZ=RAMP.pts[RAMP.pts.length-1][2];   // height of the funnel cup's rim
+// closed end: no corners. The channel ends in a round cup whose floor is a funnel sloping down into the hole, centred on the left inlane
+const RAMP_EXIT={p:[47,312],v:[0,-40],hole:[47,312],holeD:24};
+RAMP.cum=[0]; for(let i=1;i<RAMP.pts.length;i++){const a=RAMP.pts[i-1],c=RAMP.pts[i];RAMP.cum.push(RAMP.cum[i-1]+Math.hypot(c[0]-a[0],c[1]-a[1],c[2]-a[2]));}
+RAMP.total=RAMP.cum[RAMP.cum.length-1];
+function rampAt(s){let i=1;while(i<RAMP.cum.length-1&&RAMP.cum[i]<s)i++;const a=RAMP.pts[i-1],c=RAMP.pts[i],t=(s-RAMP.cum[i-1])/(RAMP.cum[i]-RAMP.cum[i-1]);return a.map((v,k)=>v+(c[k]-v)*t);}
+
+// ================= game state =================
+let score=0, ball=1, over=false, pull=0, pulling=false;
+// Ball save: 10 s from the moment the ball leaves the plunger lane, once per ball.
+const SAVE_S = 10; let saveT=0, saveUsed=false;
+// multiball: spell I·S·U and C·Y to light it, hit the saucer to start it. 30 s of 2x scoring, 3x spinner, ramp = jackpot.
+let isuDone=false, cyDone=false, modeReady=false, modeT=0, modesDone=0;
+function checkReady(){if(isuDone&&cyDone&&!modeReady&&modeT<=0){modeReady=true;sfx('ready');say('MULTIBALL READY · Hit the saucer',2200);}}
+// multiball = 2-ball multiball: the saucer keeps the ball, a second ball is fed to the plunger; plunge it and the saucer lets go.
+let mbWait=false;
+function startMode(){modeReady=false;isuDone=cyDone=false;modeT=30;sfx('mode');say('MULTIBALL! Plunge the 2nd ball',2600);b.hold=99;b.mbLock=true;mbWait=true;feed(0.4);}
+function finishMode(){modesDone++;if(modesDone%3===0){add(100000,true);sfx('bonus');say('CHAMPION BONUS!',2600);}else say('multiball complete · '+(modesDone%3)+' of 3',1800);}
+
+// ---- placeholder sounds (WebAudio beeps; the real machine plays MP3s from the DFPlayer) ----
+let ac=null, muted=false, started=false;
+function audioOn(){try{if(!ac){const C=globalThis.AudioContext||globalThis.webkitAudioContext;if(!C)return;ac=new C();}if(ac.state==='suspended')ac.resume();}catch(e){}}
+function tone(f0,f1,dur,type,vol,delay=0){const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;
+  o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02);}
+function noise(dur,vol,freq,delay=0){const t=ac.currentTime+delay,n=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=buf;f.type='bandpass';f.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t);}
+const SFX={
+  start:()=>[392,523,659,784].forEach((f,i)=>tone(f,f,.13,'square',.1,i*.11)),
+  launch:()=>noise(.35,.25,600),
+  pop:()=>{tone(180,60,.12,'square',.15);noise(.05,.2,2000);},
+  sling:()=>{noise(.06,.3,3000);tone(400,120,.08,'triangle',.15);},
+  target:()=>tone(880,880,.1,'square',.08),
+  lane:()=>tone(660,990,.12,'triangle',.15),
+  spin:()=>tone(1500,1400,.025,'square',.04),
+  bonus:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,f,.15,'square',.1,i*.09));noise(1.1,.18,900,.35);},
+  save:()=>{tone(784,784,.12,'square',.1);tone(1047,1047,.22,'square',.1,.13);},
+  drain:()=>{tone(392,370,.25,'sawtooth',.08);tone(349,330,.25,'sawtooth',.08,.27);tone(311,200,.6,'sawtooth',.08,.54);},
+  over:()=>[523,392,330,262].forEach((f,i)=>tone(f,f,.22,'triangle',.12,i*.2)),
+  saucer:()=>tone(140,60,.15,'square',.18),
+  kick:()=>{noise(.08,.3,1500);tone(300,100,.1,'square',.12);},
+  ramp:()=>tone(300,1200,.45,'sawtooth',.06),
+  ready:()=>[659,784,659,784].forEach((f,i)=>tone(f,f,.1,'square',.09,i*.12)),
+  mode:()=>{for(let i=0;i<3;i++)tone(500,1100,.35,'sawtooth',.07,i*.35);noise(1.2,.15,500,.2);},
+  jackpot:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,f,.18,'square',.11,i*.1))
+};
+function sfx(n){if(ac&&!muted)try{SFX[n]();}catch(e){}}
+
+const mkBall=(p,state)=>({p:[...p],v:[0,0],h:0,ride:-1,spd:0,hold:0,state,seated:false,kickCool:0,lanes:[false,false,false],stuck:0,mbLock:false});
+const balls=[mkBall([393,25],'lane'),mkBall(QUEUE[0],'trough'),mkBall(QUEUE[1],'trough')];
+balls[1].seated=true;
+let b=balls[0];                           // the ball the physics code is working on right now
+const $ = id=>document.getElementById(id);
+const msg = $('msg');
+function say(t,ms){msg.textContent=t;msg.hidden=false;clearTimeout(say.t);if(ms)say.t=setTimeout(()=>{msg.hidden=true;},ms);}
+function add(n,raw){score+=raw?n:n*(modeT>0?2:1);$('score').textContent=String(score).padStart(8,'0');}
+let feedT=-1;                             // > 0: counting down to popping the pocket ball into the lane
+function feed(delay=0.6){feedT=delay;}
+function doFeed(){const s=balls.find(x=>x.seated);if(!s){feedT=0.4;return;}s.seated=false;s.kickCool=0.8;s.v=[450,30];s.state='lane';sfx('kick');}
+function liveCount(){return balls.filter(x=>x.state==='play'||x.state==='lane').length;}
+function onDrain(x){
+  x.state='trough';x.ride=-1;x.hold=0;x.mbLock=false;
+  if(liveCount()>0){if(modeT>0)say('Multiball over · keep going',1400);return;}   // another ball is still in play
+  if(saveT>0&&!saveUsed){saveUsed=true;saveT=0;feed();sfx('save');say('BALL SAVED · Shoot again',1800);return;}
+  saveUsed=false; modeT=0;
+  if(ball>=3){over=true;sfx('over');say('GAME OVER · Launch to play again');$('balls').textContent='GAME OVER';return;}
+  ball++; $('balls').textContent='BALL '+ball+' OF 3'; feed(); sfx('drain'); say('Ball '+ball,1400);
+}
+function restart(){saveUsed=false;saveT=0;started=false;isuDone=cyDone=modeReady=false;mbWait=false;modeT=0;modesDone=0;score=0;add(0);ball=1;over=false;$('balls').textContent='BALL 1 OF 3';LANE_SENS.forEach(l=>l.lit=false);TARGETS.forEach(t=>t.lit=false);msg.hidden=true;feed(0.2);}
+
+// ================= physics =================
+function closest(p,a,b2){const ab=[b2[0]-a[0],b2[1]-a[1]],t=Math.max(0,Math.min(1,((p[0]-a[0])*ab[0]+(p[1]-a[1])*ab[1])/(ab[0]*ab[0]+ab[1]*ab[1])));return [[a[0]+ab[0]*t,a[1]+ab[1]*t],t];}
+function bounce(n,vs,e){const rv=[b.v[0]-vs[0],b.v[1]-vs[1]],vn=rv[0]*n[0]+rv[1]*n[1];if(vn<0){b.v[0]-=(1+e)*vn*n[0];b.v[1]-=(1+e)*vn*n[1];}return -vn;}
+function stepFlippers(dt){
+  for(const f of flippers){
+    const target=f.key?f.rest+f.dir*FL.swing:f.rest, sp=(f.key?FL.up:FL.down)*dt, d=target-f.th;
+    const mv=Math.abs(d)<=sp?d:Math.sign(d)*sp; f.th+=mv; f.w=mv/dt;
+  }
+}
+function step(dt){        // moves the current ball b
+  if(b.seated)return;                                  // waiting in the trough pocket
+  b.kickCool-=dt;
+  // saucer holds the ball, then kicks it out toward the flippers
+  if(b.hold>0){b.hold-=dt;if(b.hold<=0){b.v=[-40,-850];SAUCER.cool=.5;sfx('kick');}else return;}
+  // riding the ramp: follow its path, then drop through the funnel hole into the left inlane
+  if(b.ride>=0){b.ride+=b.spd*dt;if(b.ride>=RAMP.total){b.ride=-1;b.h=0;b.p=[...RAMP_EXIT.p];b.v=[...RAMP_EXIT.v];}else{const q=rampAt(b.ride);b.p=[q[0],q[1]];b.h=q[2];}return;}
+  // trough pocket: a slow ball rolling into it drops in and stays until it is fed
+  if(b.kickCool<=0&&b.state==='trough'&&Math.hypot(b.p[0]-POCKET[0],b.p[1]-POCKET[1])<5&&!balls.some(o=>o!==b&&o.seated)){b.seated=true;b.p=[...POCKET];b.v=[0,0];return;}
+  b.v[1]-=G*dt; b.p[0]+=b.v[0]*dt; b.p[1]+=b.v[1]*dt;
+  if(b.state==='trough'){const k=Math.pow(.5,dt);b.v[0]*=k;b.v[1]*=k;}   // rolling drag on the rail, so a drained ball settles into the queue
+  // spinning disc drags the ball toward its surface speed
+  {const dx=b.p[0]-DISC.c[0],dy=b.p[1]-DISC.c[1];if(dx*dx+dy*dy<DISC.r*DISC.r){const w=DISC.w*(modeT>0?1.7:1),k=Math.min(1,6*dt);b.v[0]+=(-w*dy-b.v[0])*k;b.v[1]+=(w*dx-b.v[1])*k;}}
+  {const dx=b.p[0]-SAUCER.c[0],dy=b.p[1]-SAUCER.c[1];if(SAUCER.cool<=0&&!balls.some(o=>o!==b&&o.hold>0)&&dx*dx+dy*dy<(SAUCER.r-3)**2&&Math.hypot(b.v[0],b.v[1])<800){
+    b.hold=1.4;b.p=[...SAUCER.c];b.v=[0,0];sfx('saucer');if(modeReady)startMode();else add(750);return;}}
+  for(const s of segs){
+    if(s.kind==='gate'&&!(gateSide(b.p)>0&&b.v[0]*GATE.n[0]+b.v[1]*GATE.n[1]<0))continue;   // one-way: only blocks a ball coming back toward the lane
+    const [q]=closest(b.p,s.a,s.b), d=[b.p[0]-q[0],b.p[1]-q[1]], dist=Math.hypot(d[0],d[1]);
+    if(dist<R+T&&dist>1e-6){const n=[d[0]/dist,d[1]/dist];b.p[0]+=n[0]*(R+T-dist);b.p[1]+=n[1]*(R+T-dist);
+      const hit=bounce(n,[0,0],s.kind==='sling'?0.5:0.45);
+      if(s.kind==='sling'&&hit>60){b.v[0]+=n[0]*650;b.v[1]+=n[1]*650;slingFlash[s.id]=1;add(10);sfx('sling');}
+      if(s.kind==='target'&&hit>60&&s.id.flash<0.2){s.id.flash=1;add(250);sfx('target');if(!s.id.lit){s.id.lit=true;if(TARGETS.every(t=>t.lit)){add(5000);sfx('bonus');say('CY BONUS',1400);setTimeout(()=>TARGETS.forEach(t=>t.lit=false),1200);cyDone=true;checkReady();}}}}
+  }
+  for(const c of circles){
+    const d=[b.p[0]-c.c[0],b.p[1]-c.c[1]], dist=Math.hypot(d[0],d[1]);
+    if(dist<R+c.r&&dist>1e-6){const n=[d[0]/dist,d[1]/dist];b.p[0]=c.c[0]+n[0]*(R+c.r);b.p[1]=c.c[1]+n[1]*(R+c.r);
+      bounce(n,[0,0],0.4); if(c.kind==='bumper'&&c.flash<0.5){b.v[0]+=n[0]*850;b.v[1]+=n[1]*850;c.flash=1;add(100);sfx('pop');}}
+  }
+  for(const f of flippers){
+    const tip=[f.p[0]+FL.len*Math.cos(f.th),f.p[1]+FL.len*Math.sin(f.th)],[q,t]=closest(b.p,f.p,tip),rad=FL.r0+(FL.r1-FL.r0)*t;
+    const d=[b.p[0]-q[0],b.p[1]-q[1]],dist=Math.hypot(d[0],d[1]);
+    if(dist<R+rad&&dist>1e-6){const n=[d[0]/dist,d[1]/dist];b.p[0]=q[0]+n[0]*(R+rad);b.p[1]=q[1]+n[1]*(R+rad);
+      const c=[q[0]+n[0]*rad-f.p[0],q[1]+n[1]*rad-f.p[1]];bounce(n,[-f.w*c[1],f.w*c[0]],0.45);}
+  }
+  const sp=Math.hypot(b.v[0],b.v[1]); if(sp>4200){b.v[0]*=4200/sp;b.v[1]*=4200/sp;}
+}
+// balls bump each other (the queue on the rail, multiball)
+function collideBalls(){
+  for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
+    const A=balls[i],B=balls[j]; if(A.ride>=0||B.ride>=0||A.hold>0||B.hold>0)continue;
+    const d=[B.p[0]-A.p[0],B.p[1]-A.p[1]],dist=Math.hypot(d[0],d[1]); if(dist>=2*R||dist<1e-6)continue;
+    const n=[d[0]/dist,d[1]/dist],ov=2*R-dist, fa=A.seated?0:(B.seated?1:.5), fb=1-fa;
+    A.p[0]-=n[0]*ov*fa;A.p[1]-=n[1]*ov*fa;B.p[0]+=n[0]*ov*fb;B.p[1]+=n[1]*ov*fb;
+    const vn=(B.v[0]-A.v[0])*n[0]+(B.v[1]-A.v[1])*n[1]; if(vn>=0)continue;
+    if(A.seated){B.v[0]-=1.9*vn*n[0];B.v[1]-=1.9*vn*n[1];}
+    else if(B.seated){A.v[0]+=1.9*vn*n[0];A.v[1]+=1.9*vn*n[1];}
+    else{const k=(A.state==='trough'||B.state==='trough'?.6:.95)*vn;A.v[0]+=k*n[0];A.v[1]+=k*n[1];B.v[0]-=k*n[0];B.v[1]-=k*n[1];}   // softer knocks in the queue
+  }
+}
+function sensors(prevY){
+  if(b.p[0]>LANE_X&&b.v[1]>0&&Math.abs(gateSide(b.p))<R)GATE.ang=1.3;   // flap swings up as the ball goes out
+  LANE_SENS.forEach((l,li)=>{const inn=b.p[0]>l.x0&&b.p[0]<l.x1&&b.p[1]>l.y0&&b.p[1]<l.y1;
+    if(inn&&!b.lanes[li]){add(500);sfx('lane');if(!l.lit){l.lit=true;if(LANE_SENS.every(x=>x.lit)){add(10000);sfx('bonus');say('I · S · U !',1500);setTimeout(()=>LANE_SENS.forEach(x=>x.lit=false),1300);isuDone=true;checkReady();}}}b.lanes[li]=inn;});
+  if(b.ride<0&&b.p[0]>RAMP.x0&&b.p[0]<RAMP.x1&&prevY<RAMP.y&&b.p[1]>=RAMP.y){
+    if(b.v[1]>900){b.ride=0;b.spd=Math.max(650,Math.min(1400,b.v[1]*.8));sfx('ramp');if(modeT>0){add(2500);sfx('jackpot');say('JACKPOT!',1200);}else add(1000);}
+    else{b.v[1]=-.4*b.v[1];b.p[1]=RAMP.y-.5;}}
+  if(b.p[0]>SPIN.x0&&b.p[0]<SPIN.x1&&(prevY-SPIN.y)*(b.p[1]-SPIN.y)<=0&&prevY!==b.p[1]){SPIN.w+=Math.sign(b.v[1])*Math.min(60,Math.abs(b.v[1])/25);}
+  if(b.state==='play'&&Math.abs(b.p[0]-DRAIN_SW.x)<10&&b.p[1]<DRAIN_SW.y+12)onDrain(b);   // drain switch on the rail
+  if(b.state==='play'&&Math.abs(b.p[0]-OUTLANE_SW.x)<12&&Math.abs(b.p[1]-OUTLANE_SW.y)<10)onDrain(b);   // right outlane switch (same input)
+}
+
+// ================= 3D =================
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const view=$('viewer'); const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); view.prepend(renderer.domElement);
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(38,1,5,6000);
+const controls=new THREE.OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.dampingFactor=.12;
+scene.add(new THREE.HemisphereLight(0xffffff,0x7d848b,.7));
+const sun=new THREE.DirectionalLight(0xffffff,.65); sun.position.set(300,900,500); scene.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o));
+const mat={wall:M(0x8a5a2b,{roughness:.8}),rail:M(0xc7ccd1,{metalness:.6,roughness:.35}),post:M(0xf3f1ea),
+  sling:M(0xf3f1ea),rubber:M(0x1c1c1c,{roughness:.9}),flip:M(0xf7f5ef),flipRub:M(0xa3192e),ball:M(0xe9edf1,{metalness:.85,roughness:.15}),
+  bumpBase:M(0xa3192e),bumpCap:M(0xe0a91c),gate:M(0xc7ccd1,{metalness:.6,roughness:.3}),wire:M(0x9aa1a8,{metalness:.7,roughness:.3})};
+const table=new THREE.Group(); table.rotation.x=TILT; scene.add(table);
+const P3=(x,y,h=0)=>new THREE.Vector3(x-W/2,h,-(y-H/2));
+// playfield art (draft): canvas texture
+const cv=document.createElement('canvas'), SC=2; cv.width=W*SC; cv.height=H*SC; const g=cv.getContext('2d');
+const cy=y=>(H-y)*SC, cx=x=>x*SC;
+g.fillStyle='#d9bf8f'; g.fillRect(0,0,cv.width,cv.height);
+g.fillStyle='#7c1022'; g.globalAlpha=.9; g.beginPath(); g.moveTo(cx(0),cy(310)); g.lineTo(cx(LANE_X),cy(310)); g.lineTo(cx(LANE_X),cy(0)); g.lineTo(cx(0),cy(0)); g.fill(); g.globalAlpha=1;
+g.fillStyle='#e0a91c'; g.font='700 '+(34*SC)+'px "Barlow Condensed", "Arial Narrow", sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+g.save(); g.translate(cx(CX),cy(245)); g.fillText('PINBALL',0,0); g.restore();
+g.font='600 '+(16*SC)+'px "Barlow Condensed", sans-serif'; g.fillStyle='#7c1022';
+// feature labels removed (logos/icons go here)
+g.strokeStyle='#7c1022'; g.lineWidth=2*SC; g.setLineDash([6*SC,6*SC]); g.beginPath(); g.moveTo(cx(LANE_X+14),cy(40)); g.lineTo(cx(LANE_X+14),cy(560)); g.stroke(); g.setLineDash([]);
+const tex=new THREE.CanvasTexture(cv); tex.anisotropy=4;
+const board=new THREE.Mesh(new THREE.BoxGeometry(W,19,H),[M(0xc9a978),M(0xc9a978),new THREE.MeshStandardMaterial({map:tex,roughness:.55}),M(0xc9a978),M(0xc9a978),M(0xc9a978)]);
+board.position.set(0,-9.5,0); table.add(board);
+document.fonts&&document.fonts.ready.then(()=>{ // redraw text once the display face has loaded
+  g.fillStyle='#7c1022';g.fillRect(0,cy(310),cx(LANE_X),cy(0)-cy(310)); g.fillStyle='#e0a91c'; g.font='700 '+(34*SC)+'px "Barlow Condensed", sans-serif'; g.fillText('PINBALL',cx(CX),cy(245)); tex.needsUpdate=true;});
+function box(a,b2,h,m,thick=6){const dx=b2[0]-a[0],dy=b2[1]-a[1],L=Math.hypot(dx,dy);const o=new THREE.Mesh(new THREE.BoxGeometry(L+thick*0.6,h,thick),m);o.position.copy(P3((a[0]+b2[0])/2,(a[1]+b2[1])/2,h/2));o.rotation.y=Math.atan2(dy,dx);table.add(o);return o;}
+function cyl(c,r,h0,h1,m,seg2=28){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h1-h0,seg2),m);o.position.copy(P3(c[0],c[1],(h0+h1)/2));table.add(o);return o;}
+function flat(shape,h0,h1,m,parent=table){const o=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:h1-h0,bevelEnabled:false,curveSegments:24}),m);o.rotation.x=-Math.PI/2;o.position.y=h0;parent.add(o);return o;}
+segs.forEach(s=>{ if(s.kind==='outer') box(s.a,s.b,40,mat.wall,8); if(s.kind==='wall') box(s.a,s.b,22,mat.rail);
+  if(s.kind==='plungerFloor') box(s.a,s.b,4,mat.rail);
+  if(s.kind==='return') box(s.a,s.b,22,mat.rail); });
+{const s=new THREE.Shape();s.moveTo(-W/2,-H/2);s.lineTo(RET.b[0]-W/2,-H/2);s.lineTo(RET.b[0]-W/2,RET.b[1]-3-H/2);s.lineTo(-W/2,RET.a[1]-3-H/2);s.closePath();
+  flat(s,0,3,M(0x2a2a2e,{roughness:.7}));}  // apron (printed cover in front of the rail)
+circles.filter(c=>c.kind==='post').forEach(c=>{cyl(c.c,c.r,0,24,mat.post);cyl(c.c,c.r+2,9,13,mat.rubber);});
+// slings
+const slingMeshes=[ID,MX].map((f,i)=>{const s=new THREE.Shape(),a=f([62,300]),b2=f([62,195]),c=f([100,173]);
+  s.moveTo(a[0]-W/2,a[1]-H/2);s.lineTo(b2[0]-W/2,b2[1]-H/2);s.lineTo(c[0]-W/2,c[1]-H/2);s.closePath();
+  const m=M(0xf3f1ea);const o=flat(s,0,20,m);box(a,c,10,mat.rubber,4).position.y=10;return m;});
+// bumper
+BUMPERS.forEach(bp=>{cyl(bp.c,bp.r,0,14,mat.bumpBase); bp.cap=M(0xe0a91c); bp.cap.emissive.setHex(0xffcc33); cyl(bp.c,bp.r-3,14,26,bp.cap);});
+// spinner
+const spinG=new THREE.Group(); spinG.position.copy(P3((SPIN.x0+SPIN.x1)/2,SPIN.y,20)); table.add(spinG);
+const spinPlate=new THREE.Mesh(new THREE.BoxGeometry(SPIN.x1-SPIN.x0-2,16,1.5),mat.gate); spinPlate.position.y=-8; spinG.add(spinPlate);
+{const ax=new THREE.Mesh(new THREE.CylinderGeometry(1,1,SPIN.x1-SPIN.x0+6,8),mat.wire);ax.rotation.z=Math.PI/2;spinG.add(ax);}
+// spinning disc: maroon with gold spiral arms
+const dcv=document.createElement('canvas');dcv.width=dcv.height=256;{const d=dcv.getContext('2d');d.fillStyle='#7c1022';d.beginPath();d.arc(128,128,128,0,7);d.fill();
+  d.strokeStyle='#e0a91c';d.lineWidth=14;d.lineCap='round';for(let k=0;k<3;k++){d.beginPath();for(let t=0;t<=1;t+=.02){const a=k*2.094+t*3.6,r=12+t*108;d.lineTo(128+r*Math.cos(a),128+r*Math.sin(a));}d.stroke();}}
+const discM=new THREE.Mesh(new THREE.CircleGeometry(DISC.r,48),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(dcv),roughness:.5}));
+discM.rotation.x=-Math.PI/2;discM.position.copy(P3(DISC.c[0],DISC.c[1],.5));table.add(discM);
+{const ring=new THREE.Mesh(new THREE.RingGeometry(DISC.r,DISC.r+2.5,48),mat.rail);ring.rotation.x=-Math.PI/2;ring.position.copy(P3(DISC.c[0],DISC.c[1],.6));table.add(ring);}
+// saucer
+{const hole=new THREE.Mesh(new THREE.CircleGeometry(SAUCER.r,32),M(0x141414));hole.rotation.x=-Math.PI/2;hole.position.copy(P3(SAUCER.c[0],SAUCER.c[1],.4));table.add(hole);
+ const rim=new THREE.Mesh(new THREE.RingGeometry(SAUCER.r,SAUCER.r+4,32),mat.rail);rim.rotation.x=-Math.PI/2;rim.position.copy(P3(SAUCER.c[0],SAUCER.c[1],.6));table.add(rim);}
+// ramp: one smooth printed channel (floor + two side walls) following a curve through RAMP.pts
+const rampCurve=new THREE.CatmullRomCurve3(RAMP.pts.map(q=>P3(q[0],q[1],q[2])),false,'centripetal');
+{const N=90,HW=18,WH=14,UP=new THREE.Vector3(0,1,0),floor=[],wallL=[],wallR=[],edgeL=[],edgeR=[];
+  for(let i=0;i<=N;i++){const u=i/N,p=rampCurve.getPointAt(u),t=rampCurve.getTangentAt(u),side=new THREE.Vector3().crossVectors(t,UP).normalize();
+    const l=p.clone().addScaledVector(side,-HW),r=p.clone().addScaledVector(side,HW),lt=l.clone().addScaledVector(UP,WH),rt=r.clone().addScaledVector(UP,WH);
+    floor.push(l,r); wallL.push(l,lt); wallR.push(r,rt); edgeL.push(lt); edgeR.push(rt);}
+  function strip(pts,m){const g=new THREE.BufferGeometry(),pos=[],idx=[];pts.forEach(v=>pos.push(v.x,v.y,v.z));
+    for(let i=0;i<pts.length/2-1;i++){const a=2*i;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const o=new THREE.Mesh(g,m);table.add(o);return o;}
+  const rampMat=M(0xe0a91c,{roughness:.45,side:THREE.DoubleSide});
+  strip(floor,rampMat); strip(wallL,rampMat); strip(wallR,rampMat);
+  [edgeL,edgeR].forEach(e=>table.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(e),N,1.6,8,false),M(0x7c1022))));
+  // support posts under the high part of the ramp
+  // two posts under the U-turn (behind the bumpers), and brackets off the left wall for the down run, so nothing stands in the left lanes
+  [.3,.45].forEach(u=>{const p=rampCurve.getPointAt(u);const o=new THREE.Mesh(new THREE.CylinderGeometry(2.5,2.5,p.y,10),mat.wire);o.position.set(p.x,p.y/2,p.z);table.add(o);});
+  // closed end: end wall + the drop hole, resting on the two inlane-top posts
+  {const hc=P3(RAMP_EXIT.hole[0],RAMP_EXIT.hole[1],0),FR=HW,FD=8;            // rounded end + funnel
+   const end=new THREE.Mesh(new THREE.CylinderGeometry(FR,FR,WH+FD,32,1,true,-Math.PI/2,Math.PI),rampMat);end.position.set(hc.x,RZ-FD+(WH+FD)/2,hc.z);table.add(end);
+   [-1,1].forEach(sd=>{const w=new THREE.Mesh(new THREE.BoxGeometry(.8,WH+FD,21),rampMat);w.position.set(hc.x+sd*FR,RZ-FD+(WH+FD)/2,hc.z-10.5);table.add(w);});
+   const fun=new THREE.Mesh(new THREE.CylinderGeometry(FR,RAMP_EXIT.holeD/2,FD,32,1,true),rampMat);fun.position.set(hc.x,RZ-FD/2,hc.z);table.add(fun);
+   const h=new THREE.Mesh(new THREE.CircleGeometry(RAMP_EXIT.holeD/2,32),M(0x111111));h.rotation.x=-Math.PI/2;h.position.set(hc.x,RZ-FD+.2,hc.z);table.add(h);
+   cyl([62,300],5,24,RZ-FD,mat.wire);}   // the cup sits on the left slingshot's top post/cover
+  [.72,.86].forEach(u=>{const p=rampCurve.getPointAt(u),x0=-W/2,len=p.x-x0;const o=new THREE.Mesh(new THREE.BoxGeometry(len,3,6),mat.wire);o.position.set(x0+len/2,p.y-2,p.z);table.add(o);});}
+// targets
+TARGETS.forEach(t=>{t.mat=M(0xf3f1ea);const o=new THREE.Mesh(new THREE.BoxGeometry(5,22,28),t.mat);o.position.copy(P3(5,t.y,11));table.add(o);});
+// inserts (lights)
+function insert(x,y,r){const m=new THREE.MeshStandardMaterial({color:0x6b5418,emissive:0xe0a91c,emissiveIntensity:0,roughness:.4});
+  const o=new THREE.Mesh(new THREE.CircleGeometry(r,32),m);o.rotation.x=-Math.PI/2;o.position.copy(P3(x,y,.3));table.add(o);
+  return m;}
+LANE_SENS.forEach(l=>{l.mat=insert((l.x0+l.x1)/2,632,11);});
+TARGETS.forEach(t=>{t.ins=insert(30,t.y,9);});
+const spinIns=insert(273.5,390,10);
+const saveIns=insert(CX,52,12);
+const rampIns=insert(226,440,9), saucerIns=insert(338,438,9);
+// lane letters painted on the art
+g.fillStyle='#7c1022'; g.font='700 '+(22*SC)+'px "Barlow Condensed", sans-serif';
+LANE_SENS.forEach(l=>g.fillText(l.ch,cx((l.x0+l.x1)/2),cy(610)));
+TARGETS.forEach(t=>g.fillText(t.ch,cx(50),cy(t.y)));
+g.fillStyle='#e0a91c'; g.font='700 '+(11*SC)+'px "Barlow Condensed", sans-serif'; g.fillText('SHOOT AGAIN',cx(CX),cy(70));
+g.fillStyle='#7c1022'; g.font='600 '+(13*SC)+'px "Barlow Condensed", sans-serif';
+tex.needsUpdate=true;
+// flippers
+function flipShape(R0,r,L){const s=new THREE.Shape(),phi=Math.acos((R0-r)/L);s.moveTo(R0*Math.cos(phi),R0*Math.sin(phi));s.absarc(0,0,R0,phi,2*Math.PI-phi,false);
+  s.lineTo(L+r*Math.cos(phi),-r*Math.sin(phi));s.absarc(L,0,r,-phi,phi,false);s.lineTo(R0*Math.cos(phi),R0*Math.sin(phi));return s;}
+flippers.forEach(f=>{f.g=new THREE.Group();f.g.position.copy(P3(f.p[0],f.p[1],0));table.add(f.g);
+  flat(flipShape(FL.r0,FL.r1,FL.len),2,18,mat.flip,f.g);
+  const rr=flipShape(FL.r0+.8,FL.r1+.8,FL.len);rr.holes.push(flipShape(FL.r0-.6,FL.r1-.6,FL.len));flat(rr,8.5,11.5,mat.flipRub,f.g);});
+// plunger
+const plunger=new THREE.Mesh(new THREE.CylinderGeometry(4,4,60,16),mat.rail); plunger.rotation.x=Math.PI/2; table.add(plunger);
+// ball
+const gateY=new THREE.Group(); gateY.position.copy(P3((GATE.a[0]+GATE.b[0])/2,(GATE.a[1]+GATE.b[1])/2,26)); gateY.rotation.y=GATE.dir; table.add(gateY);
+const gateG=new THREE.Group(); gateY.add(gateG);
+{const fl=new THREE.Mesh(new THREE.BoxGeometry(GATE.len-4,22,2),mat.gate);fl.position.y=-11;gateG.add(fl);
+ const ax=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,GATE.len,8),mat.wire);ax.rotation.z=Math.PI/2;gateG.add(ax);}
+balls.forEach(x=>{x.mesh=new THREE.Mesh(new THREE.SphereGeometry(R,32,20),mat.ball);table.add(x.mesh);});
+{const ph=new THREE.Mesh(new THREE.CircleGeometry(8,24),M(0x111111));ph.rotation.x=-Math.PI/2;ph.position.copy(P3(POCKET[0],POCKET[1],.35));table.add(ph);}  // trough pocket
+
+// ================= camera =================
+const VIEWS={player:{p:[0,520,840],t:[0,0,-60]},top:{p:[0,1250,1],t:[0,0,0]},side:{p:[920,320,0],t:[0,0,-30]}};
+let tween=null;
+function goView(n,instant){document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view===n));
+  const v=VIEWS[n],k=camera.aspect<0.8?1.45:1,p=new THREE.Vector3(...v.p).multiplyScalar(k),t=new THREE.Vector3(...v.t);
+  if(instant||reduce){camera.position.copy(p);controls.target.copy(t);tween=null;}else tween={t0:performance.now(),p0:camera.position.clone(),q0:controls.target.clone(),p1:p,q1:t};}
+document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',()=>goView(x.dataset.view)));
+function applyTheme(){scene.background=new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene').trim());}
+applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(view); resize(); goView('player',true);
+
+// ================= input =================
+function setFlip(i,on){flippers[i].key=on;$(i?'padR':'padL').classList.toggle('on',on);}
+function setPull(on){
+  if(on){if(over){restart();return;} pulling=true; $('padP').classList.add('on');}
+  else if(pulling){pulling=false;$('padP').classList.remove('on');
+    const lb=balls.find(x=>!x.seated&&x.ride<0&&x.p[0]>LANE_X&&x.p[1]<60);
+    if(lb){lb.p[0]=Math.max(lb.p[0],392);lb.v=[0,1100+1600*pull];   // cupped plunger tip centres the ball
+     if(!mbWait)msg.hidden=true;sfx('launch');if(!started){started=true;sfx('start');}} pull=0;}
+}
+const KEYS={ArrowLeft:0,KeyZ:0,ShiftLeft:0,ArrowRight:1,Slash:1,ShiftRight:1};
+addEventListener('keydown',e=>{audioOn();if(e.code in KEYS){setFlip(KEYS[e.code],true);e.preventDefault();}
+  else if(e.code==='Space'||e.code==='ArrowDown'){if(!e.repeat)setPull(true);e.preventDefault();}});
+addEventListener('keyup',e=>{if(e.code in KEYS)setFlip(KEYS[e.code],false);else if(e.code==='Space'||e.code==='ArrowDown')setPull(false);});
+// Keys only reach this page while it has focus, so grab it on any press and say so when it's lost.
+function grabFocus(){audioOn();try{window.focus();}catch(e){} if(document.activeElement===document.body||!document.activeElement) view.focus({preventScroll:true});}
+addEventListener('pointerdown',grabFocus,true);
+function keyHint(){$('keyhint').hidden=document.hasFocus();}
+addEventListener('focus',keyHint); addEventListener('blur',keyHint); setInterval(keyHint,1000);
+grabFocus(); keyHint();
+function pad(id,down,up){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);grabFocus();down();});
+  ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,up));el.addEventListener('keydown',e=>{if(e.code==='Enter'){down();e.preventDefault();}});el.addEventListener('keyup',e=>{if(e.code==='Enter')up();});}
+$('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',muted);});
+pad('padL',()=>setFlip(0,true),()=>setFlip(0,false));
+pad('padR',()=>setFlip(1,true),()=>setFlip(1,false));
+pad('padP',()=>setPull(true),()=>setPull(false));
+
+// ================= loop =================
+let last=performance.now();
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function frame(now){
+  const dt=Math.min(.033,(now-last)/1000); last=now;
+  if(tween){const k=Math.min(1,(now-tween.t0)/700),e=ease(k);camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.q0,tween.q1,e);if(k>=1)tween=null;}
+  if(pulling) pull=Math.min(1,pull+dt*1.2);
+  const N=12;
+  for(let i=0;i<N;i++){stepFlippers(dt/N);SAUCER.cool-=dt/N;
+    for(const x of balls){b=x;const py=b.p[1];step(dt/N);if(!over)sensors(py);}
+    collideBalls();}
+  if(feedT>0){feedT-=dt;if(feedT<=0)doFeed();}
+  for(const x of balls){
+    if(x.state==='lane'&&x.p[0]<LANE_X-2&&x.p[1]>80){            // left the plunger lane: now in play
+      const first=!balls.some(o=>o!==x&&o.state==='play');x.state='play';
+      if(first&&!saveUsed&&!mbWait)saveT=SAVE_S;
+      if(mbWait){mbWait=false;const lk=balls.find(o=>o.mbLock);if(lk){lk.hold=0.8;lk.mbLock=false;}msg.hidden=true;}}
+    if(x.p[1]<-30){x.p=[...QUEUE[2]];x.v=[0,0];if(x.state==='play')onDrain(x);x.state='trough';}   // safety net
+    const sp=Math.hypot(x.v[0],x.v[1]);x.stuck=x.state==='play'&&sp<15&&x.ride<0&&x.hold<=0?x.stuck+dt:0;
+    if(x.stuck>3){x.v=[(Math.random()-.5)*300,250];x.stuck=0;}
+    x.mesh.position.copy(P3(x.p[0],x.p[1],R+x.h-(x.seated?4.4:0)));
+    if(x.ride>=0){const q=rampCurve.getPointAt(Math.min(1,x.ride/RAMP.total));x.mesh.position.set(q.x,q.y+R+.5,q.z);}}
+  if(saveT>0)saveT=Math.max(0,saveT-dt);
+  DISC.ang+=DISC.w*(modeT>0?1.7:1)*dt; discM.rotation.z=DISC.ang;
+  if(modeT>0){modeT-=dt;if(modeT<=0){modeT=0;finishMode();}}
+  const blink=Math.floor(now/180)%2===0;
+  rampIns.emissiveIntensity=modeT>0&&blink?1.3:0; saucerIns.emissiveIntensity=modeReady&&blink?1.3:0;
+  if(!over){const t=(modeT>0?'MULTIBALL '+Math.ceil(modeT)+' · ':'')+'BALL '+ball+' OF 3';if($('balls').textContent!==t)$('balls').textContent=t;}
+  flippers.forEach(f=>f.g.rotation.y=f.th);
+  plunger.position.copy(P3(393,-26-pull*18,6));
+  const a0=SPIN.ang; SPIN.ang+=SPIN.w*dt; SPIN.w*=Math.pow(.25,dt);
+  if(Math.abs(SPIN.w)>2&&Math.floor(SPIN.ang/Math.PI)!==Math.floor(a0/Math.PI)){add(modeT>0?37.5:25);sfx('spin');}
+  GATE.ang=Math.max(0,GATE.ang-dt*3); gateG.rotation.x=GATE.ang;
+  spinG.rotation.x=SPIN.ang; spinIns.emissiveIntensity=Math.min(1.2,Math.abs(SPIN.w)/15);
+  BUMPERS.forEach(bp=>{bp.flash=Math.max(0,bp.flash-dt*4); bp.cap.emissiveIntensity=bp.flash*.9;});
+  slingMeshes.forEach((m,i)=>{slingFlash[i]=Math.max(0,slingFlash[i]-dt*5);m.emissive.setHex(0xff5a3c);m.emissiveIntensity=slingFlash[i]*.7;});
+  TARGETS.forEach(t=>{t.flash=Math.max(0,t.flash-dt*4);t.mat.emissive.setHex(0xffcc33);t.mat.emissiveIntensity=t.flash*.8;t.ins.emissiveIntensity=t.lit?1.1:0;});
+  LANE_SENS.forEach(l=>l.mat.emissiveIntensity=l.lit?1.1:0);
+  saveIns.emissiveIntensity = saveT>0 && Math.floor(now/(saveT<3?90:220))%2===0 ? 1.3 : 0;  // blinks faster in the last 3 s
+  controls.update(); renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>

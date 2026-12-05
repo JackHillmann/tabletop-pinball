@@ -1,0 +1,383 @@
+<title>Flipper Drive Install</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: shop sheet, same family as the test-rig page. Steps + 3D viewer on top, print list and hardware below.
+   cardinal for highlights and dimensions, gold for the crank. */
+:root{
+  --bg:#eceff1; --panel:#ffffff; --fg:#1a1f24; --muted:#59636d; --line:#d2d8dd;
+  --accent:#a3192e; --gold:#b98a0c; --scene:#e3e7ea; --chip:#ffffffee;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c;
+  --accent:#ef5468; --gold:#f0c23a; --scene:#1a1f24; --chip:#1b2026ee; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13171b; --panel:#1b2026; --fg:#e4e8eb; --muted:#9aa4ad; --line:#2e353c;
+  --accent:#ef5468; --gold:#f0c23a; --scene:#1a1f24; --chip:#1b2026ee; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:16px;padding-block:20px 48px;display:grid;gap:16px}
+header h1{font-family:var(--display);font-weight:700;font-size:2.1rem;letter-spacing:.01em;margin:0;line-height:1.05;text-wrap:balance}
+header p{margin:.3rem 0 0;color:var(--muted);max-width:65ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px}
+.seg button,.fire{font:600 .9rem var(--body);border:0;border-radius:5px;padding:.45rem .7rem;cursor:pointer;background:transparent;color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.fire{background:var(--accent);color:#fff;padding:.55rem 1rem}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.steps{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:.5rem}
+.stepnum{font:500 .8rem var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.steptext{margin:0;font-size:1.25rem;line-height:1.4;font-weight:600;max-width:60ch;min-height:3.5em}
+.stepnav{display:flex;gap:8px}
+.nav{font:600 1rem var(--body);border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;padding:.6rem 1.4rem;cursor:pointer}
+.nav.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav:disabled{opacity:.35;cursor:default}
+.viewer{position:relative;height:min(64vh,600px);min-height:360px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--scene)}
+.viewer canvas{display:block;width:100%;height:100%;touch-action:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:500 .74rem var(--mono);background:var(--chip);color:var(--fg);border:1px solid var(--accent);border-radius:4px;padding:1px 6px}
+.hint{position:absolute;left:10px;bottom:8px;font:500 .72rem var(--mono);color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.card h2{font-family:var(--display);font-weight:600;font-size:1.3rem;margin:0 0 .5rem;letter-spacing:.02em;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td{padding:.35rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-family:var(--mono);font-size:.85rem;color:var(--accent);white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}
+code{font:500 .82rem var(--mono);overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:.9rem;margin:.7rem 0 0}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Flipper Drive Install</h1>
+    <p>The left flipper drive on a 9 × 7" scrap of 23/32" birch, built from the actual CAD parts and the measured solenoid. Most steps show the board upside down, the way you'll work on it. Drag to orbit.</p>
+  </header>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="View">
+      <button id="v-steps" data-view="steps" aria-pressed="true">Step-by-step</button>
+      <button id="v-under" data-view="under" aria-pressed="false">Finished, underneath</button>
+      <button id="v-top" data-view="top" aria-pressed="false">Top of board</button>
+    </div>
+    <button class="fire" id="fire">Fire flipper</button>
+  </div>
+
+  <div class="steps" id="steps">
+    <div class="stepnum" id="stepnum">Step 1</div>
+    <p class="steptext" id="steptext"></p>
+    <div class="stepnav"><button id="prev" class="nav">Back</button><button id="next" class="nav primary">Next</button></div>
+  </div>
+
+  <div class="viewer" id="viewer">
+    <div class="labels" id="labels"></div>
+    <div class="hint">drag to orbit · scroll / pinch to zoom</div>
+  </div>
+
+  <div class="cols">
+    <section class="card">
+      <h2>Print (per flipper)</h2>
+      <table>
+        <tr><td>Drill jig</td><td><code>jig_flipper_left.stl</code></td></tr>
+        <tr><td>Placement template</td><td><code>placement_template_left.stl</code></td></tr>
+        <tr><td>Bracket shim (0.8 mm)</td><td><code>flipper_bracket_shim.stl</code></td></tr>
+        <tr><td>Solenoid bracket</td><td><code>solenoid_bracket_left.stl</code></td></tr>
+        <tr><td>Bushing</td><td><code>flipper_bushing.stl</code></td></tr>
+        <tr><td>Bat</td><td><code>flipper_bat.stl</code></td></tr>
+        <tr><td>Crank</td><td><code>flipper_crank_v2.stl</code></td></tr>
+        <tr><td>Link</td><td><code>flipper_link.stl</code></td></tr>
+      </table>
+      <p class="note">Right flipper: use the <code>_right</code> jig, template and bracket; its jig's peg drops into the finished left hole. Everything is a mirror image. The shim (flipped over), bushing, bat, crank and link are the same parts for both sides.</p>
+    </section>
+    <section class="card">
+      <h2>Hardware (per flipper)</h2>
+      <table>
+        <tr><td>Shaft</td><td>6 mm rod × 46.5 mm</td></tr>
+        <tr><td>Bearings</td><td>2 × F686ZZ</td></tr>
+        <tr><td>Bat + crank set screws</td><td>2 × M3 × 6 cup point</td></tr>
+        <tr><td>Heat-set inserts</td><td>2 × M3</td></tr>
+        <tr><td>Solenoid to bracket</td><td>2 × M4 × 8</td></tr>
+        <tr><td>Bracket to board</td><td>3 × #6 × 1/2" flat head</td></tr>
+        <tr><td>Link pivots</td><td>2 × M3 × 16 + nylon lock nut</td></tr>
+        <tr><td>Bushing to board</td><td>CA glue</td></tr>
+        <tr><td>Bits</td><td>3/4", 1/16", 3/32"</td></tr>
+        <tr><td>Bat swing</td><td>40°</td></tr>
+        <tr><td>Solenoid stroke</td><td>12 mm</td></tr>
+      </table>
+      <p class="note">Bench-test wiring and the <code>flipper_test</code> firmware: <a href="https://claude.ai/artifact/BbYqYX4Mzkg1bWoJ1Qh5r9" style="color:var(--accent)">wiring guide</a>.</p>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const STL = __STL_JSON__;
+const K = __K_JSON__;
+</script>
+<script>
+(function(){
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wrap = document.getElementById('viewer'), labelBox = document.getElementById('labels');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+wrap.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35,1,1,5000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.12;
+scene.add(new THREE.HemisphereLight(0xffffff,0x80868d,0.6));
+const sun = new THREE.DirectionalLight(0xffffff,0.7); sun.position.set(200,400,250); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff,0.4); fill.position.set(-200,-300,-150); scene.add(fill);
+
+const M = (c,o={}) => new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:0},o));
+const mat = {
+  board:M(0xc9a978,{roughness:.9}), hole:M(0x2a2420), tpl:M(0x4f8fbf,{roughness:.6}), bracket:M(0x2b2f33,{roughness:.6}),
+  frame:M(0xb9c0c7,{metalness:.7,roughness:.3}), coil:M(0x1f1f1f,{roughness:.8}), plunger:M(0xb9c0c7,{metalness:.75,roughness:.25}),
+  crank:M(0xe0a91c,{roughness:.5}), link:M(0x3a3f45,{roughness:.6}), bat:M(0xa3192e,{roughness:.5}), rubber:M(0x1d1d1d,{roughness:.9}),
+  bushing:M(0x6c7176,{roughness:.55}), m4:M(0xaeb4bb,{metalness:.7,roughness:.35}), m3:M(0xaeb4bb,{metalness:.7,roughness:.35}),
+  wood:M(0xc9ccd0,{metalness:.7,roughness:.35}), wire:M(0xc0392b,{roughness:.6}),
+  jig:M(0x8fb35a,{roughness:.6}), shim:M(0x4f8fbf,{roughness:.6}), shaft:M(0xb9c0c7,{metalness:.75,roughness:.25}), insert:M(0xc9a227,{metalness:.6,roughness:.35})
+};
+const HI = ['tpl','bracket','frame','coil','crank','link','bat','m4','m3','wood','hole','bushing','jig','shim','shaft','insert'];
+
+// Everything is modelled in the CAD frame (mm, playfield top = z0, z up) inside F, then F flips the board over.
+const F = new THREE.Group(); F.rotation.x = Math.PI/2; scene.add(F);
+const V3 = (x,y,z) => new THREE.Vector3(x,y,z);
+function add(geo,m,parent){const o=new THREE.Mesh(geo,m);parent.add(o);return o;}
+function zcyl(r,z0,z1,m,parent,x=0,y=0,seg=32){const o=add(new THREE.CylinderGeometry(r,r,z1-z0,seg),m,parent);o.rotation.x=Math.PI/2;o.position.set(x,y,(z0+z1)/2);return o;}
+function zbox(x0,x1,y0,y1,z0,z1,m,parent){const o=add(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m,parent);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return o;}
+function stl(b64){
+  const bin=atob(b64), buf=new ArrayBuffer(bin.length), u8=new Uint8Array(buf);
+  for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const dv=new DataView(buf), n=dv.getUint32(80,true), pos=new Float32Array(n*9), nor=new Float32Array(n*9);
+  for(let i=0;i<n;i++){const o=84+i*50;
+    for(let k=0;k<3;k++){const nk=dv.getFloat32(o+k*4,true);nor[i*9+k]=nor[i*9+3+k]=nor[i*9+6+k]=nk;}
+    for(let j=0;j<9;j++)pos[i*9+j]=dv.getFloat32(o+12+j*4,true);}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); return g;
+}
+function shapeFlat(shape,z0,z1,m,parent){const g=new THREE.ExtrudeGeometry(shape,{depth:z1-z0,bevelEnabled:false,curveSegments:32});const o=add(g,m,parent);o.position.z=z0;return o;}
+function circ(x,y,r){const p=new THREE.Path();p.absarc(x,y,r,0,Math.PI*2,false);return p;}
+
+// ---- scrap board (9" x 7", 23/32" birch), 3/4" flipper hole, 1/16" pilot hole on the bat-rest line ----
+// The CAD frame has the pivot at the origin and the bat at rest along +X. The left flipper's pivot sits at (123,105) mm
+// from the board's bottom-left corner with the bat resting at -30 deg (layout/layout_locked.json), so PF() maps
+// board-corner coordinates into the CAD frame.
+const PIN_X = 45, BT = 18.26, SHIM = K.PLY_T - BT;    // CAD assumed 3/4" (19.05); the birch is 23/32"
+const PIV = [123,105], RA = Math.PI/6;
+const PF = (x,y) => {const dx=x-PIV[0], dy=y-PIV[1]; return [dx*Math.cos(RA)-dy*Math.sin(RA), dx*Math.sin(RA)+dy*Math.cos(RA)];};
+{ const s=new THREE.Shape(), c=[PF(0,0),PF(229,0),PF(229,178),PF(0,178)];
+  s.moveTo(...c[0]); c.slice(1).forEach(p=>s.lineTo(...p)); s.lineTo(...c[0]);
+  s.holes.push(circ(0,0,9.525)); var boardM = shapeFlat(s,-BT,0,mat.board,F); }
+const pilot = zcyl(0.9,-BT-0.05,0.05,mat.hole,F,PIN_X,0,12);
+const pilotRing = zcyl(2.2,-BT-0.3,-BT-0.1,mat.hole,F,PIN_X,0,24);
+const pilotTop = zcyl(2.2,0.1,0.3,mat.hole,F,PIN_X,0,24);
+
+// ---- printed parts straight from the CAD ----
+const jigO = new THREE.Group(); jigO.rotation.z = RA; F.add(jigO);
+const jigI = new THREE.Group(); jigI.position.set(-PIV[0],-PIV[1],0); jigO.add(jigI);
+const jigM = add(stl(STL.jig),mat.jig,jigI); jigM.rotation.x = Math.PI;   // STL is exported plate-down for printing
+const tpl = add(stl(STL.template),mat.tpl,F); tpl.position.z = SHIM;      // template plate sits on the real underside
+const bracket = add(stl(STL.bracket),mat.bracket,F);
+
+// ---- bracket-frame helper: (e1 along the pull, e2 toward the bracket wall, z) ----
+const D=K.D, E2=K.E2, F0=K.F0;
+const FP = (e1,e2,z) => V3(F0[0]+D[0]*e1+E2[0]*e2, F0[1]+D[1]*e1+E2[1]*e2, z);
+const SF = new THREE.Group(); F.add(SF);    // basis (D, -E2, Z) keeps it right-handed: local y = -e2
+SF.matrixAutoUpdate=false; SF.matrix.makeBasis(V3(D[0],D[1],0),V3(-E2[0],-E2[1],0),V3(0,0,1)); SF.matrix.setPosition(V3(F0[0],F0[1],0));
+function sbox(a0,a1,e0,e1,z0,z1,m,parent=SF){return zbox(a0,a1,-e1,-e0,z0,z1,m,parent);}
+function xcyl(r,a0,a1,e,z,m,parent=SF,seg=28){const o=add(new THREE.CylinderGeometry(r,r,a1-a0,seg),m,parent);o.rotation.z=Math.PI/2;o.position.set((a0+a1)/2,-e,z);return o;}
+
+// ---- solenoid (open frame, measured) ----
+const sol = new THREE.Group(); SF.add(sol);
+const zTop = K.FRAME_TOP, zBot = zTop - K.SOL_H, hd = K.SOL_D/2, L = K.SOL_LEN, AZ = K.AXIS_Z;
+sbox(0,L,hd-1,hd,zBot,zTop,mat.frame,sol); sbox(0,L,-hd,-hd+1,zBot,zTop,mat.frame,sol);
+sbox(0,1.2,-hd,hd,zBot,zTop,mat.frame,sol); sbox(L-1.2,L,-hd,hd,zBot,zTop,mat.frame,sol);
+sbox(1.4,L-1.4,-hd+1.5,hd-1.5,zBot+1.5,zTop-1.5,mat.coil,sol);
+[-3,3].forEach(dz=>{xcyl(0.5,L,L+14,4,AZ+dz,mat.wire,sol,8);});
+const plunger = new THREE.Group(); SF.add(plunger);
+xcyl(K.PLUNGER_D/2,-K.TIP_OUT,L,0,AZ,mat.plunger,plunger);
+xcyl(1.6,L,L+12.7,0,AZ,mat.plunger,plunger,12);
+xcyl(4.3,L+8,L+12.7,0,AZ,mat.plunger,plunger,6);
+xcyl(6.5,-14.6,-14,0,AZ,mat.plunger,plunger);
+const springPts=[]; for(let i=0;i<=160;i++){const a=i/160*5*Math.PI*2;springPts.push(V3(-14+14*i/160,-6*Math.cos(a),AZ+6*Math.sin(a)));}
+const spring = add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(springPts),320,0.45,6,false),mat.plunger,SF);
+
+// shim between the bracket and the 23/32" board (tools/make_bracket_shim.py)
+const shim = sbox(-8,47.6,13.1,33.1,-K.PLY_T,-BT,mat.shim);
+
+// M4 screws through the bracket wall: spring end in the hole far from the board, acorn-nut end in the one near it
+const w1 = hd + K.WALL_T;
+const m4 = new THREE.Group(); SF.add(m4);
+[[K.holes[1][0],K.holes[1][1]],[K.holes[2][0],K.holes[2][1]]].forEach(([a,z])=>{
+  const s=add(new THREE.CylinderGeometry(2,2,8,16),mat.m4,m4); s.position.set(a,-(w1-4),z);
+  const h=add(new THREE.CylinderGeometry(3.5,3.5,4,6),mat.m4,m4); h.position.set(a,-(w1+2),z);});
+// #6 wood screws through the flange into the board
+const wood = new THREE.Group(); SF.add(wood);
+const fz = -K.PLY_T - 4;
+K.spots.forEach(a=>{const e=w1+K.FLANGE_W/2;
+  const s=add(new THREE.CylinderGeometry(1.75,1.2,12.7,12),mat.wood,wood); s.rotation.x=Math.PI/2; s.position.set(a,-e,fz+12.7/2);
+  const h=add(new THREE.CylinderGeometry(3.7,3.7,1,20),mat.wood,wood); h.rotation.x=Math.PI/2; h.position.set(a,-e,fz+0.4);});
+
+// ---- shaft, bushing, bat (top side), crank, link ----
+const bushing = new THREE.Group(); F.add(bushing);
+zcyl(9.47,-K.PLY_T,0,mat.bushing,bushing); zcyl(12,0,1.5,mat.bushing,bushing);
+const rot = new THREE.Group(); F.add(rot);            // turns with the shaft
+zcyl(3,K.CRANK_BOT+0.5,17.5,mat.shaft,rot,0,0,20);                 // 6 mm shaft, 46.5 mm long
+const ins = new THREE.Group(); rot.add(ins);                       // M3 heat-set inserts: back of the bat, crank hub opposite its arm
+{ const a=add(new THREE.CylinderGeometry(2.3,2.3,5.7,16),mat.insert,ins); a.rotation.z=Math.PI/2; a.position.set(-(9.2-2.85),0,14.5);
+  const b=add(new THREE.CylinderGeometry(2.3,2.3,5.7,16),mat.insert,ins); b.rotation.z=Math.PI/2; b.position.set(9.2-2.85,0,(K.CRANK_TOP+K.CRANK_BOT)/2); }
+const batG = new THREE.Group(); rot.add(batG);
+function flipperShape(R,r,Lb){const s=new THREE.Shape(),phi=Math.acos((R-r)/Lb);
+  s.moveTo(R*Math.cos(phi),R*Math.sin(phi)); s.absarc(0,0,R,phi,2*Math.PI-phi,false);
+  s.lineTo(Lb+r*Math.cos(phi),-r*Math.sin(phi)); s.absarc(Lb,0,r,-phi,phi,false); s.lineTo(R*Math.cos(phi),R*Math.sin(phi)); return s;}
+{ const s=flipperShape(9,4.5,52); s.holes.push(circ(0,0,3)); shapeFlat(s,2,18,mat.bat,batG);
+  const r=flipperShape(9.7,5.2,52); r.holes.push(flipperShape(8.6,3.9,52)); shapeFlat(r,8.5,11.5,mat.rubber,batG); }
+const crank = add(stl(STL.crank),mat.crank,rot); crank.add(ins.children[1]);   // crank insert hides with the crank
+const linkPivot = new THREE.Group(); F.add(linkPivot);
+const link = add(stl(STL.link),mat.link,linkPivot); link.position.set(-K.Q_REST[0],-K.Q_REST[1],0);
+// M3 pivot screws + nylon lock nuts
+function m3screw(parent,zHeadTop){const g=new THREE.Group();parent.add(g);
+  zcyl(1.5,zHeadTop-3.2-16,zHeadTop-3.2,mat.m3,g,0,0,12); zcyl(2.75,zHeadTop-3.2,zHeadTop,mat.m3,g,0,0,20);
+  zcyl(3.1,zHeadTop-17.7,zHeadTop-13.7,mat.m3,g,0,0,6); return g;}
+const m3a = m3screw(F,K.CRANK_TOP);                         // through crank + link
+const m3b = m3screw(F,K.AXIS_Z+K.PLUNGER_D/2+3.2);          // through the plunger tip cross hole
+
+// ---- kinematics ----
+const C0=K.C0, Rp=K.R_PIN, Ll=K.L_LINK;
+function sOf(th){const q=[Rp*Math.cos(th),Rp*Math.sin(th)], w=[q[0]-C0[0],q[1]-C0[1]], al=w[0]*D[0]+w[1]*D[1], p2=w[0]*w[0]+w[1]*w[1]-al*al; return al+Math.sqrt(Ll*Ll-p2);}
+const S_REST = sOf(K.TH_REST), A0 = Math.atan2(K.P_REST[1]-K.Q_REST[1], K.P_REST[0]-K.Q_REST[0]);
+function pose(f){
+  const th = K.TH_REST + K.SWING*f, s = sOf(th), t = s - S_REST;
+  const q=[Rp*Math.cos(th),Rp*Math.sin(th)], p=[C0[0]+D[0]*s, C0[1]+D[1]*s];
+  rot.rotation.z = th - K.TH_REST;
+  plunger.position.x = t; m3b.position.set(p[0],p[1],0); m3a.position.set(q[0],q[1],0);
+  spring.scale.x = (14 - t) / 14;
+  linkPivot.position.set(q[0],q[1],0); linkPivot.rotation.z = Math.atan2(p[1]-q[1],p[0]-q[0]) - A0;
+}
+
+// ---- labels ----
+const labels=[];
+function label(text,get,keys){const el=document.createElement('div');el.className='lbl';el.textContent=text;el.hidden=true;labelBox.appendChild(el);labels.push({el,get,keys:new Set(keys)});}
+const W = v => F.localToWorld(v.clone());
+const SW = (a,e,z) => W(FP(a,e,z));
+const CORNER = (z) => {const c=PF(0,0); return W(V3(c[0],c[1],z));};
+label('Shaft: 46.5 mm, a flat at each end',()=>W(V3(0,-12,K.CRANK_BOT-6)),['s1']);
+label('Insert: back of the bat',()=>W(V3(-16,0,16)),['s2']);
+label('Insert: crank hub, opposite the arm',()=>W(V3(16,0,K.CRANK_BOT-4)),['s2']);
+label('F686ZZ in each end, flange out',()=>W(V3(-16,0,-8)),['s3']);
+label('Jig hooks this corner',()=>CORNER(14),['s4']);
+label('3/4" hole, all the way through',()=>W(V3(0,0,16)),['s4']);
+label('1/16" pilot, all the way through',()=>W(V3(PIN_X,0,16)),['s4']);
+label('Peg in the 3/4" hole',()=>W(V3(0,-14,-BT-12)),['s5']);
+label('1/16" hole in the slot',()=>W(V3(PIN_X,7,-BT-6)),['s6']);
+label('Shim first, then the bracket',()=>SW(20,23,-BT-14),['s7']);
+label('3 × #6 × 1/2" flat head',()=>SW(K.spots[2]+10,w1+7,-BT-6),['s8']);
+label('Spring end: hole away from the board',()=>SW(K.holes[1][0],w1+8,K.holes[1][1]-4),['s10']);
+label('Acorn-nut end: hole by the board',()=>SW(K.holes[2][0],w1+8,K.holes[2][1]+4),['s10']);
+label('Plunger tip toward the flipper hole',()=>SW(-12,-10,K.AXIS_Z-10),['s10']);
+label('CA glue, flange on the top face',()=>W(V3(-14,10,3)),['s11']);
+label('Bat set screw on the top flat',()=>W(V3(-16,0,16)),['s12']);
+label('M3 × 16 goes in first',()=>W(V3(K.Q_REST[0]-6,8,K.CRANK_TOP+2)),['s13']);
+label('Set screw on the bottom flat',()=>W(V3(16,0,K.CRANK_BOT-4)),['s13']);
+label('M3 × 16 + lock nut',()=>W(V3(K.Q_REST[0]-6,8,K.CRANK_BOT-14)),['s14']);
+label('M3 × 16 through the tip hole',()=>{const p=m3b.position;return W(V3(p.x+10,p.y-4,K.AXIS_Z-14));},['s14']);
+label('Bat covers the 1/16" hole',()=>W(V3(40,-6,22)),['s15']);
+label('About 40° of swing',()=>W(V3(30,30,22)),['s16']);
+
+// ---- views (target in CAD coords, camera offset in world) ----
+const VIEWS = {
+  under:{t:V3(-5,-35,-25),o:[110,240,190]},
+  jig:{t:V3(-25,-55,0),o:[40,-430,230]},
+  tpl:{t:V3(10,-35,-20),o:[30,250,110]},
+  sol:{t:V3(-8,-45,-30),o:[150,150,150]},
+  link:{t:V3(-14,-10,-30),o:[70,95,95]},
+  top:{t:V3(18,6,10),o:[60,-170,120]},
+  edge:{t:V3(5,0,-5),o:[220,10,160]}
+};
+const DONE = ['shim','bracket','sol','m4','wood','bushing','rot','crank','link','m3a','m3b'];
+const STEPS = [
+  {t:`This is the finished drive, seen from under the board. Steps 2-4 are bench prep; the rest builds it in order.`, show:DONE, hi:[], cam:'under', loop:true},
+  {t:`Shaft: cut the 6 mm rod to 46.5 mm (hacksaw or rotary tool). File a small flat about 1/4" long at each end, on opposite sides. The two set screws bite on these flats.`, show:['rot','crank'], hi:['shaft'], cam:'edge', nb:true},
+  {t:`Inserts: with the soldering iron, melt an M3 heat-set insert into the hole at the back of the bat (opposite the tip), and one into the side of the crank hub (opposite its arm).`, show:['rot','crank'], hi:['insert'], cam:'edge', nb:true},
+  {t:`Bearings: tap an F686ZZ bearing into each end of the bushing, flange out, until the flange sits flat in its pocket.`, show:['bushing'], hi:['bushing'], cam:'edge', nb:true},
+  {t:`Drill: clamp jig_flipper_left over the board's bottom-left corner, tight against both edges. Drill the 3/4" hole all the way through (scrap underneath), then the 1/16" pilot all the way through. The pilot marks where the bat rests.`, show:['jig'], hi:['jig','hole'], cam:'jig'},
+  {t:`Flip the board over. Push the template's peg into the 3/4" hole. The bushing goes in later.`, show:['tpl'], hi:['tpl'], cam:'tpl'},
+  {t:`Turn the template until the 1/16" hole shows in the middle of the slot in its long arm.`, show:['tpl'], hi:['hole'], cam:'tpl'},
+  {t:`Lay the 0.8 mm shim in the window, then the bracket on top of it, flange down. Line up the 3 screw holes; if they don't line up, flip the shim over. (The shim makes up for 23/32" ply: the parts were drawn for 3/4".)`, show:['tpl','shim','bracket'], hi:['shim','bracket'], cam:'tpl'},
+  {t:`Drill a 3/32" pilot about 3/8" deep through each of the 3 flange holes, then drive 3 #6 × 1/2" flat-head screws.`, show:['tpl','shim','bracket','wood'], hi:['wood'], cam:'tpl'},
+  {t:`Pull the template off. The bracket is now in exactly the right spot.`, show:['shim','bracket','wood'], hi:['bracket'], cam:'sol'},
+  {t:`Bolt the solenoid to the bracket with 2 M4 × 8 screws, plunger tip toward the flipper hole. It only fits one way: its 2 holes land in the spring-end hole away from the board and the acorn-end hole next to it. The other 2 holes stay empty.`, show:['shim','bracket','wood','sol','m4'], hi:['m4','frame'], cam:'sol'},
+  {t:`From the top, CA-glue the bushing into the 3/4" hole, flange flat on the top face. Let it set.`, show:['shim','bracket','wood','sol','m4','bushing'], hi:['bushing'], cam:'top'},
+  {t:`Slide the bat onto the shaft's top end, set screw on the flat. Push the shaft down through the bushing and tighten the bat's set screw.`, show:['shim','bracket','wood','sol','m4','bushing','rot'], hi:['bat','shaft'], cam:'top'},
+  {t:`Drop an M3 × 16 into the crank's recessed hole FIRST. Once the crank is on, the board traps that screw head. Slide the crank onto the shaft from below, recess toward the board, and tighten its set screw on the bottom flat.`, show:['shim','bracket','wood','sol','m4','bushing','rot','crank','m3a'], hi:['crank','m3'], cam:'link'},
+  {t:`Hang the link on that screw, swing its other end into the plunger's slot and push an M3 × 16 through the plunger's cross hole. Add both lock nuts. Snug only: everything must pivot freely.`, show:DONE, hi:['link','m3'], cam:'link'},
+  {t:`Check: the solenoid's spring holds the plunger all the way out, and the bat should now cover the 1/16" pilot hole. If it's clearly off, stop before firing.`, show:DONE, hi:['bat'], cam:'top'},
+  {t:`Test: set the board up on two 2x2 blocks so the solenoid hangs free. Wire the coil to a MOSFET board with its diode (see the wiring guide), run flipper_test and press the button. The bat swings about 40° and springs back.`, show:DONE, hi:['bat','crank'], cam:'edge', loop:true}
+];
+const PARTS = {jig:jigO, tpl, shim, bracket, sol:sol, m4, wood, bushing, rot, crank, link:linkPivot, m3a, m3b};
+const plungerParts=[plunger,spring];
+let view='steps', step=0, tween=null, fireT=null;
+const stepsEl=document.getElementById('steps'), prevB=document.getElementById('prev'), nextB=document.getElementById('next');
+function setStep(i,instant){
+  step=Math.max(0,Math.min(STEPS.length-1,i));
+  document.getElementById('stepnum').textContent='Step '+(step+1)+' of '+STEPS.length;
+  document.getElementById('steptext').textContent=STEPS[step].t;
+  prevB.disabled=step===0; nextB.disabled=step===STEPS.length-1;
+  fireT=null; goTo('steps',instant);
+}
+prevB.addEventListener('click',()=>setStep(step-1));
+nextB.addEventListener('click',()=>setStep(step+1));
+function goTo(name,instant){
+  view=name;
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===name));
+  stepsEl.hidden = name!=='steps';
+  const v=VIEWS[name==='steps'?STEPS[step].cam:name];
+  F.updateMatrixWorld(true);
+  const t=W(v.t), k=camera.aspect<1?Math.min(2.2,0.85/camera.aspect):1, p=t.clone().add(V3(...v.o).multiplyScalar(k*0.75));
+  if(instant||reduce){camera.position.copy(p);controls.target.copy(t);tween=null;}
+  else tween={t0:performance.now(),p0:camera.position.clone(),q0:controls.target.clone(),p1:p,q1:t};
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>b.dataset.view==='steps'?setStep(step):goTo(b.dataset.view)));
+document.getElementById('fire').addEventListener('click',()=>{fireT=performance.now();});
+const ease = t => t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+function applyTheme(){scene.background=new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene').trim());}
+applyTheme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(wrap);
+resize(); setStep(+((location.hash.match(/s=(\d+)/)||[])[1]||0),true);   // #s=N opens step N+1
+
+function frame(now){
+  if(tween){const k=Math.min(1,(now-tween.t0)/700),e=ease(k);camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.q0,tween.q1,e);if(k>=1)tween=null;}
+  const S = view==='steps'?STEPS[step]:null;
+  const sh = new Set(S?S.show:DONE);
+  for(const k in PARTS) PARTS[k].visible=sh.has(k);
+  boardM.visible = pilot.visible = !(S&&S.nb);
+  plungerParts.forEach(o=>o.visible=sh.has('sol'));
+  const hiOn=new Set(S?S.hi:[]), pulse=reduce?0.35:0.3+0.25*Math.sin(now/200);
+  for(const k of HI){const on=hiOn.has(k);mat[k].emissive.setHex(on?0xff8a00:0);mat[k].emissiveIntensity=on?pulse:0;}
+  pilotRing.visible = !!S && step===6; pilotTop.visible = !!S && step===4;
+  if(S&&S.loop&&!reduce&&fireT===null) fireT=now+800;
+  let f=0;
+  if(fireT!==null){const t=(now-fireT)*(S?0.35:1);
+    f = t<0?0 : t<70?t/70 : t<240?1 : t<520?1-(t-240)/280 : 0;
+    if(t>600) fireT=null;}
+  pose(f);
+  controls.update(); renderer.render(scene,camera);
+  const w=wrap.clientWidth,hh=wrap.clientHeight, key=view==='steps'?'s'+step:view;
+  for(const Lb of labels){
+    if(!Lb.keys.has(key)){Lb.el.hidden=true;continue;}
+    const p=Lb.get().project(camera); if(p.z>1){Lb.el.hidden=true;continue;}
+    Lb.el.hidden=false; Lb.el.style.left=((p.x+1)/2*w)+'px'; Lb.el.style.top=((1-p.y)/2*hh)+'px';
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>

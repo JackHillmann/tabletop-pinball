@@ -1,0 +1,179 @@
+<div class="wrap">
+  <h1>Slingshot <span>build + bench test</span></h1>
+  <p class="sub">The real parts and jigs from the CAD (left slingshot), in order from bare wood to the bench test. Drag to turn, pinch or scroll to zoom.</p>
+  <div class="views" role="group" aria-label="Steps" id="steps"></div>
+  <div class="stage" id="stage"><div class="load" id="load">loading the parts…</div><button class="fire" id="fire" aria-pressed="false">Show it fired</button><div class="hint">drag · zoom</div></div>
+  <div class="notes" id="notes"></div>
+  <div class="nav"><button id="prev">← Back</button><button id="next">Next →</button></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>const STLS={/*STLS*/};</script>
+<script>
+(function(){
+const stage=document.getElementById('stage');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(36,1,1,4000);
+const controls=THREE.OrbitControls?new THREE.OrbitControls(camera,renderer.domElement):{target:new THREE.Vector3(),update(){}};
+if(controls.enableDamping!==undefined)controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x887766,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(120,220,160);scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.45);fill.position.set(-150,-200,-80);scene.add(fill);
+
+// Sling frame (cad/slingshot.py, left side): x along the kick rubber (top post -66, corner post +66), y outward toward
+// the ball, z up, playfield top z = 0.  three: (x, z, -y)
+const V=(x,y,z)=>new THREE.Vector3(x,z,-y);
+function mat(c,o){const m=new THREE.MeshStandardMaterial({color:c,roughness:.6});if(o!==undefined){m.transparent=true;m.opacity=o;m.depthWrite=false}return m}
+
+// numbers printed by the export script
+const UNDER=-18.26, SW=[-38.3,38.3], HOLE_Y=1.95, HOLE_D=12.7, SLOT=[0,0.5,19,32];
+
+function stl(b64){
+  const bin=atob(b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const dv=new DataView(u8.buffer),n=dv.getUint32(80,true),pos=new Float32Array(n*9);
+  for(let i=0;i<n;i++){const o=84+i*50+12;for(let k=0;k<3;k++){const x=dv.getFloat32(o+k*12,true),y=dv.getFloat32(o+k*12+4,true),z=dv.getFloat32(o+k*12+8,true);pos.set([x,z,-y],i*9+k*3)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();return g}
+const M={};
+const COL={body:0x6c6c72,cover:0xa3192e,band:0x1a1a1a,switches:0xd9b84a,mounts:0x55504f,bracket:0x55504f,slider:0x8a8a90,slider_f:0x8a8a90,coil:0x7b8088,coil_f:0x7b8088,jig_top:0x3f7fc4,jig_under:0x3f9a6a};
+try{for(const k in STLS){const metal=k==='switches'||k.startsWith('coil');
+  const m=new THREE.Mesh(stl(STLS[k]),new THREE.MeshStandardMaterial({color:COL[k],roughness:metal?.35:.6,metalness:metal?.6:0,transparent:true,opacity:1}));scene.add(m);M[k]=m}
+  document.getElementById('load').hidden=true}
+catch(e){document.getElementById('load').textContent='Could not load the parts.'}
+
+// playfield piece: finger slot + the 2 blade holes
+const sh=new THREE.Shape();sh.moveTo(-100,-60);sh.lineTo(100,-60);sh.lineTo(100,90);sh.lineTo(-100,90);sh.lineTo(-100,-60);
+for(const x of SW){const p=new THREE.Path();p.absarc(x,HOLE_Y,HOLE_D/2,0,Math.PI*2,true);sh.holes.push(p)}
+{const p=new THREE.Path();const [cx,cy,l,w]=SLOT;p.moveTo(cx-w/2,cy-l/2);p.lineTo(cx-w/2,cy+l/2);p.lineTo(cx+w/2,cy+l/2);p.lineTo(cx+w/2,cy-l/2);p.lineTo(cx-w/2,cy-l/2);sh.holes.push(p)}
+const wg=new THREE.ExtrudeGeometry(sh,{depth:18.26,bevelEnabled:false,curveSegments:40});wg.rotateX(-Math.PI/2);
+const woodMat=mat(0xd2a76a,.3);const wood=new THREE.Mesh(wg,woodMat);wood.position.y=UNDER;scene.add(wood);
+const we=new THREE.LineSegments(new THREE.EdgesGeometry(wg,30),new THREE.LineBasicMaterial({color:0x8a6a3a}));we.position.y=UNDER;scene.add(we);
+// a ball hitting the rubber near one switch
+const ball=new THREE.Mesh(new THREE.SphereGeometry(9.525,40,28),new THREE.MeshStandardMaterial({color:0xd8dce2,metalness:.55,roughness:.22}));
+ball.position.copy(V(-38.3,16,9.525));scene.add(ball);
+
+let fired=false;
+function place(){for(const k of ['slider','coil'])if(M[k]){M[k].visible=M[k].userData.on&&!fired;if(M[k+'_f'])M[k+'_f'].visible=M[k].userData.on&&fired}}
+
+const L=[
+ {t:'Rubber',p:[10,5,10],v:[0]},
+ {t:'Kicker finger',p:[0,-3,16],v:[0]},
+ {t:'Switch 1',p:[-38.3,3.5,13],v:[0],key:1},
+ {t:'Switch 2',p:[38.3,3.5,13],v:[0],key:1},
+ {t:'Coil (under the board)',p:[0,40,-40],v:[0]},
+ {t:'4 slot corners: 3/8"',p:[-12.6,6.6,13],v:[1],key:1},
+ {t:'Drill 1/2" (switch hole)',p:[-38.3,1.95,13],v:[1],key:1},
+ {t:'Drill 1/2" (switch hole)',p:[38.3,1.95,13],v:[1],key:1},
+ {t:'3 × 1/16" body pilots',p:[10.7,-18,13],v:[1]},
+ {t:'Pegs up into the 2 switch holes',p:[-38.3,1.95,-28.3],v:[2],key:1},
+ {t:'Key up into the kicker slot',p:[0,0.5,-28.3],v:[2],key:1},
+ {t:'3 bracket pilots',p:[28.1,45.6,-28.3],v:[2]},
+ {t:'4 switch-mount pilots',p:[-38.3,-22.5,-28.3],v:[2]},
+ {t:'Finger up through the slot',p:[0,0.5,0],v:[3],key:1},
+ {t:'3 × #6 × ½" pan',p:[28.1,45.6,-19],v:[3],key:1},
+ {t:'Coil: 2 × M4×8 to the end wall',p:[0,80,-30],v:[3]},
+ {t:'Finger in the notch, ~2 mm each end',p:[0,-3,10],v:[4],key:1},
+ {t:'3 × #4 × ½" flat, DOWN',p:[10.7,-18,6],v:[4],key:1},
+ {t:'Rubber in all 3 post grooves',p:[60,-20,10],v:[4]},
+ {t:'Cover: 3 × M3×6, last',p:[-40,-15,26.5],v:[4]},
+ {t:'Long blade on the outside (toward the rubber)',p:[-38.3,3.5,-20],v:[5],key:1},
+ {t:'2 × M3×16 through the eyelets',p:[-38.3,5.2,-46],v:[5],key:1},
+ {t:'Mount (2 M3 inserts in its face)',p:[-38.3,-12,-30],v:[5]},
+ {t:'Blade up through the hole',p:[-38.3,3.5,-30],v:[6],key:1},
+ {t:'2 × #6 × ½" pan, slide toward the rubber',p:[-46,-26,-19],v:[6],key:1},
+ {t:'Blade tip, just behind the rubber',p:[-38.3,3.5,13],v:[6,7],key:1},
+ {t:'Ball hits here',p:[-38.3,16,20],v:[7],key:1},
+ {t:'Contacts (~1 mm gap) inside the hole',p:[-38.3,2,-6],v:[7]},
+ {t:'Solder to the 2 back tabs',p:[-38.3,2,-62],v:[8],key:1},
+ {t:'Push here',p:[-38.3,16,14],v:[9],key:1},
+ {t:'here',p:[0,16,14],v:[9],key:1},
+ {t:'and here',p:[38.3,16,14],v:[9],key:1},
+];
+for(const l of L){l.el=document.createElement('div');l.el.className='lbl'+(l.key?' key':'');l.el.textContent=l.t;stage.appendChild(l.el);l.v3=V(...l.p)}
+
+const ALL=['body','cover','band','switches','mounts','bracket','slider','coil','jig_top','jig_under'];
+const STEPS=[
+ {b:'0 · What it is',pos:[90,190,110],tgt:[0,0,-15],wood:.3,on:['body','band','switches','mounts','bracket','slider','coil'],ball:0,parts:[],
+  h:'Two switches per slingshot',
+  n:['A ball hitting the rubber pushes it in. Behind the rubber, the long blade of a leaf switch gets pushed too, and its contacts close. That tells the ESP32 to fire the kicker finger.','There’s one switch on each side of the finger, so a hit anywhere on the rubber counts.','Each switch hangs <b>under</b> the playfield. Only its blade tip comes up through a small hole. Press <b>Show it fired</b> to see the finger kick.']},
+ {b:'1 · Top jig',pos:[-30,-110,190],tgt:[0,0,0],wood:.55,on:['jig_top'],parts:['jig_sling_left (with 1/2" switch guides)','fresh 3/4" ply, about 10" × 8"','3/8" bit','1/2" bit','1/16" bit','jigsaw'],
+  h:'Drill every top hole through the jig',
+  n:['Clamp the jig, guides up, near the middle of a fresh board. On a test board its exact spot doesn’t matter: every hole comes from the jig, so they’re all right relative to each other.','<b>4 guides that sit together, 3/8" straight through:</b> the slot’s corners. <b>2 lone ones at the ends, 1/2" straight through:</b> the switch holes. Put scrap under the board so the bottom doesn’t splinter.','<b>3 small guides, 1/16" about 1/2" deep:</b> the body’s screw pilots.','Take the jig off and jigsaw the slot: straight lines from corner hole to corner hole.','<b>Real playfield:</b> same jig, set on the taped-down paper template (blue circles in the guides).']},
+ {b:'2 · Under jig',pos:[40,-120,-200],tgt:[0,10,-20],wood:.45,on:['jig_under'],parts:['jig_under_sling_L','3/32" bit','tape flag at 3/4"'],
+  h:'Flip the board: drill the 7 blind pilots',
+  n:['Drop the jig on, pegs up: the 2 round pegs into the 1/2" holes, the rectangular key into the kicker slot. It only fits one way.','Tape a flag on the 3/32" bit <b>3/4" from the tip</b>. Drill all 7 guides down to the flag. That’s 3/8" into the wood, never through.','3 are the bracket’s screws, 4 are the two switch mounts’ screws. The pegs place them from the holes you just drilled, so the bracket and mounts land exactly where the CAD has them.']},
+ {b:'3 · Underneath',pos:[150,-140,-130],tgt:[0,30,-30],wood:.35,on:['bracket','slider','coil'],parts:['sling_bracket_left','sling_slider_left','solenoid','2 × M4×8','M3×16 + lock nut','3 × #6 × ½" pan'],
+  h:'Bracket, slider and coil',
+  n:['Slide the slider into the bracket’s rails, finger up.','Set the bracket on with the finger poking up through the slot. 3 × #6 × ½" pan heads into the 3 bracket pilots.','Bolt the solenoid to the bracket’s end wall (2 × M4×8). The slider’s tongue goes in the plunger’s slot, pinned with the M3×16 and a lock nut.','Push the plunger in by hand: the finger should slide the whole way without catching.']},
+ {b:'4 · Body + rubber',pos:[90,190,110],tgt:[0,-10,5],wood:.3,on:['body','band','cover','bracket','slider','coil'],parts:['sling_body_left','3 × M3 inserts','3 × #4 × ½" flat','3" ID × 1/8" O-ring','sling_cover_left','3 × M3×6'],
+  h:'Body and rubber on top',
+  n:['Press an M3 insert into the top of each post.','Set the body on: its 3 countersunk holes over the 3 pilots, the finger up through the notch in its long edge (about 2 mm gap each end). The 2 small notches sit over the switch holes.','Drive 3 × #4 × ½" flat heads DOWN into the pilots. Then stretch the rubber into the groove on all 3 posts. The screws go in first so they take the rubber’s pull.','The cover goes on last (3 × M3×6 into the post inserts). Leave it off until the test passes so you can watch the blades.']},
+ {b:'5 · Switch → mount',pos:[-150,90,-60],tgt:[-38,0,-38],wood:0,on:['switches','mounts'],parts:['sling_leaf_mount','leaf switch','2 × M3 inserts','2 × M3×16'],
+  h:'Screw the switch to its mount',
+  n:['Press 2 M3 heat-set inserts into the mount’s flat face.','Lay the switch’s stack against that face: blades pointing up, the <b>long</b> blade on the outside, away from the mount.','2 × M3×16 through the switch’s 2 eyelets into the inserts.']},
+ {b:'6 · Mount it',pos:[-160,-110,-110],tgt:[-38,0,-35],wood:.35,on:['body','band','switches','mounts','bracket','coil'],parts:['2 × #6 × ½" pan (per switch)'],
+  h:'Under the board',
+  n:['From underneath, feed the blades up through their 1/2" hole until the mount’s flange is flat on the underside.','The flange’s 2 holes only line up with the under jig’s pilots one way, and that way the long blade faces the rubber.','2 × #6 × ½" pan heads into those pilots, just snug. The flange holes are slots: <b>slide the mount toward the rubber</b> until, from the top, the blade tip is pressing the back of the rubber (it bends a little). Then tighten.','The blade must not touch the sides of its hole anywhere. Push it in by hand: it should move freely.','Do the same for the second switch.']},
+ {b:'7 · How it works',pos:[-110,140,20],tgt:[-38,2,0],wood:.35,on:['body','band','switches','mounts'],ball:1,parts:[],
+  h:'Ball in, contacts close',
+  n:['At rest, the rubber presses the blade tip in about ½ mm. The contacts stay open.','A ball hits the rubber, which pushes the blade about 1 mm further. The two contacts touch, and the coil fires.','When the finger kicks, the rubber moves away from the blades, so the switch opens again.']},
+ {b:'8 · Wire',pos:[-140,-150,-90],tgt:[-38,0,-50],wood:.35,on:['switches','mounts','bracket','coil'],parts:['2 wires per switch'],
+  h:'Wire it',
+  n:['Solder one wire to each of the switch’s 2 back tabs. They’re the ones that beeped on the meter. The side tab isn’t connected.','That’s 4 wires. Twist <b>one wire from each switch</b> together: that pair is wire A. Twist the <b>other two</b> together: wire B. Never all 4 together. Which tab goes in which pair doesn’t matter.','<b>Bench rig:</b> unplug the flipper button. Wire A goes on the ESP32’s <b>32</b> pin, wire B on <b>GND</b>.','The coil (with its diode) goes on the output of the MOSFET wired to pin <b>25</b>, in place of the coil that’s on it now. Power off while you swap it.']},
+ {b:'9 · Bench test',pos:[60,170,120],tgt:[0,0,0],wood:.3,on:['body','band','switches','mounts','bracket','slider','coil'],ball:1,parts:['firmware/kick_test','24 V','a ball'],
+  h:'Bench test',
+  n:['In <code>kick_test.ino</code> change 2 lines: <code>KICK_MS = 20</code> and <code>START_TENTHS = 10</code>. Those are the slings’ real settings (20 ms, full power). Upload. The blue LED blinks 10 times.','<b>At rest:</b> nothing fires. If it kicks by itself, that blade is pushed too hard: loosen its mount and slide it a hair away from the rubber. The rubber snapping back after a kick won’t refire it: the firmware waits until the switch has opened again.','Push the rubber with a finger near switch 1, right in front of the finger, and near switch 2. Each one should fire.','Roll the ball into the rubber 10 times from each end. <b>Pass:</b> it kicks every time, the rubber snaps out about 3/8", and the ball leaves fast.','Check for: any misses (and where on the rubber), any double kicks, and whether the coil is more than warm after 20 kicks.']},
+];
+const stepsEl=document.getElementById('steps'),notes=document.getElementById('notes'),fireBtn=document.getElementById('fire');
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.b;b.setAttribute('aria-pressed','false');b.onclick=()=>go(i);stepsEl.appendChild(b)});
+let cur=0,anim=null;
+function apply(){const S=STEPS[cur];
+  for(const k of ALL)if(M[k])M[k].userData.on=S.on.includes(k);
+  for(const k of ['body','cover','band','switches','mounts','bracket','jig_top','jig_under'])if(M[k])M[k].visible=M[k].userData.on;
+  ball.visible=!!S.ball;
+  woodMat.opacity=S.wood;wood.visible=we.visible=S.wood>0;
+  place()}
+function setFired(f){fired=f;fireBtn.setAttribute('aria-pressed',f);fireBtn.textContent=f?'Show it at rest':'Show it fired';place()}
+fireBtn.onclick=()=>setFired(!fired);
+function go(i,instant){cur=i;const S=STEPS[i];
+  document.querySelectorAll('#steps button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  notes.innerHTML=(S.parts.length?'<div class="parts">'+S.parts.map(p=>'<span>'+p+'</span>').join('')+'</div>':'')+'<h2>'+S.h+'</h2><ul>'+S.n.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===STEPS.length-1;
+  setFired(false);apply();
+  const p1=V(...S.pos),t1=V(...S.tgt);
+  if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){camera.position.copy(p1);controls.target.copy(t1);anim=null}
+  else anim={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,s:performance.now()};
+  try{localStorage.setItem('sling-leaf-step',i)}catch(e){}}
+document.getElementById('prev').onclick=()=>go(Math.max(0,cur-1));
+document.getElementById('next').onclick=()=>go(Math.min(STEPS.length-1,cur+1));
+
+function bg(){scene.background=new THREE.Color(css('--scene')||'#e9e5e2')}
+bg();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bg);
+new MutationObserver(bg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);resize();
+const tmp=new THREE.Vector3();
+function loop(t){
+  if(anim){let k=Math.min(1,(t-anim.s)/700);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    camera.position.lerpVectors(anim.p0,anim.p1,k);controls.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1)anim=null}
+  camera.lookAt(controls.target);controls.update();renderer.render(scene,camera);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  for(const l of L){
+    if(!l.v.includes(cur)){l.el.hidden=true;continue}
+    tmp.copy(l.v3).project(camera);
+    if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){l.el.hidden=true;continue}
+    l.el.hidden=false;l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px';
+  }
+  requestAnimationFrame(loop);
+}
+let start=0;
+const q=new URLSearchParams(location.search);
+try{const s=+localStorage.getItem('sling-leaf-step');if(s>=0&&s<STEPS.length)start=s}catch(e){}
+if(q.has('step'))start=+q.get('step');
+go(start,true);if(q.has('fired'))setFired(true);requestAnimationFrame(loop);
+})();
+</script>

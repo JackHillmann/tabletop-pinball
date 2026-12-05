@@ -1,0 +1,45 @@
+<div class="wrap">
+  <header>
+    <h1>Slingshots on the playfield</h1>
+    <p>Both slings, one step at a time, on your real playfield. Each step is done to both before moving on. Drag to orbit, scroll or pinch to zoom. Same design as the left sling that passed the bench test ("works every time, never double fires").</p>
+  </header>
+  <section class="steps" aria-live="polite">
+    <div class="stepnum" id="num"></div>
+    <h2 class="steptitle" id="title"></h2>
+    <p class="steptext" id="text"></p>
+    <div class="stepnav">
+      <button class="nav" id="prev">Back</button>
+      <button class="nav primary" id="next">Next</button>
+      <button class="nav" id="fire" hidden>Fire</button>
+      <div class="dots" id="dots" aria-label="Jump to step"></div>
+    </div>
+  </section>
+  <div class="viewer" id="viewer"><div class="loading" id="loading">Loading parts…</div><div class="side" id="sideTag"></div><div class="hint">drag to orbit · scroll / pinch to zoom</div></div>
+  <div class="cols">
+    <section class="card"><h2>Per sling (×2, left + right)</h2><ul>
+      <li>Printed: <code>sling_body</code>, <code>sling_cover</code>, <code>sling_slider</code>, <code>sling_bracket</code>, 2 × <code>sling_leaf_mount</code> (the same part for both slings)</li>
+      <li>1 coil + 1 1N5408 diode + 2 three-way Wagos</li>
+      <li>2 leaf switches (Marco)</li>
+      <li>7 M3 heat-set inserts: 3 in the body posts (for the cover), 2 in each switch mount</li>
+      <li>3 × #4 × ½" brass flat-head (body), opened with the #4 self-centering bit (5/64")</li>
+      <li>1 × 3" ID × ⅛" O-ring (the rubber)</li>
+      <li>3 × #6 × ½" pan head (bracket) + 4 × #6 × ½" pan head (2 per switch mount)</li>
+      <li>2 × M4×8 (coil to bracket), 1 × M3×16 + nylon lock nut (slider to plunger)</li>
+      <li>4 × M3×16 (switches to mounts), 3 × M3×6 (cover, last)</li>
+    </ul></section>
+    <section class="card"><h2>Sling wires (cut lengths, from the harness plan)</h2><div class="tbl"><table>
+      <thead><tr><th>Wire</th><th>Sling</th><th>To</th><th style="text-align:right">Cut</th></tr></thead>
+      <tbody>
+      <tr><td class="l">SL+ red 16 AWG</td><td>L</td><td>hub A tray, port SL+</td><td class="n">18"</td></tr>
+      <tr><td class="l">SR+ red 16 AWG</td><td>R</td><td>hub A tray, port SR+</td><td class="n">14"</td></tr>
+      <tr><td class="l">SL- black 16 AWG</td><td>L</td><td>plug C pin 4</td><td class="n">32"</td></tr>
+      <tr><td class="l">SR- black 16 AWG</td><td>R</td><td>plug C pin 5</td><td class="n">26"</td></tr>
+      <tr><td class="l">swSL Cat6 blue</td><td>L</td><td>plug S1 pin 2</td><td class="n">44"</td></tr>
+      <tr><td class="l">swSR Cat6 blue</td><td>R</td><td>plug S1 pin 3</td><td class="n">40"</td></tr>
+      <tr><td class="l">swSL gnd Cat6 brown</td><td>L</td><td>hub G tray, port swSL gnd</td><td class="n">16"</td></tr>
+      <tr><td class="l">swSR gnd Cat6 brown</td><td>R</td><td>hub G tray, port swSR gnd</td><td class="n">26"</td></tr>
+      <tr><td class="l">jumper Cat6 blue</td><td>L, R</td><td>top switch ↔ bottom switch</td><td class="n">7" ×2</td></tr>
+      <tr><td class="l">jumper Cat6 brown</td><td>L, R</td><td>top switch ↔ bottom switch</td><td class="n">7" ×2</td></tr>
+      </tbody></table></div></section>
+  </div>
+</div>
