@@ -47,6 +47,8 @@ Expect a cabinet, ~250 wires and a lot of evenings. Everything you need is docum
 - step-by-step build guides
 - the complete firmware
 
+**Watch a full game:** https://youtube.com/shorts/Dp2Dv_tyVps
+
 **Full build docs, firmware and CAD scripts:** {REPO}
 
 Each mechanism is also posted on its own if you only want the flipper, slingshot, plunger, saucer, spinner or disc.
